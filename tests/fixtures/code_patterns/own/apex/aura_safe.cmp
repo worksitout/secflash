@@ -1,0 +1,8 @@
+<aura:component controller="NoteController">
+    <!-- Careful sample for own-apex-vf-xss-value: values printed as text, which Aura escapes;
+         unescaped HTML only from a label. -->
+    <aura:attribute name="body" type="String"/>
+    <p>{!v.body}</p>
+    <ui:outputText value="{!v.body}"/>
+    <aura:unescapedHtml value="{!$Label.c.Help_Text}"/>
+</aura:component>

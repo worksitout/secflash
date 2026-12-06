@@ -1,0 +1,7 @@
+{"about":"Library calls that take request input (source) or are dangerous to hand it to (sink). Built by scripts/build_model_data.py; see README.md beside this file.","language":"ruby","licence":"MIT; LICENSE-codeql.txt and LICENSE-pysa.txt beside this file","codeql":{"repo":"github/codeql","commit":"fe4820ab48ecd83a2ff590977f58beb27bc8ee10"},"pysa":{"repo":"meta/pyre-check","commit":"d5614e0a75f539443225fce3c3c55a77cfbfb72c"},"manifest_sha256":"6a8e4981178e00a685e95166f91c286962564bef137dffee21d7adc04ae28d6f","columns":["role","kind","upstream","package","type","member","signature","at","path","subtypes","provenance","origin","file"],"groups":{},
+"files":[
+
+],
+"rows":[
+
+]}

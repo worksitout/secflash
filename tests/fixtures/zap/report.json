@@ -1,0 +1,258 @@
+{
+ "@version": "2.16.1",
+ "site": [
+  {
+   "@name": "https://shop.example",
+   "@host": "shop.example",
+   "@port": "443",
+   "@ssl": "true",
+   "alerts": [
+    {
+     "pluginid": "10038",
+     "alertRef": "10038-1",
+     "alert": "Content Security Policy (CSP) Header Not Set",
+     "name": "Content Security Policy (CSP) Header Not Set",
+     "riskcode": "2",
+     "confidence": "3",
+     "riskdesc": "Medium (High)",
+     "desc": "<p>Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including Cross Site Scripting (XSS) ",
+     "solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to set the Content-Security-Policy header.</p>",
+     "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP</p><p>https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html</p",
+     "cweid": "693",
+     "wascid": "15",
+     "instances": [
+      {
+       "uri": "https://shop.example",
+       "method": "GET",
+       "param": "",
+       "evidence": "",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/",
+       "method": "GET",
+       "param": "",
+       "evidence": "",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/?q=ZAP",
+       "method": "GET",
+       "param": "",
+       "evidence": "",
+       "otherinfo": ""
+      }
+     ]
+    },
+    {
+     "pluginid": "10020",
+     "alertRef": "10020-1",
+     "alert": "Missing Anti-clickjacking Header",
+     "name": "Missing Anti-clickjacking Header",
+     "riskcode": "2",
+     "confidence": "2",
+     "riskdesc": "Medium (Medium)",
+     "desc": "<p>The response does not protect against 'ClickJacking' attacks. It should include either Content-Security-Policy with 'frame-ancestors' directive or X-Frame-Op",
+     "solution": "<p>Modern Web browsers support the Content-Security-Policy and X-Frame-Options HTTP headers. Ensure one of them is set on all web pages returned by your site/ap",
+     "reference": "<p>https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options</p>",
+     "cweid": "1021",
+     "wascid": "15",
+     "instances": [
+      {
+       "uri": "https://shop.example",
+       "method": "GET",
+       "param": "x-frame-options",
+       "evidence": "",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/",
+       "method": "GET",
+       "param": "x-frame-options",
+       "evidence": "",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/?q=ZAP",
+       "method": "GET",
+       "param": "x-frame-options",
+       "evidence": "",
+       "otherinfo": ""
+      }
+     ]
+    },
+    {
+     "pluginid": "10010",
+     "alertRef": "10010",
+     "alert": "Cookie No HttpOnly Flag",
+     "name": "Cookie No HttpOnly Flag",
+     "riskcode": "1",
+     "confidence": "2",
+     "riskdesc": "Low (Medium)",
+     "desc": "<p>A cookie has been set without the HttpOnly flag, which means that the cookie can be accessed by JavaScript. If a malicious script can be run on this page the",
+     "solution": "<p>Ensure that the HttpOnly flag is set for all cookies.</p>",
+     "reference": "<p>https://owasp.org/www-community/HttpOnly</p>",
+     "cweid": "1004",
+     "wascid": "13",
+     "instances": [
+      {
+       "uri": "https://shop.example",
+       "method": "GET",
+       "param": "sid",
+       "evidence": "Set-Cookie: sid",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/",
+       "method": "GET",
+       "param": "sid",
+       "evidence": "Set-Cookie: sid",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/?q=ZAP",
+       "method": "GET",
+       "param": "sid",
+       "evidence": "Set-Cookie: sid",
+       "otherinfo": ""
+      }
+     ]
+    },
+    {
+     "pluginid": "10054",
+     "alertRef": "10054-1",
+     "alert": "Cookie without SameSite Attribute",
+     "name": "Cookie without SameSite Attribute",
+     "riskcode": "1",
+     "confidence": "2",
+     "riskdesc": "Low (Medium)",
+     "desc": "<p>A cookie has been set without the SameSite attribute, which means that the cookie can be sent as a result of a 'cross-site' request. The SameSite attribute i",
+     "solution": "<p>Ensure that the SameSite attribute is set to either 'lax' or ideally 'strict' for all cookies.</p>",
+     "reference": "<p>https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-cookie-same-site</p>",
+     "cweid": "1275",
+     "wascid": "13",
+     "instances": [
+      {
+       "uri": "https://shop.example",
+       "method": "GET",
+       "param": "sid",
+       "evidence": "Set-Cookie: sid",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/",
+       "method": "GET",
+       "param": "sid",
+       "evidence": "Set-Cookie: sid",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/?q=ZAP",
+       "method": "GET",
+       "param": "sid",
+       "evidence": "Set-Cookie: sid",
+       "otherinfo": ""
+      }
+     ]
+    },
+    {
+     "pluginid": "10036",
+     "alertRef": "10036-2",
+     "alert": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+     "name": "Server Leaks Version Information via \"Server\" HTTP Response Header Field",
+     "riskcode": "1",
+     "confidence": "3",
+     "riskdesc": "Low (High)",
+     "desc": "<p>The web/application server is leaking version information via the \"Server\" HTTP response header. Access to such information may facilitate attackers identify",
+     "solution": "<p>Ensure that your web server, application server, load balancer, etc. is configured to suppress the \"Server\" header or provide generic details.</p>",
+     "reference": "<p>https://httpd.apache.org/docs/current/mod/core.html#servertokens</p><p>https://learn.microsoft.com/en-us/previous-versions/msp-n-p/ff648552(v=pandp.10)</p><p",
+     "cweid": "497",
+     "wascid": "13",
+     "instances": [
+      {
+       "uri": "https://shop.example",
+       "method": "GET",
+       "param": "",
+       "evidence": "BaseHTTP/0.6 Python/3.13.14",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/",
+       "method": "GET",
+       "param": "",
+       "evidence": "BaseHTTP/0.6 Python/3.13.14",
+       "otherinfo": ""
+      },
+      {
+       "uri": "https://shop.example/?q=ZAP",
+       "method": "GET",
+       "param": "",
+       "evidence": "BaseHTTP/0.6 Python/3.13.14",
+       "otherinfo": ""
+      }
+     ]
+    },
+    {
+     "pluginid": "10021",
+     "alertRef": "10021",
+     "alert": "X-Content-Type-Options Header Missing",
+     "name": "X-Content-Type-Options Header Missing",
+     "riskcode": "1",
+     "confidence": "2",
+     "riskdesc": "Low (Medium)",
+     "desc": "<p>The Anti-MIME-Sniffing header X-Content-Type-Options was not set to 'nosniff'. This allows older versions of Internet Explorer and Chrome to perform MIME-sni",
+     "solution": "<p>Ensure that the application/web server sets the Content-Type header appropriately, and that it sets the X-Content-Type-Options header to 'nosniff' for all we",
+     "reference": "<p>https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/gg622941(v=vs.85)</p><p>https://owasp.org/www-commun",
+     "cweid": "693",
+     "wascid": "15",
+     "instances": [
+      {
+       "uri": "https://shop.example",
+       "method": "GET",
+       "param": "x-content-type-options",
+       "evidence": "",
+       "otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those page"
+      },
+      {
+       "uri": "https://shop.example/",
+       "method": "GET",
+       "param": "x-content-type-options",
+       "evidence": "",
+       "otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those page"
+      },
+      {
+       "uri": "https://shop.example/?q=ZAP",
+       "method": "GET",
+       "param": "x-content-type-options",
+       "evidence": "",
+       "otherinfo": "This issue still applies to error type pages (401, 403, 500, etc.) as those page"
+      }
+     ]
+    },
+    {
+     "pluginid": "10116",
+     "alertRef": "10116",
+     "alert": "ZAP is Out of Date",
+     "name": "ZAP is Out of Date",
+     "riskcode": "1",
+     "confidence": "3",
+     "riskdesc": "Low (High)",
+     "desc": "<p>The version of ZAP you are using to test your app is out of date and is no longer being updated.</p><p>The risk level is set based on how out of date your ZA",
+     "solution": "<p>Download the latest version of ZAP from https://www.zaproxy.org/download/ and install it.</p>",
+     "reference": "<p>https://www.zaproxy.org/download/</p>",
+     "cweid": "1104",
+     "wascid": "45",
+     "instances": [
+      {
+       "uri": "https://shop.example/robots.txt",
+       "method": "GET",
+       "param": "",
+       "evidence": "",
+       "otherinfo": "The latest version of ZAP is 2.17.0"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

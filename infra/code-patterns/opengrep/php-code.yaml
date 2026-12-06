@@ -1,0 +1,143 @@
+# SecFlash's own Opengrep rule for PHP (plain, Laravel, Symfony):
+# request data followed to a call that runs it as code or picks what is called.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-php-code
+    languages: [php]
+    severity: ERROR
+    message: Request data is run as code, or picks the function that is called.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+      # assert($n > 3) checks a value, it doesn't run it.
+      taint_assume_safe_comparisons: true
+    pattern-sources:
+      # Plain PHP: the request's own arrays, and the raw body.
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_REQUEST
+          - pattern: $_COOKIE
+          - pattern: $_FILES
+      - pattern: file_get_contents('php://input')
+      # Only the parts of $_SERVER the visitor writes.
+      - patterns:
+          - pattern: $_SERVER[$K]
+          - metavariable-regex:
+              metavariable: $K
+              regex: '^[\"''](HTTP_\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|PHP_SELF)[\"'']$'
+      # Laravel and Symfony: the request object, by its usual names.
+      - patterns:
+          - pattern: $R->$M(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: '^\$(request|req)$'
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(input|get|query|post|all|only|except|cookie|header|json|getContent|string|validated)$'
+      - patterns:
+          - pattern: $R->$BAG->$G(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: '^\$(request|req)$'
+          - metavariable-regex:
+              metavariable: $BAG
+              regex: '^(query|request|cookies|headers)$'
+      # Laravel: $request->name reads the input called name.
+      - patterns:
+          - pattern: $R->$PROP
+          - pattern-not-inside: $R->$PROP(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: '^\$(request|req)$'
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: '^(?!query$|request$|cookies$|headers$|attributes$|files$|server$|session$)'
+      - pattern: request($KEY)
+      - patterns:
+          - pattern: request()->$M(...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(input|get|query|post|all|only|except|cookie|header|json|getContent|string|validated)$'
+      - patterns:
+          - pattern-either:
+              - pattern: Request::$M(...)
+              - pattern: Input::$M(...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: '^(input|get|query|post|all|only|except|cookie|header|json|getContent|string|validated)$'
+    pattern-sanitizers:
+      - pattern: intval(...)
+      - pattern: floatval(...)
+      - pattern: (int) $X
+      - pattern: (float) $X
+      - pattern: (bool) $X
+      - pattern: count(...)
+      - pattern: strlen(...)
+      - pattern: md5(...)
+      - pattern: sha1(...)
+      - pattern: $R->integer(...)
+      - pattern: $R->boolean(...)
+      # An upload's temporary name, size and error code are set by the server.
+      - pattern: $F['tmp_name']
+      - pattern: $F['size']
+      - pattern: $F['error']
+      # An allow-list or type check on a variable: after it the value is known.
+      - patterns:
+          - pattern-either:
+              - pattern: in_array($X, ...)
+              - pattern: array_key_exists($X, ...)
+              - pattern: is_numeric($X)
+              - pattern: ctype_digit($X)
+              - pattern: ctype_alnum($X)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A regex that covers the whole value.
+      - patterns:
+          - pattern: preg_match($RE, $X, ...)
+          - metavariable-regex:
+              metavariable: $RE
+              regex: '^[\"''].\^.*\$.[a-zA-Z]*[\"'']$'
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A record looked up in the database: what it holds is stored data, not this request.
+      - pattern: $M::find(...)
+      - pattern: $M::findOrFail(...)
+      - pattern: $M::where(...)
+      - pattern: $M::firstWhere(...)
+      - pattern: $Q->find(...)
+      - pattern: $Q->findOrFail(...)
+      - pattern: $Q->findOneBy(...)
+      - pattern: $Q->findBy(...)
+      - pattern: $Q->where(...)
+      - pattern: $Q->first(...)
+      - pattern: $Q->firstOrFail(...)
+      - pattern: $Q->fetch(...)
+      - pattern: $Q->fetchAll(...)
+      - pattern: $Q->fetchColumn(...)
+      - pattern: $Q->fetch_assoc(...)
+      - pattern: $Q->fetch_array(...)
+      - pattern: $Q->fetch_object(...)
+      - pattern: mysqli_fetch_assoc(...)
+      - pattern: mysqli_fetch_array(...)
+      - pattern: mysqli_fetch_row(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval($X)
+              - pattern: assert($X, ...)
+              - pattern: create_function($X, ...)
+              - pattern: create_function($ARGS, $X)
+              - pattern: call_user_func($X, ...)
+              - pattern: call_user_func_array($X, ...)
+          - focus-metavariable: $X
+      # The /e flag (PHP before 7) runs the replacement as code.
+      - patterns:
+          - pattern: preg_replace($RE, $X, ...)
+          - metavariable-regex:
+              metavariable: $RE
+              regex: '.*e[a-zA-Z]*[\"'']$'
+          - focus-metavariable: $X

@@ -1,0 +1,13 @@
+# picklescan (MIT, https://github.com/mmaitre314/picklescan) for the code scan's model file check
+# (worker/jobs/code_models.py, run through infra/model-scan/scan_models.py), and numpy
+# (BSD-3-Clause), which picklescan needs to read .npy and .npz files (it reads their headers and
+# the pickle inside; no array is loaded). The optional py7zr extra is not installed, so .7z files
+# are not opened. Installed into its own venv (/opt/picklescan) with --require-hashes; the hashes
+# are PyPI's for the Linux x86_64 CPython 3.12 wheel (numpy) or the wheel (picklescan), and the
+# sdist.
+picklescan==1.0.5 \
+    --hash=sha256:2abb3d4959a7ee9ccb1e1296db7c56f624bf6d345b93a0a9cf4185bc650dc2fd \
+    --hash=sha256:1e220fc0e7eb2021eeb59ee71ce22d6a889ffb9f4d86d6f8272b8defe83ab9dd
+numpy==2.5.5 \
+    --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507 \
+    --hash=sha256:5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf

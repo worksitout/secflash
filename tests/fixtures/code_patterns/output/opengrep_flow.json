@@ -1,0 +1,336 @@
+{
+ "version": "1.33.1",
+ "results": [
+  {
+   "check_id": "sf-py-shell",
+   "path": "app\\run.py",
+   "start": {
+    "line": 12,
+    "col": 15,
+    "offset": 175
+   },
+   "end": {
+    "line": 12,
+    "col": 38,
+    "offset": 198
+   },
+   "extra": {
+    "metavars": {
+     "$1": {
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 8,
+       "offset": 7
+      },
+      "abstract_content": "request"
+     },
+     "$R": {
+      "start": {
+       "line": 6,
+       "col": 13,
+       "offset": 71
+      },
+      "end": {
+       "line": 6,
+       "col": 20,
+       "offset": 78
+      },
+      "abstract_content": "request"
+     },
+     "$CMD": {
+      "start": {
+       "line": 12,
+       "col": 15,
+       "offset": 175
+      },
+      "end": {
+       "line": 12,
+       "col": 38,
+       "offset": 198
+      },
+      "abstract_content": "\"hunter2-secret \"+cmd"
+     }
+    },
+    "message": "Request data reaches a shell command.",
+    "metadata": {},
+    "severity": "ERROR",
+    "fingerprint": "3b68efc4cda2772f6a14b8430d2fa44a4dfe9d47b16c9f0ef140c1e99a9176f84b7b4b76d2d20af020822d60b98b19f280af986bdb57af707f88de20036c3411_0",
+    "lines": "    os.system(\"hunter2-secret \" + cmd)",
+    "is_ignored": false,
+    "validation_state": "NO_VALIDATOR",
+    "dataflow_trace": {
+     "taint_source": [
+      "CliCall",
+      [
+       [
+        {
+         "path": "app\\run.py",
+         "start": {
+          "line": 16,
+          "col": 12,
+          "offset": 229
+         },
+         "end": {
+          "line": 16,
+          "col": 20,
+          "offset": 237
+         }
+        },
+        "raw_name"
+       ],
+       [
+        {
+         "location": {
+          "path": "app\\run.py",
+          "start": {
+           "line": 6,
+           "col": 5,
+           "offset": 63
+          },
+          "end": {
+           "line": 6,
+           "col": 10,
+           "offset": 68
+          }
+         },
+         "content": "value"
+        },
+        {
+         "location": {
+          "path": "app\\run.py",
+          "start": {
+           "line": 7,
+           "col": 5,
+           "offset": 97
+          },
+          "end": {
+           "line": 7,
+           "col": 12,
+           "offset": 104
+          }
+         },
+         "content": "cleaned"
+        }
+       ],
+       [
+        "CliLoc",
+        [
+         {
+          "path": "app\\run.py",
+          "start": {
+           "line": 6,
+           "col": 13,
+           "offset": 71
+          },
+          "end": {
+           "line": 6,
+           "col": 25,
+           "offset": 83
+          }
+         },
+         "request.args"
+        ]
+       ]
+      ]
+     ],
+     "intermediate_vars": [
+      {
+       "location": {
+        "path": "app\\run.py",
+        "start": {
+         "line": 16,
+         "col": 5,
+         "offset": 222
+        },
+        "end": {
+         "line": 16,
+         "col": 9,
+         "offset": 226
+        }
+       },
+       "content": "name"
+      }
+     ],
+     "taint_sink": [
+      "CliCall",
+      [
+       [
+        {
+         "path": "app\\run.py",
+         "start": {
+          "line": 17,
+          "col": 5,
+          "offset": 245
+         },
+         "end": {
+          "line": 17,
+          "col": 8,
+          "offset": 248
+         }
+        },
+        "run"
+       ],
+       [
+        {
+         "location": {
+          "path": "app\\run.py",
+          "start": {
+           "line": 11,
+           "col": 9,
+           "offset": 154
+          },
+          "end": {
+           "line": 11,
+           "col": 12,
+           "offset": 157
+          }
+         },
+         "content": "cmd"
+        }
+       ],
+       [
+        "CliLoc",
+        [
+         {
+          "path": "app\\run.py",
+          "start": {
+           "line": 12,
+           "col": 15,
+           "offset": 175
+          },
+          "end": {
+           "line": 12,
+           "col": 38,
+           "offset": 198
+          }
+         },
+         "\"hunter2-secret \" + cmd"
+        ]
+       ]
+      ]
+     ]
+    },
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "sf-py-shell",
+   "path": "app\\run.py",
+   "start": {
+    "line": 21,
+    "col": 15,
+    "offset": 299
+   },
+   "end": {
+    "line": 21,
+    "col": 42,
+    "offset": 326
+   },
+   "extra": {
+    "metavars": {
+     "$1": {
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 8,
+       "offset": 7
+      },
+      "abstract_content": "request"
+     },
+     "$CMD": {
+      "start": {
+       "line": 21,
+       "col": 15,
+       "offset": 299
+      },
+      "end": {
+       "line": 21,
+       "col": 42,
+       "offset": 326
+      },
+      "abstract_content": "\"ls \"+request.args[\"dir\"]"
+     },
+     "$R": {
+      "start": {
+       "line": 21,
+       "col": 23,
+       "offset": 307
+      },
+      "end": {
+       "line": 21,
+       "col": 30,
+       "offset": 314
+      },
+      "abstract_content": "request"
+     }
+    },
+    "message": "Request data reaches a shell command.",
+    "metadata": {},
+    "severity": "ERROR",
+    "fingerprint": "66d3047a6385e9d3df4379fda7e2704f36344f5c3292c12d55964ac3a38af86c7433a3b66ea409e1e6766fb3833ffec0143859edd5c0dccb4783d78c53002501_0",
+    "lines": "    os.system(\"ls \" + request.args[\"dir\"])",
+    "is_ignored": false,
+    "validation_state": "NO_VALIDATOR",
+    "dataflow_trace": {
+     "taint_source": [
+      "CliLoc",
+      [
+       {
+        "path": "app\\run.py",
+        "start": {
+         "line": 21,
+         "col": 23,
+         "offset": 307
+        },
+        "end": {
+         "line": 21,
+         "col": 35,
+         "offset": 319
+        }
+       },
+       "request.args"
+      ]
+     ],
+     "intermediate_vars": [],
+     "taint_sink": [
+      "CliLoc",
+      [
+       {
+        "path": "app\\run.py",
+        "start": {
+         "line": 21,
+         "col": 15,
+         "offset": 299
+        },
+        "end": {
+         "line": 21,
+         "col": 42,
+         "offset": 326
+        }
+       },
+       "\"ls \" + request.args[\"dir\"]"
+      ]
+     ]
+    },
+    "engine_kind": "OSS"
+   }
+  }
+ ],
+ "errors": [],
+ "paths": {
+  "scanned": [
+   "app\\run.py"
+  ]
+ },
+ "interfile_languages_used": [],
+ "skipped_rules": []
+}

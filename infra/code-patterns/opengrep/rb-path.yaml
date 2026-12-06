@@ -1,0 +1,69 @@
+# SecFlash's own Opengrep rule for Ruby (Rails, Sinatra):
+# request data followed to a file path.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-rb-path
+    languages: [ruby]
+    severity: ERROR
+    message: Request data picks a file path.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Rails and Sinatra: what the request carries, by its usual names.
+      - pattern: params
+      - pattern: cookies[...]
+      - patterns:
+          - pattern: request.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_parameters|request_parameters|headers|body|raw_post|query_string|GET|POST|cookies)$'
+    pattern-sanitizers:
+      - pattern: $X.to_i
+      - pattern: $X.to_f
+      - pattern: Integer(...)
+      - pattern: Float(...)
+      - pattern: File.basename(...)
+      - pattern: $P.basename
+      # An allow-list check on a variable: after it the value is known.
+      - patterns:
+          - pattern: $LIST.include?($X)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A check that the path stayed in its folder: after it the value is known.
+      - patterns:
+          - pattern: $X.start_with?(...)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A record looked up in the database: what it holds is stored data, not this request.
+      - pattern: $M.find(...)
+      - pattern: $M.find_by(...)
+      - pattern: $M.find_by!(...)
+      - pattern: $M.find_or_create_by(...)
+      - pattern: $M.find_or_initialize_by(...)
+      - pattern: $M.where(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: File.read($P, ...)
+              - pattern: File.open($P, ...)
+              - pattern: File.new($P, ...)
+              - pattern: File.readlines($P, ...)
+              - pattern: File.binread($P, ...)
+              - pattern: File.write($P, ...)
+              - pattern: File.binwrite($P, ...)
+              - pattern: File.delete($P, ...)
+              - pattern: File.unlink($P, ...)
+              - pattern: IO.read($P, ...)
+              - pattern: IO.readlines($P, ...)
+              - pattern: FileUtils.rm($P, ...)
+              - pattern: FileUtils.rm_f($P, ...)
+              - pattern: FileUtils.rm_rf($P, ...)
+              - pattern: FileUtils.cp($P, ...)
+              - pattern: FileUtils.mv($P, ...)
+              - pattern: send_file($P, ...)
+              - pattern: 'render(file: $P, ...)'
+          - focus-metavariable: $P

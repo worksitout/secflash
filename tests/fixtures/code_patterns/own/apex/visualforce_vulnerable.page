@@ -1,0 +1,20 @@
+<apex:page controller="SearchController">
+    <!-- Sample for own-apex-vf-xss and own-apex-vf-xss-value: must be caught on the marked lines. The
+         page's own URL parameter printed with escape="false", in a script and in a click
+         handler; a controller's value printed raw; a remote call's result put into the page
+         with escaping off. -->
+    <apex:outputText escape="false" value="Results for {!$CurrentPage.parameters.q}"/> <!-- expect: own-apex-vf-xss -->
+    <apex:outputText value="{!summaryHtml}" escape="false"/> <!-- expect: own-apex-vf-xss-value -->
+    <script>
+        var term = '{!$CurrentPage.parameters.q}'; // expect: own-apex-vf-xss
+        Visualforce.remoting.Manager.invokeAction('{!$RemoteAction.SearchController.find}', term,
+            function(result, event) {
+                document.getElementById('out').innerHTML = result.Description; // expect: own-apex-vf-xss-value
+            }, {escape: false});
+    </script>
+    <button onclick="pick('{!$CurrentPage.parameters.tab}')">Open</button> <!-- expect: own-apex-vf-xss -->
+    <div id="out"></div>
+    <!--[if IE]>
+        <apex:outputText escape="false" value="{!$CurrentPage.parameters.legacy}"/> <!-- expect: own-apex-vf-xss -->
+    <![endif]-->
+</apex:page>

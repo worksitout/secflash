@@ -1,0 +1,18 @@
+@* Sample for the Razor rule: request data and stored values printed with Html.Raw. *@
+@model Shop.Models.ProductPage
+@{
+    var term = Context.Request.Query["q"];
+}
+<h1>Results</h1>
+<p>You searched for @Html.Raw(Request.Query["q"])</p> @* expect: own-cs-xss *@
+<p>Again: @Html.Raw(term)</p> @* expect: own-cs-xss *@
+<div class="body">@Html.Raw(Model.Description)</div> @* expect: own-cs-xss-value *@
+<div class="note">@Html.Raw(ViewBag.Notice)</div> @* expect: own-cs-xss-value *@
+@foreach (var comment in Model.Comments)
+{
+    <p>@Html.Raw(comment)</p> @* expect: own-cs-xss-value *@
+}
+@foreach (var review in Model.Reviews)
+{
+    <blockquote>@Html.Raw(review.Text)</blockquote> @* expect: own-cs-xss-value *@
+}

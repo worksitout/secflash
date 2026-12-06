@@ -1,0 +1,20 @@
+name: trail
+description: Trail tracker
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^9.2.0
+  shared_preferences: ^2.3.0
+  webview_flutter: ^4.9.0
+  camera: ^0.11.0
+  google_sign_in: ^6.2.0
+  sign_in_with_apple: ^6.1.0
+  supabase_flutter: ^2.8.0
+
+flutter:
+  uses-material-design: true

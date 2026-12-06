@@ -1,0 +1,6 @@
+{# Sample for own-php-xss in a Twig view: request data printed with |raw, which skips Twig's
+   escaping. #}
+<h1>{{ app.request.query.get('title')|raw }}</h1> {# expect: own-php-xss #}
+{% set term = app.request.get('q') %}
+<p>Results for {{ term|raw }}</p> {# expect: own-php-xss #}
+<p>{{ ('From ' ~ app.request.headers.get('referer')) | raw }}</p> {# expect: own-php-xss #}

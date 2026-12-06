@@ -1,0 +1,125 @@
+{
+  "about": "One account's findings as /api/cloud gives them, and the rows its card lists. Read by findingKinds.test.ts (the page's kindRows) and tests/test_cloud_kinds.py (the server's kind_rows), so the page and the Cloud heading count the same rows.",
+  "findings": [
+    {
+      "check_id": "cloud.supabase.fn_search_path.a",
+      "code": "SF-CLD-509",
+      "severity": "medium",
+      "title": "Shop: function a",
+      "location": "supabase:Shop",
+      "kind": "SF-CLD-509|supabase:Shop",
+      "kind_name": "Function with a changeable search path",
+      "kind_unit": "functions",
+      "kind_where": "supabase:Shop"
+    },
+    {
+      "check_id": "cloud.supabase.fn_search_path.b",
+      "code": "SF-CLD-509",
+      "severity": "info",
+      "title": "Shop: function b",
+      "location": "supabase:Shop",
+      "kind": "SF-CLD-509|supabase:Shop",
+      "kind_name": "Function with a changeable search path",
+      "kind_unit": "functions",
+      "kind_where": "supabase:Shop"
+    },
+    {
+      "check_id": "cloud.supabase.fn_search_path.c",
+      "code": "SF-CLD-509",
+      "severity": "medium",
+      "title": "Shop: function c",
+      "location": "supabase:Shop",
+      "kind": "SF-CLD-509|supabase:Shop",
+      "kind_name": "Function with a changeable search path",
+      "kind_unit": "functions",
+      "kind_where": "supabase:Shop"
+    },
+    {
+      "check_id": "cloud.supabase.fn_search_path.d",
+      "code": "SF-CLD-509",
+      "severity": "medium",
+      "title": "Blog: function d",
+      "location": "supabase:Blog",
+      "kind": "SF-CLD-509|supabase:Blog",
+      "kind_name": "Function with a changeable search path",
+      "kind_unit": "functions",
+      "kind_where": "supabase:Blog"
+    },
+    {
+      "check_id": "cloud.supabase.rls_off.orders",
+      "code": "SF-CLD-501",
+      "severity": "critical",
+      "title": "Shop: orders",
+      "location": "supabase:Shop",
+      "kind": "SF-CLD-501|supabase:Shop",
+      "kind_name": "Table anyone can read",
+      "kind_unit": "tables",
+      "kind_where": "supabase:Shop"
+    },
+    {
+      "check_id": "cloud.unknown.thing",
+      "code": "SF-CLD-999",
+      "severity": "medium",
+      "title": "No kind, first",
+      "location": "x"
+    },
+    {
+      "check_id": "cloud.unknown.thing",
+      "code": "SF-CLD-999",
+      "severity": "medium",
+      "title": "No kind, second",
+      "location": "x"
+    },
+    {
+      "check_id": "cloud.old.api",
+      "code": "SF-CLD-999",
+      "severity": "medium",
+      "title": "A kind with no name",
+      "location": "y",
+      "kind": "old",
+      "kind_name": ""
+    },
+    {
+      "check_id": "cloud.old.api",
+      "code": "SF-CLD-999",
+      "severity": "medium",
+      "title": "A kind with no name, again",
+      "location": "y",
+      "kind": "old",
+      "kind_name": ""
+    },
+    {
+      "check_id": "cloud.vercel.note.a",
+      "code": "SF-CLD-407",
+      "severity": "info",
+      "title": "note a",
+      "location": "a",
+      "kind": "SF-CLD-407",
+      "kind_name": "A note",
+      "kind_unit": "projects",
+      "kind_where": ""
+    },
+    {
+      "check_id": "cloud.vercel.note.b",
+      "code": "SF-CLD-407",
+      "severity": "info",
+      "title": "note b",
+      "location": "b",
+      "kind": "SF-CLD-407",
+      "kind_name": "A note",
+      "kind_unit": "projects",
+      "kind_where": ""
+    }
+  ],
+  "rows": [
+    { "count": 1, "severity": "critical" },
+    { "count": 3, "severity": "medium" },
+    { "count": 1, "severity": "medium" },
+    { "count": 1, "severity": "medium" },
+    { "count": 1, "severity": "medium" },
+    { "count": 1, "severity": "medium" },
+    { "count": 1, "severity": "medium" },
+    { "count": 2, "severity": "info" }
+  ],
+  "to_fix": 7
+}

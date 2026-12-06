@@ -1,0 +1,274 @@
+# SecFlash's own Opengrep rule for Java servers (Spring MVC and Spring Boot, WebFlux, servlets,
+# JAX-RS, Micronaut, Jenkins' Stapler): request data followed to a file path.
+# SPDX-License-Identifier: MIT. Written from the JDK's, Spring's and Jakarta EE's own docs and our
+# own samples in tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-java-path
+    languages: [java]
+    severity: ERROR
+    message: Request data reaches a file path.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Stapler (Jenkins): the part of the address a getDynamic method is handed.
+      - patterns:
+          - pattern: |
+              $RET getDynamic(String $P, ...) { ... }
+          - focus-metavariable: $P
+      # The servlet API, Spring's WebRequest and WebFlux's requests: what is read off the
+      # request by its usual getters, on a request object by its usual names or its type.
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: $R.$GET(...)
+                  - metavariable-regex:
+                      metavariable: $R
+                      regex: ^(?:this\.)?(?:request|req|httpRequest|servletRequest|httpServletRequest|webRequest|nativeWebRequest|serverRequest|httpReq|hreq)$
+              - pattern: (HttpServletRequest $R).$GET(...)
+              - pattern: (ServletRequest $R).$GET(...)
+              - pattern: (StaplerRequest $R).$GET(...)
+              - pattern: (StaplerRequest2 $R).$GET(...)
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(?:getParameter|getParameterValues|getParameterMap|getParameterNames|getHeader|getHeaders|getHeaderNames|getCookies|getQueryString|getInputStream|getReader|getRequestURI|getPathInfo|getPart|getParts|getQueryParams|queryParam|queryParams|pathVariable|pathVariables|bodyToMono|bodyToFlux|formData|multipartData|getRestOfPath|getOriginalRestOfPath|getSubmittedForm|bindJSON|bindJSONToList)$
+      # Spring MVC, JAX-RS and Micronaut: a parameter that says where in the request it comes
+      # from. Numbers, ids, dates and the framework's own objects are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $RET $M(..., @$ANN $T $P, ...) { ... }
+              - pattern: |
+                  $RET $M(..., @$ANN(...) $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $ANN
+              regex: ^(?:RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|ModelAttribute|MatrixVariable|RequestPart|QueryParam|PathParam|FormParam|HeaderParam|CookieParam|MatrixParam|BeanParam|QueryValue|Body|Header|QueryParameter|JsonBody|SubmittedForm)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>)\b)
+          - focus-metavariable: $P
+      # ... and what is read off it: a bound object's getters and fields (a getter the app wrote
+      # returns its field, which Opengrep does not take for the object's).
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $RET $M(..., @$ANN $T $P, ...) { ... }
+              - pattern-inside: |
+                  $RET $M(..., @$ANN(...) $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $ANN
+              regex: ^(?:RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|ModelAttribute|MatrixVariable|RequestPart|QueryParam|PathParam|FormParam|HeaderParam|CookieParam|MatrixParam|BeanParam|QueryValue|Body|Header|QueryParameter|JsonBody|SubmittedForm)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>)\b)
+          - pattern-either:
+              - patterns:
+                  - pattern: $P.$GET()
+                  - metavariable-regex:
+                      metavariable: $GET
+                      regex: ^(?:get|is)[A-Z]\w*$
+              - pattern: $P.$FIELD
+      # A handler method's other parameters: Spring binds a plain one from the query or the form
+      # (a text, or an object whose fields it fills), JAX-RS hands the body to the one without
+      # an annotation. The framework's own objects, numbers and dates are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  @$MAP(...)
+                  $RET $M(..., $T $P, ...) { ... }
+              - pattern: |
+                  @$MAP
+                  $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(?:GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping|GET|POST|PUT|DELETE|PATCH|JavaScriptMethod)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>|Model|ModelMap|ModelAndView|BindingResult|Errors|RedirectAttributes|SessionStatus|HttpSession|HttpServletRequest|HttpServletResponse|ServletRequest|ServletResponse|WebRequest|NativeWebRequest|ServerWebExchange|ServerHttpRequest|ServerHttpResponse|Principal|Authentication|Locale|TimeZone|ZoneId|Pageable|Sort|UriComponentsBuilder|UriInfo|HttpHeaders|SecurityContext|Request|Response|AsyncResponse|OAuth2User|OidcUser|UserDetails|Jwt|CsrfToken|StaplerRequest|StaplerRequest2|StaplerResponse|StaplerResponse2|Item|Job|AbstractProject|Run|AbstractBuild|Computer|Node|View|ItemGroup|TaskListener|Launcher|FilePath|EnvVars)\b)
+          - focus-metavariable: $P
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  @$MAP(...)
+                  $RET $M(..., $T $P, ...) { ... }
+              - pattern-inside: |
+                  @$MAP
+                  $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(?:GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping|GET|POST|PUT|DELETE|PATCH|JavaScriptMethod)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>|Model|ModelMap|ModelAndView|BindingResult|Errors|RedirectAttributes|SessionStatus|HttpSession|HttpServletRequest|HttpServletResponse|ServletRequest|ServletResponse|WebRequest|NativeWebRequest|ServerWebExchange|ServerHttpRequest|ServerHttpResponse|Principal|Authentication|Locale|TimeZone|ZoneId|Pageable|Sort|UriComponentsBuilder|UriInfo|HttpHeaders|SecurityContext|Request|Response|AsyncResponse|OAuth2User|OidcUser|UserDetails|Jwt|CsrfToken|StaplerRequest|StaplerRequest2|StaplerResponse|StaplerResponse2|Item|Job|AbstractProject|Run|AbstractBuild|Computer|Node|View|ItemGroup|TaskListener|Launcher|FilePath|EnvVars)\b)
+          - pattern-either:
+              - patterns:
+                  - pattern: $P.$GET()
+                  - metavariable-regex:
+                      metavariable: $GET
+                      regex: ^(?:get|is)[A-Z]\w*$
+              - pattern: $P.$FIELD
+    pattern-propagators:
+      # A StringBuilder, a list or a map holds what was put in it.
+      - pattern: $SB.append($X)
+        from: $X
+        to: $SB
+      - pattern: $SB.insert($AT, $X)
+        from: $X
+        to: $SB
+      - pattern: $L.add($X)
+        from: $X
+        to: $L
+      - pattern: $L.addAll($X)
+        from: $X
+        to: $L
+      - pattern: $M.put($K, $X)
+        from: $X
+        to: $M
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - patterns:
+          - pattern-either:
+              - pattern: Integer.$TO(...)
+              - pattern: Long.$TO(...)
+              - pattern: Short.$TO(...)
+              - pattern: Double.$TO(...)
+              - pattern: Float.$TO(...)
+              - pattern: Boolean.$TO(...)
+          - metavariable-regex:
+              metavariable: $TO
+              regex: ^(?:parseInt|parseLong|parseShort|parseDouble|parseFloat|parseBoolean|valueOf|decode)$
+      - pattern: UUID.fromString(...)
+      - pattern: new BigDecimal(...)
+      # A record looked up in the app's database by a value: what it holds is stored data.
+      - patterns:
+          - pattern: $REPO.$FIND(...)
+          - metavariable-regex:
+              metavariable: $REPO
+              regex: (?i)^(?:.*\.)?\w*(?:repository|repo|dao|mapper)$
+          - metavariable-regex:
+              metavariable: $FIND
+              regex: ^(?:(?:find|get|load|fetch|count|exists)(?:All|One|First|Top\d*)?By\w+|findById|getById|getReferenceById|findAllById|selectByPrimaryKey|selectByExample)$
+      # An allow-list check on a variable, the way that turns other values away (if it is not in
+      # the list, stop): after it the value is one of the app's own. A positive check is left
+      # alone: "if it is a common header, skip it" lets every other value through.
+      - patterns:
+          - pattern-either:
+              - pattern: '!$LIST.contains($X)'
+              - pattern: '!$LIST.containsKey($X)'
+          - focus-metavariable: $X
+        by-side-effect: true
+
+      # Only the file's own name is kept: a "../" or a folder in front of it is dropped.
+      - pattern: FilenameUtils.getName(...)
+      - pattern: FilenameUtils.getBaseName(...)
+      - pattern: StringUtils.getFilename(...)
+      - pattern: $P.getFileName()
+      - pattern: new File(...).getName()
+      - pattern: new java.io.File(...).getName()
+      # After a check that the path stays inside a folder, or holds no "..": the variable that
+      # was checked is known.
+      - patterns:
+          - pattern-either:
+              - pattern: $X.startsWith(...)
+              - pattern: $X.normalize().startsWith(...)
+              - pattern: $X.toRealPath(...).startsWith(...)
+              - pattern: $X.toAbsolutePath().normalize().startsWith(...)
+              - pattern: $X.getCanonicalPath().startsWith(...)
+              - pattern: $X.contains("..")
+              - pattern: $X.indexOf("..")
+          # A text compared with a fixed prefix is not a check: "/files/../etc" starts with it.
+          - pattern-not: $X.startsWith("...")
+          - focus-metavariable: $X
+        by-side-effect: true
+      # After the app's own traversal check (checkDirectoryTraversal, validatePath...): the value
+      # it was given is known.
+      - patterns:
+          - pattern-either:
+              - pattern: $CHECK(..., $X, ...)
+              - pattern: $O.$CHECK(..., $X, ...)
+          - metavariable-regex:
+              metavariable: $CHECK
+              regex: (?i)^(?:check|assert|validate|ensure|verify|require|guard)\w*(?:traversal|path|inside|within|contained|safe)\w*$
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-sinks:
+      # java.io and java.nio: a file opened, written, listed or removed by a name or path.
+      - patterns:
+          - pattern-either:
+              - pattern: new File(..., $PATH)
+              - pattern: new java.io.File(..., $PATH)
+              - pattern: new java.io.FileInputStream($PATH, ...)
+              - pattern: new java.io.FileOutputStream($PATH, ...)
+              - pattern: new java.io.FileReader($PATH, ...)
+              - pattern: new java.io.FileWriter($PATH, ...)
+              - pattern: new java.io.RandomAccessFile($PATH, ...)
+              - pattern: java.nio.file.Paths.get(..., $PATH, ...)
+              - pattern: java.nio.file.Path.of(..., $PATH, ...)
+              - pattern: new FileInputStream($PATH, ...)
+              - pattern: new FileOutputStream($PATH, ...)
+              - pattern: new FileReader($PATH, ...)
+              - pattern: new FileWriter($PATH, ...)
+              - pattern: new RandomAccessFile($PATH, ...)
+              - pattern: new PrintStream($PATH, $CHARSET)
+              - pattern: Paths.get(..., $PATH, ...)
+              - pattern: Path.of(..., $PATH, ...)
+              - pattern: (Path $BASE).resolve($PATH)
+              - pattern: (Path $BASE).resolveSibling($PATH)
+              - pattern: new FileSystemResource($PATH)
+              - pattern: new PathResource($PATH)
+              - pattern: new ClassPathResource($PATH, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $BASE.resolve($PATH)
+                      - pattern: $BASE.getPath(..., $PATH, ...)
+                  - metavariable-regex:
+                      metavariable: $BASE
+                      regex: (?i)^(?:.*\.)?\w*(?:path|dir|directory|folder|root|base|filesystem)$|^.*FileSystems\.getDefault\(\)$
+              - patterns:
+                  - pattern-either:
+                      - pattern: Files.$OP($PATH, ...)
+                      - pattern: java.nio.file.Files.$OP($PATH, ...)
+                  - metavariable-regex:
+                      metavariable: $OP
+                      regex: ^(?:newInputStream|newOutputStream|newBufferedReader|newBufferedWriter|newByteChannel|readAllBytes|readAllLines|readString|lines|write|writeString|delete|deleteIfExists|createFile|createDirectory|createDirectories|list|walk|move)$
+              - pattern: Files.copy($FROM, $PATH, ...)
+              - pattern: Files.move($FROM, $PATH, ...)
+              - patterns:
+                  - pattern: FileUtils.$OP($PATH, ...)
+                  - metavariable-regex:
+                      metavariable: $OP
+                      regex: ^(?:readFileToString|readFileToByteArray|readLines|openInputStream|openOutputStream|writeStringToFile|writeByteArrayToFile|write|writeLines|copyFile|copyFileToDirectory|copyDirectory|moveFile|moveDirectory|deleteQuietly|forceDelete|deleteDirectory|lineIterator)$
+              - pattern: FileUtils.copyInputStreamToFile($FROM, $PATH)
+              # Jenkins: a file under a FilePath or a VirtualFile (a workspace, JENKINS_HOME).
+              - pattern: (FilePath $BASE).child($PATH)
+              - pattern: (VirtualFile $BASE).child($PATH)
+              - pattern: Jenkins.get().getRootPath().child($PATH)
+              - pattern: $J.getWorkspace().child($PATH)
+              # A resource looked up by name on the class path or through Spring's loader.
+              - pattern: $CL.getResource($PATH)
+              - pattern: $CL.getResourceAsStream($PATH)
+          # A path made, then checked to stay inside a folder before it is used.
+          - pattern-not-inside: |
+              $T $V = $E;
+              ...
+              if (<... $V.startsWith(...) ...>) { ... }
+          - pattern-not-inside: |
+              $T $V = $E;
+              ...
+              if (<... $V.$NORM(...).startsWith(...) ...>) { ... }
+          - pattern-not-inside: |
+              $T $V = $E;
+              ...
+              if (<... $V.startsWith(...) ...>) throw $EX;
+          - pattern-not-inside: |
+              $T $V = $E;
+              ...
+              if (<... $V.$NORM(...).startsWith(...) ...>) throw $EX;
+          # Only its name is used.
+          - pattern-not-inside: new File(...).getName()
+          - pattern-not-inside: new java.io.File(...).getName()
+          - pattern-not-inside: Paths.get(...).getFileName()
+          - pattern-not-inside: Path.of(...).getFileName()
+          - focus-metavariable: $PATH

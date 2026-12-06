@@ -1,0 +1,193 @@
+# SecFlash's own Opengrep rule for Rust (axum, actix-web, Rocket):
+# request data followed to the address of an outgoing request.
+# SPDX-License-Identifier: MIT. Written from the crates' docs on docs.rs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-rs-ssrf
+    languages: [rust]
+    severity: ERROR
+    message: Request data picks where the server connects.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # axum and actix-web: a handler's parameter, by the extractor type it is declared with.
+      # Path<i64>, Query<u32> and other number or id types are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  fn $F(..., $P: $T, ...) { ... }
+              - pattern: |
+                  fn $F(..., $P: $T, ...) -> $R { ... }
+              - pattern: |
+                  async fn $F(..., $P: $T, ...) { ... }
+              - pattern: |
+                  async fn $F(..., $P: $T, ...) -> $R { ... }
+              - pattern: |
+                  async fn $F(..., mut $P: $T, ...) -> $R { ... }
+              - pattern: |
+                  async fn $F(..., mut $P: $T, ...) { ... }
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?:(?:axum::|actix_web::)?(?:extract::|web::)?(?:Query|Path|Json|Form|RawForm)\s*<\s*(?!(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char|(?:uuid::)?Uuid)\s*>)|(?:axum::)?(?:extract::)?(?:RawQuery|Multipart)$|&?\s*(?:(?:axum::)?http::|(?:actix_web::)?http::header::)?HeaderMap$|&?\s*(?:axum_extra::extract::(?:cookie::)?)?CookieJar\b)
+          - focus-metavariable: $P
+      # The same, unpacked where it is declared: Query(params): Query<Search>.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  fn $F(..., $EX($P): $T, ...) { ... }
+              - pattern: |
+                  fn $F(..., $EX($P): $T, ...) -> $R { ... }
+              - pattern: |
+                  async fn $F(..., $EX($P): $T, ...) { ... }
+              - pattern: |
+                  async fn $F(..., $EX($P): $T, ...) -> $R { ... }
+              - pattern: |
+                  fn $F(..., web::$EX($P): $T, ...) { ... }
+              - pattern: |
+                  fn $F(..., web::$EX($P): $T, ...) -> $R { ... }
+              - pattern: |
+                  async fn $F(..., web::$EX($P): $T, ...) { ... }
+              - pattern: |
+                  async fn $F(..., web::$EX($P): $T, ...) -> $R { ... }
+          - metavariable-regex:
+              metavariable: $EX
+              regex: ^(Query|Path|Json|Form|RawQuery|RawForm)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?:(?:axum::|actix_web::)?(?:extract::|web::)?(?:Query|Path|Json|Form|RawForm)\s*<\s*(?!(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|char|(?:uuid::)?Uuid)\s*>)|(?:axum::)?(?:extract::)?RawQuery$)
+          - focus-metavariable: $P
+      # Rocket: a parameter of a route function, when it is text or a form (numbers, the app's
+      # state and its own request guards are left out).
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  #[$ROUTE(...)]
+                  fn $F(..., $P: $T, ...) { ... }
+              - pattern: |
+                  #[$ROUTE(...)]
+                  fn $F(..., $P: $T, ...) -> $R { ... }
+              - pattern: |
+                  #[$ROUTE(...)]
+                  async fn $F(..., $P: $T, ...) { ... }
+              - pattern: |
+                  #[$ROUTE(...)]
+                  async fn $F(..., $P: $T, ...) -> $R { ... }
+          - metavariable-regex:
+              metavariable: $ROUTE
+              regex: ^(get|post|put|delete|patch|head|options)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?:&\s*(?:'\w+\s+)?str|String|Option\s*<\s*(?:&\s*(?:'\w+\s+)?str|String)\s*>|Vec\s*<\s*String\s*>|(?:rocket::form::|rocket::serde::json::)?(?:Form|Json)\s*<\s*(?!(?:i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool)\s*>)|&\s*(?:rocket::http::)?CookieJar\b)
+          - focus-metavariable: $P
+      # The request object itself (actix-web's HttpRequest, axum's Request), by its usual names.
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query_string()
+              - pattern: $REQ.match_info()
+              - pattern: $REQ.headers()
+              - pattern: $REQ.cookie(...)
+              - pattern: $REQ.cookies()
+              - pattern: $REQ.uri()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|_req|http_req|http_request)$
+    pattern-propagators:
+      # A String holds what was pushed onto it.
+      - pattern: $S.push_str($X)
+        from: $X
+        to: $S
+    pattern-sanitizers:
+      # A number, an id, a yes/no or an address read out of the text.
+      - patterns:
+          - pattern-either:
+              - pattern: $X.parse::<$N>()
+              - pattern: $N::from_str($X)
+              - pattern: $N::parse_str($X)
+          - metavariable-regex:
+              metavariable: $N
+              regex: ^(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|(?:uuid::)?Uuid|(?:std::net::)?(?:IpAddr|Ipv4Addr|Ipv6Addr))$
+      # let page: u32 = text.parse()?;
+      - patterns:
+          - pattern-inside: |
+              let $V: $N = $E;
+          - pattern: $X.parse()
+          - metavariable-regex:
+              metavariable: $N
+              regex: ^(i8|i16|i32|i64|i128|isize|u8|u16|u32|u64|u128|usize|f32|f64|bool|(?:uuid::)?Uuid|(?:std::net::)?(?:IpAddr|Ipv4Addr|Ipv6Addr))$
+      # An allow-list check on a variable: after it the value is one of the app's own.
+      - patterns:
+          - pattern-either:
+              - pattern: $LIST.contains(&$X)
+              - pattern: $LIST.contains($X)
+              - pattern: $LIST.contains(&$X.as_str())
+              - pattern: $LIST.contains($X.as_str())
+              - pattern: $LIST.contains_key(&$X)
+              - pattern: $LIST.contains_key($X)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # An address whose host is written out: only the path after it can change.
+      - patterns:
+          - pattern: format!($FMT, ...)
+          - metavariable-regex:
+              metavariable: $FMT
+              regex: ^"https?://[^/{}"]+/
+      - patterns:
+          - pattern-either:
+              - pattern: $LIT.to_string() + $X
+              - pattern: $LIT.to_owned() + $X
+              - pattern: String::from($LIT) + $X
+          - metavariable-regex:
+              metavariable: $LIT
+              regex: ^"https?://[^/{}"]+/
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              # reqwest, ureq: the address of a request.
+              - pattern: reqwest::get($URL)
+              - pattern: reqwest::blocking::get($URL)
+              - pattern: ureq::get($URL)
+              - pattern: ureq::post($URL)
+              - pattern: ureq::put($URL)
+              - pattern: ureq::patch($URL)
+              - pattern: ureq::delete($URL)
+              - pattern: ureq::head($URL)
+          - pattern-not-inside: |
+              if !$LIST.contains(...) { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains(...) { ... }
+          - focus-metavariable: $URL
+      # A client's methods (reqwest, awc, hyper's legacy client).
+      - patterns:
+          - pattern-either:
+              - pattern: $CLIENT.get($URL)
+              - pattern: $CLIENT.post($URL)
+              - pattern: $CLIENT.put($URL)
+              - pattern: $CLIENT.patch($URL)
+              - pattern: $CLIENT.delete($URL)
+              - pattern: $CLIENT.head($URL)
+              - pattern: $CLIENT.request($METHOD, $URL)
+          - metavariable-regex:
+              metavariable: $CLIENT
+              regex: (?i).*client
+          - pattern-not-inside: |
+              if !$LIST.contains(...) { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains(...) { ... }
+          - focus-metavariable: $URL
+      # A request built by hand (http and hyper).
+      - patterns:
+          - pattern: $BUILDER.uri($URL)
+          - metavariable-regex:
+              metavariable: $BUILDER
+              regex: .*Request::builder\(\)
+          - pattern-not-inside: |
+              if !$LIST.contains(...) { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains(...) { ... }
+          - focus-metavariable: $URL

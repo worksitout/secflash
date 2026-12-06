@@ -1,0 +1,4 @@
+<apex:page standardController="Order__c" extensions="csrf_vulnerable_controller" action="{!markPaid}"> <!-- expect: own-apex-vf-csrf -->
+    <!-- Sample for own-apex-vf-csrf: must be caught on the marked line. The page's action marks
+         the order paid as soon as anyone opens the link. -->
+</apex:page>

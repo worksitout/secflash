@@ -1,0 +1,7 @@
+{# Sample for own-py-xss: rendered by xss_vulnerable_view.py with the request's q as query. #}
+<h1>{{ title|safe }}</h1>
+<p>You searched for {{ query|safe }}</p> {# expect: own-py-xss #}
+{% autoescape false %}
+<p>{{ query }}</p> {# expect: own-py-xss #}
+<p>{{ request.args.get("next") }}</p> {# expect: own-py-xss #}
+{% endautoescape %}

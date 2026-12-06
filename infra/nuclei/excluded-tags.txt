@@ -1,0 +1,15 @@
+intrusive
+dos
+fuzz
+fuzzing
+default-login
+brute-force
+bruteforce
+cve
+rce
+sqli
+xss
+lfi
+ssrf
+injection
+oast

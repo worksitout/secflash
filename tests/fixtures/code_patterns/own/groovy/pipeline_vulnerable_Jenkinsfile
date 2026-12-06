@@ -1,0 +1,22 @@
+// Sample for own-groovy-pipeline-shell and own-groovy-eval in a Jenkinsfile: must be caught on
+// the marked lines. Build parameters and a pull request's branch pasted into shell steps by Groovy.
+pipeline {
+    agent any
+    parameters {
+        string(name: 'BRANCH', defaultValue: 'main')
+        string(name: 'SCRIPT', defaultValue: '')
+    }
+    stages {
+        stage('Build') {
+            steps {
+                sh "git checkout ${params.BRANCH}" // expect: own-groovy-pipeline-shell
+                script {
+                    def target = env.CHANGE_BRANCH ?: 'main'
+                    sh(script: "./deploy.sh ${target}", returnStatus: true) // expect: own-groovy-pipeline-shell
+                    bat "echo Building $BRANCH_NAME" // expect: own-groovy-pipeline-shell
+                    evaluate(params.SCRIPT) // expect: own-groovy-eval
+                }
+            }
+        }
+    }
+}

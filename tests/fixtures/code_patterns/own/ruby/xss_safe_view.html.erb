@@ -1,0 +1,19 @@
+<%# Careful version: ERB escapes what it prints; only the app's own text, cleaned text and
+    numbers are marked as safe HTML. %>
+<h1><%= params[:title] %></h1>
+<p class="query"><%= @query %> (<%= @results.size %>)</p>
+<p><%= raw t('search.intro_html') %></p>
+<p><%= '<b>No results</b>'.html_safe %></p>
+<p><%= sanitize(params[:bio]).html_safe %></p>
+<p><%= raw h(params[:q]) %></p>
+<p><%= @member.admin ? '<i class="star"></i>'.html_safe : '' %></p>
+<%== render 'shared/footer' %>
+<%# <%= raw params[:old] %>
+<script>
+  const feed = <%= "/members/#{current_member.id}/feed.json".inspect.html_safe %>;
+  const total = <%= raw @results.count %>;
+  const data = <%= raw @results.to_json %>;
+</script>
+<%= link_to 'Next', members_path(page: params[:page].to_i + 1) %>
+<div class="comment"><%= raw comment.markeddown_comment %></div>
+<div><%= raw @post.rendered_html %></div>

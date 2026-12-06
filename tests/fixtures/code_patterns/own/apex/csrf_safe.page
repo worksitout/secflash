@@ -1,0 +1,7 @@
+<apex:page standardController="Order__c" extensions="csrf_safe_controller" action="{!loadOrder}">
+    <!-- Careful sample for own-apex-vf-csrf: the page's action only reads; the change waits
+         for a button the user presses (the form posts with the CSRF token). -->
+    <apex:form>
+        <apex:commandButton value="Mark paid" action="{!markPaid}"/>
+    </apex:form>
+</apex:page>

@@ -1,0 +1,74 @@
+# SecFlash's own Opengrep rule for Crystal on the web (Kemal, Lucky, Amber):
+# request data followed to the address a visitor is sent to.
+# SPDX-License-Identifier: MIT. Written from the Kemal, Lucky and Amber docs and our own samples;
+# nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cr-redirect
+    languages: [crystal]
+    severity: ERROR
+    message: Request data reaches the address of a redirect.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Kemal: what the request carries, read through the handler's context (env.params.query...).
+      - pattern: $ENV.params.query
+      - pattern: $ENV.params.body
+      - pattern: $ENV.params.json
+      - pattern: $ENV.params.url
+      - pattern: $ENV.request.headers
+      - pattern: $ENV.request.cookies
+      - pattern: $ENV.request.body
+      - pattern: $ENV.request.query
+      - pattern: $ENV.request.query_params
+      - pattern: $ENV.request.form_params
+      # Lucky and Amber actions: the params object and the request's own parts.
+      - pattern: params.get(...)
+      - pattern: params.get?(...)
+      - pattern: params.nested(...)
+      - pattern: params.nested?(...)
+      - pattern: params.from_json
+      - pattern: params[...]
+      - pattern: request.headers
+      - pattern: request.body
+      - pattern: request.query_params
+    pattern-sanitizers:
+      # Only the path of the address is kept, so the visitor stays on this site.
+      - pattern: URI.parse(...).path
+      - pattern: URI.parse(...).request_target
+      - pattern: $URI.request_target
+      # An address that starts with a fixed path on this site ("/watch?v=#{id}", "/a/" + x) or with
+      # one of the app's constants ("#{HOST_URL}/feed"), a query or fragment added to an address
+      # (url += "?#{query}" cannot change where it goes), or "/" in front of a value whose own
+      # slashes at the start were taken off.
+      - patterns:
+          - pattern: $PATH
+          - metavariable-regex:
+              metavariable: $PATH
+              regex: ^"(/[^/"\\#]|[?&#][^{]|#\{[A-Z][A-Z0-9_]*\}/)
+      - pattern: '"/" + $X.lstrip(...)'
+      # Back to the page the visitor came from (the browser's Referer header).
+      - pattern: $ENV.request.headers["Referer"]?
+      - pattern: $ENV.request.headers["Referer"]
+      - pattern: $ENV.request.headers["referer"]?
+      - pattern: $X.to_i
+      - pattern: $X.to_i64
+      - pattern: URI.encode_path(...)
+      - pattern: URI.encode_www_form(...)
+    pattern-sinks:
+      # Kemal: env.redirect, or the Location header set by hand.
+      - patterns:
+          - pattern-either:
+              - pattern: $ENV.redirect($U, ...)
+              - pattern: $ENV.response.headers["Location"] = $U
+              - pattern: $ENV.response.headers.add("Location", $U)
+          - focus-metavariable: $U
+      # Lucky (redirect to:) and Amber (redirect_to).
+      - patterns:
+          - pattern-either:
+              - pattern: 'redirect(to: $U, ...)'
+              - pattern: redirect_to($U, ...)
+              - pattern: 'redirect_to(location: $U, ...)'
+          - focus-metavariable: $U

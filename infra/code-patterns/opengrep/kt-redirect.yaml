@@ -1,0 +1,198 @@
+# SecFlash's own Opengrep rule for Kotlin servers (Spring MVC and Spring Boot, WebFlux, Ktor,
+# servlets, JAX-RS): request data followed to the address of a redirect.
+# SPDX-License-Identifier: MIT. Written from Kotlin's, Spring's, Ktor's and Jakarta EE's own docs
+# and our own samples in tests/fixtures/code_patterns/opengrep; nothing here comes from any other
+# rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-kt-redirect
+    languages: [kotlin]
+    severity: ERROR
+    message: Request data picks where a redirect goes.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Ktor: what a route's handler reads off its call.
+      - patterns:
+          - pattern-either:
+              - pattern: $CALL.parameters
+              - pattern: $CALL.request.queryParameters
+              - pattern: $CALL.request.headers
+              - pattern: $CALL.request.cookies
+              - pattern: $CALL.request.uri
+              - pattern: $CALL.request.path()
+              - pattern: $CALL.request.queryString()
+              - pattern: $CALL.request.header(...)
+              - pattern: $CALL.receiveText()
+              - pattern: $CALL.receiveParameters()
+              - pattern: $CALL.receiveMultipart()
+              - pattern: $CALL.receiveChannel()
+              - pattern: $CALL.receiveStream()
+              - pattern: $CALL.receive<$T>()
+              - pattern: $CALL.receiveNullable<$T>()
+              - pattern: $CALL.receiveOrNull<$T>()
+          - metavariable-regex:
+              metavariable: $CALL
+              regex: ^(?:call|applicationCall|this\.call|context\.call|ctx\.call)$
+      # The servlet API, Spring's WebRequest and WebFlux's requests: what is read off the
+      # request by its usual getters (in Kotlin also as properties: request.queryString).
+      - patterns:
+          - pattern-either:
+              - pattern: $R.$GET(...)
+              - pattern: $R.$GET
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(?:this\.)?(?:request|req|httpRequest|servletRequest|httpServletRequest|webRequest|nativeWebRequest|serverRequest|httpReq|hreq)$
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(?:getParameter|getParameterValues|getParameterMap|getParameterNames|getHeader|getHeaders|getHeaderNames|getCookies|getQueryString|getInputStream|getReader|getRequestURI|getPathInfo|getPart|getParts|getQueryParams|queryParam|queryParams|pathVariable|pathVariables|bodyToMono|bodyToFlux|formData|multipartData|parameterMap|parameterNames|headerNames|cookies|queryString|inputStream|reader|requestURI|pathInfo|parts|queryParams|awaitBody|awaitBodyOrNull|awaitFormData)$
+      # Spring MVC, JAX-RS and Micronaut: a parameter that says where in the request it comes
+      # from. Numbers, ids, dates and the framework's own objects are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...): $RET { ... }
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...) { ... }
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...) = $BODY
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...): $RET { ... }
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...) { ... }
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...) = $BODY
+          - metavariable-regex:
+              metavariable: $ANN
+              regex: ^(?:RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|ModelAttribute|MatrixVariable|RequestPart|QueryParam|PathParam|FormParam|HeaderParam|CookieParam|MatrixParam|BeanParam|QueryValue|Body|Header)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:Int|Long|Short|Byte|Double|Float|Boolean|Char|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date)\b)
+          - focus-metavariable: $P
+      # A handler method's other parameters: Spring binds a plain one from the query or the form
+      # (a text, or an object whose fields it fills), JAX-RS hands the body to the one without
+      # an annotation. The framework's own objects, numbers and dates are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...): $RET { ... }
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...) { ... }
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...) = $BODY
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...): $RET { ... }
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...) { ... }
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...) = $BODY
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(?:GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping|GET|POST|PUT|DELETE|PATCH)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:Int|Long|Short|Byte|Double|Float|Boolean|Char|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Model|ModelMap|ModelAndView|BindingResult|Errors|RedirectAttributes|SessionStatus|HttpSession|HttpServletRequest|HttpServletResponse|ServletRequest|ServletResponse|WebRequest|NativeWebRequest|ServerWebExchange|ServerHttpRequest|ServerHttpResponse|ServerRequest|Principal|Authentication|Locale|TimeZone|ZoneId|Pageable|Sort|UriComponentsBuilder|UriInfo|HttpHeaders|SecurityContext|Request|Response|AsyncResponse|OAuth2User|OidcUser|UserDetails|Jwt|CsrfToken|Continuation)\b)
+          - focus-metavariable: $P
+    pattern-propagators:
+      # A StringBuilder or a mutable list holds what was put in it.
+      - pattern: $SB.append($X)
+        from: $X
+        to: $SB
+      - pattern: $L.add($X)
+        from: $X
+        to: $L
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - patterns:
+          - pattern-either:
+              - pattern: $X.$TO()
+              - pattern: $X.$TO(...)
+              - pattern: $X?.$TO()
+              - pattern: $X?.$TO(...)
+          - metavariable-regex:
+              metavariable: $TO
+              regex: ^(?:toInt|toLong|toShort|toDouble|toFloat|toBoolean|toIntOrNull|toLongOrNull|toDoubleOrNull|toBigDecimal|toBigDecimalOrNull)$
+      - pattern: Integer.parseInt(...)
+      - pattern: java.lang.Long.parseLong(...)
+      - pattern: UUID.fromString(...)
+      # A record looked up in the app's database by a value: what it holds is stored data.
+      - patterns:
+          - pattern: $REPO.$FIND(...)
+          - metavariable-regex:
+              metavariable: $REPO
+              regex: (?i)^(?:.*\.)?\w*(?:repository|repo|dao|mapper)$
+          - metavariable-regex:
+              metavariable: $FIND
+              regex: ^(?:(?:find|get|load|fetch|count|exists)(?:All|One|First|Top\d*)?By\w+|findById|getById|getReferenceById|findAllById|selectByPrimaryKey|selectByExample)$
+      # An allow-list check on a variable, the way that turns other values away (if it is not in
+      # the list, stop): after it the value is one of the app's own. A positive check is left
+      # alone: "if it is a common header, skip it" lets every other value through.
+      - patterns:
+          - pattern-either:
+              - pattern: '!$LIST.contains($X)'
+              - pattern: '!$LIST.containsKey($X)'
+              - pattern: $X !in $LIST
+          - focus-metavariable: $X
+        by-side-effect: true
+
+      # A check that the address is a path on this site, or an allowed one: after it the
+      # value is known.
+      - patterns:
+          - pattern-either:
+              - pattern: $CHECK($X, ...)
+              - pattern: $O.$CHECK($X, ...)
+          - metavariable-regex:
+              metavariable: $CHECK
+              regex: (?i)^(?:is|check|assert|validate|ensure|verify|require)?(?:safe|allowed|allowlisted|whitelisted|trusted|valid|permitted|local|relative|internal|own)\w*(?:url|uri|redirect|target|path|location|address|host|domain)\w*$
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-sinks:
+      # The servlet API, Ktor, Spring's RedirectView and a Location header.
+      - patterns:
+          - pattern-either:
+              - pattern: $RESP.sendRedirect($URL)
+              - pattern: $CALL.respondRedirect($URL, ...)
+              - pattern: RedirectView($URL, ...)
+              - pattern: $RESP.setHeader("Location", $URL)
+              - pattern: $RESP.addHeader("Location", $URL)
+              - pattern: $RESP.setHeader(HttpHeaders.LOCATION, $URL)
+              - pattern: $RESP.addHeader(HttpHeaders.LOCATION, $URL)
+              - pattern: $CALL.response.header(HttpHeaders.Location, $URL)
+              - pattern: $B.header("Location", $URL)
+              - pattern: $B.header(HttpHeaders.LOCATION, $URL)
+          # A path on this site with a fixed first part ("/orders/$id"): the request's part
+          # comes after it and cannot name another host.
+          - metavariable-regex:
+              metavariable: $URL
+              regex: ^(?!\s*(?:(?:\w+\.)?(?:request|req|httpRequest)\.(?:getContextPath\(\)|contextPath)\s*\+\s*)?"/[^"/\\?#$]+)
+          - focus-metavariable: $URL
+      # Spring MVC: a view name of "redirect:" and an address.
+      - patterns:
+          - pattern-either:
+              - pattern: '"redirect:" + $URL'
+              - pattern: '"redirect:/" + $URL'
+          - focus-metavariable: $URL
+      # ... also written as one template: "redirect:$next".
+      - patterns:
+          - pattern: $URL
+          - metavariable-regex:
+              metavariable: $URL
+              regex: ^"redirect:/?\$

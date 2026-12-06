@@ -1,0 +1,123 @@
+# SecFlash's own Opengrep rule for server-side Swift (Vapor, Hummingbird): request data
+# followed to a command that is run. SPDX-License-Identifier: MIT.
+# Written from the Vapor, Hummingbird and Foundation docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-swift-shell
+    languages: [swift]
+    severity: ERROR
+    message: Request data reaches a command.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Vapor: the query, the decoded body, route parameters, headers, cookies, the raw body and
+      # the address, read off the request by its usual names. Hummingbird: the same through
+      # request.uri, request.decode and the context's route parameters.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.query
+              - pattern: $R.content
+              - pattern: $R.parameters
+              - pattern: $R.headers
+              - pattern: $R.cookies
+              - pattern: $R.body.string
+              - pattern: $R.body.data
+              - pattern: $R.url.query
+              - pattern: $R.url.path
+              - pattern: $R.url.string
+              - pattern: $R.uri.queryParameters
+              - pattern: $R.uri.query
+              - pattern: $R.uri.path
+              - pattern: $R.decode(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(?:req|request|_req|httpRequest|context|ctx)$
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - pattern: Int(...)
+      - pattern: Int64(...)
+      - pattern: Double(...)
+      - pattern: Bool(...)
+      - pattern: |
+          UUID(uuidString: $X)
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $R.parameters.get($K, as: $T.self)
+              - pattern: |
+                  $R.query[$T.self, at: $K]
+              - pattern: |
+                  $R.query.get($T.self, at: $K)
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?:Int|Int64|Int32|UInt|Double|Float|Bool|UUID)$
+    pattern-sinks:
+      # Text handed to a shell (sh -c, bash -c, cmd /c, powershell -Command) through
+      # Foundation's Process, once the shell is set as the program.
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $P.executableURL = URL(fileURLWithPath: $SH)
+                  ...
+              - pattern-inside: |
+                  $P.launchPath = $SH
+                  ...
+          - pattern-either:
+              - pattern: |
+                  $P.arguments = ["-c", ..., $X, ...]
+              - pattern: |
+                  $P.arguments = ["/c", ..., $X, ...]
+              - pattern: |
+                  $P.arguments = ["-Command", ..., $X, ...]
+          - metavariable-regex:
+              metavariable: $SH
+              regex: ^"(?:(?:/usr)?/bin/)?(?:sh|bash|zsh|dash|ksh|cmd|cmd\.exe|powershell|pwsh)"$
+          - pattern-not-inside: |
+              guard $LIST.contains($V) else { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains($V) { ... }
+          - focus-metavariable: $X
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  Process.launchedProcess(launchPath: $SH, arguments: ["-c", ..., $X, ...])
+              - pattern: |
+                  Process.run(URL(fileURLWithPath: $SH), arguments: ["-c", ..., $X, ...], ...)
+          - metavariable-regex:
+              metavariable: $SH
+              regex: ^"(?:(?:/usr)?/bin/)?(?:sh|bash|zsh|dash|ksh|cmd|cmd\.exe|powershell|pwsh)"$
+          - pattern-not-inside: |
+              guard $LIST.contains($V) else { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains($V) { ... }
+          - focus-metavariable: $X
+      # The C calls that run their text through /bin/sh.
+      - patterns:
+          - pattern-either:
+              - pattern: system($X)
+              - pattern: popen($X, ...)
+          - pattern-not-inside: |
+              guard $LIST.contains($V) else { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains($V) { ... }
+          - focus-metavariable: $X
+      # The program itself picked by the request.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $P.executableURL = URL(fileURLWithPath: $X)
+              - pattern: $P.launchPath = $X
+              - pattern: |
+                  Process.launchedProcess(launchPath: $X, arguments: $A)
+          - pattern-not-inside: |
+              guard $LIST.contains($V) else { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains($V) { ... }
+          - focus-metavariable: $X

@@ -1,0 +1,103 @@
+# SecFlash's own Opengrep rule for Clojure on the web (Ring, Compojure, reitit):
+# request data followed to a file path that is read, written or sent.
+# SPDX-License-Identifier: MIT. Written from the Ring, Compojure, clojure.java.jdbc, next.jdbc,
+# clojure.java.shell and Hiccup docs and our own samples; nothing here comes from any other rule
+# set. Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-clj-path
+    languages: [clojure]
+    severity: ERROR
+    message: Request data reaches a file path.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # A Ring request map's parameters, headers and body, read by keyword.
+      - pattern: (:params $REQ)
+      - pattern: (:query-params $REQ)
+      - pattern: (:form-params $REQ)
+      - pattern: (:body-params $REQ)
+      - pattern: (:route-params $REQ)
+      - pattern: (:path-params $REQ)
+      - pattern: (:multipart-params $REQ)
+      - pattern: (:parameters $REQ)
+      - pattern: (:headers $REQ)
+      - pattern: (:body $REQ)
+      - pattern: (get-in $REQ [:params ...])
+      - pattern: (-> $REQ :params ...)
+      - pattern: (get-in $REQ [:query-params ...])
+      - pattern: (-> $REQ :query-params ...)
+      - pattern: (get-in $REQ [:form-params ...])
+      - pattern: (-> $REQ :form-params ...)
+      - pattern: (get-in $REQ [:body-params ...])
+      - pattern: (-> $REQ :body-params ...)
+      - pattern: (get-in $REQ [:parameters ...])
+      - pattern: (-> $REQ :parameters ...)
+      - pattern: (get-in $REQ [:headers ...])
+      - pattern: (-> $REQ :headers ...)
+      # A handler that takes the parameters apart in its argument list.
+      - patterns:
+          - pattern-inside: (defn $F [{:keys [..., $X, ...]}] ...)
+          - pattern: $X
+          - metavariable-regex:
+              metavariable: $X
+              regex: ^(params|query-params|form-params|body-params|route-params|path-params|parameters|headers|body)$
+      # Compojure: the names a route binds from the path and the parameters.
+      - patterns:
+          - pattern-inside: (GET $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (POST $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (PUT $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (DELETE $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (PATCH $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (ANY $PATH [..., $X, ...] ...)
+          - pattern: $X
+    pattern-sanitizers:
+      # A number or an id read out of the text.
+      - pattern: (parse-long ...)
+      - pattern: (parse-double ...)
+      - pattern: (parse-uuid ...)
+      - pattern: (Integer/parseInt ...)
+      - pattern: (Long/parseLong ...)
+      - pattern: (UUID/fromString ...)
+      # Only the file's own name is kept.
+      - pattern: (.getName ...)
+      - pattern: (fs/base-name ...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: (slurp $X ...)
+              - pattern: (spit $X ...)
+              - pattern: (io/file $X ...)
+              - pattern: (io/file $A $X ...)
+              - pattern: (io/input-stream $X ...)
+              - pattern: (io/reader $X ...)
+              - pattern: (io/writer $X ...)
+              - pattern: (io/delete-file $X ...)
+              - pattern: (java.io.File. $X ...)
+              - pattern: (File. $X ...)
+              - pattern: (file-response $X ...)
+              - pattern: (resp/file-response $X ...)
+              - pattern: (ring.util.response/file-response $X ...)
+          # The request body is a stream: (slurp (:body request)) reads it, it opens no file.
+          # A stream built from one (GZIPInputStream., ByteArrayInputStream.) is the same.
+          - pattern-not: (slurp (:body $R) ...)
+          - pattern-not: (io/reader (:body $R) ...)
+          - pattern-not: (io/input-stream (:body $R) ...)
+          - pattern-not: (slurp body ...)
+          - pattern-not: (io/reader body ...)
+          - pattern-not: (io/input-stream body ...)
+          - pattern-not: (io/reader (GZIPInputStream. ...) ...)
+          - pattern-not: (io/reader (java.util.zip.GZIPInputStream. ...) ...)
+          - pattern-not: (io/reader (ByteArrayInputStream. ...) ...)
+          - focus-metavariable: $X

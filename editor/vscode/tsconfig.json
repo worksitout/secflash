@@ -1,0 +1,19 @@
+// Compiler settings for the SecFlash VS Code add-on: src/ to out/ as CommonJS, as VS Code loads it.
+// Uses: typescript (tsc). Used by: npm run compile, npm test, npm run package.
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "types": ["node", "vscode"],
+    "outDir": "out",
+    "rootDir": "src",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noImplicitReturns": true,
+    "sourceMap": false,
+    "skipLibCheck": true,
+    "esModuleInterop": true
+  },
+  "include": ["src"]
+}

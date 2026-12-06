@@ -1,0 +1,6 @@
+{
+  "name": "harbor-api-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": { "express": "4.21.2", "passport": "0.7.0" }
+}

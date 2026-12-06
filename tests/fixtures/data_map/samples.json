@@ -1,0 +1,87 @@
+{
+  "_about": "Sample requests per tool, written from each vendor's documented format with made-up values (not captured from live traffic). expect lists [kind, form, field] exactly as the decoder must return them. pack: how the test packs `body` before decoding (gzip, or form_base64 for a data= field).",
+  "ga4": [
+    {
+      "url": "https://region1.google-analytics.com/g/collect?v=2&tid=G-TEST00000&gcs=G100&cid=1234567890.1700000000&uid=u-48213&dl=https%3A%2F%2Fshop.example%2Faccount%2F48213&en=page_view",
+      "expect": [["visitor_id", "plain", "cid"], ["user_id", "plain", "uid"], ["page_address", "plain", "dl"]],
+      "consent": {"ads": "denied", "analytics": "denied"}
+    },
+    {
+      "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-TEST00000&gcs=G111&cid=1234567890.1700000000",
+      "body": "en=page_view&dl=https%3A%2F%2Fshop.example%2F\nen=scroll",
+      "expect": [["visitor_id", "plain", "cid"], ["page_address", "plain", "dl"]],
+      "consent": {"ads": "granted", "analytics": "granted"}
+    }
+  ],
+  "meta_pixel": [
+    {
+      "url": "https://www.facebook.com/tr/?id=1234567890&ev=PageView&ud[em]=f1904cf1a9d73a55fa5de0ac823c4403ded71afd4c3248d00bdcd0866552bb79&ud[fn]=4ff45d1c5e8a5ad0e0d4c1e9a2a0c1b3f7f2e1d0c9b8a7968574635241302f1e&ud[external_id]=u-48213",
+      "expect": [["email", "hashed", "ud[em]"], ["name", "hashed", "ud[fn]"], ["user_id", "plain", "ud[external_id]"]]
+    }
+  ],
+  "posthog": [
+    {
+      "url": "https://eu.i.posthog.com/i/v0/e/",
+      "body": {"api_key": "phc_test", "event": "$pageview", "distinct_id": "018f-anon", "properties": {"$current_url": "https://shop.example/pricing"}},
+      "expect": [["visitor_id", "plain", "distinct_id"], ["page_address", "plain", "properties.$current_url"]]
+    },
+    {
+      "url": "https://us.i.posthog.com/batch/",
+      "body": {"api_key": "phc_test", "batch": [{"event": "$identify", "properties": {"distinct_id": "u-48213", "$set": {"email": "someone@shop.example", "name": "Some One"}}}, {"event": "$pageview", "properties": {"distinct_id": "u-48213", "$current_url": "https://shop.example/"}}]},
+      "expect": [["visitor_id", "plain", "batch.properties.distinct_id"], ["visitor_id", "plain", "batch.properties.distinct_id"], ["page_address", "plain", "batch.properties.$current_url"], ["email", "plain", "batch.properties.$set.email"], ["name", "plain", "batch.properties.$set.name"]]
+    },
+    {
+      "url": "https://eu.i.posthog.com/e/?compression=gzip-js",
+      "pack": "gzip",
+      "body": [{"event": "$pageview", "properties": {"distinct_id": "018f-anon", "$current_url": "https://shop.example/"}}],
+      "expect": [["visitor_id", "plain", "properties.distinct_id"], ["page_address", "plain", "properties.$current_url"]]
+    },
+    {
+      "url": "https://eu.i.posthog.com/e/?compression=base64",
+      "pack": "form_base64",
+      "body": {"event": "$identify", "properties": {"distinct_id": "u-48213", "$set": {"email": "someone@shop.example"}}},
+      "expect": [["visitor_id", "plain", "properties.distinct_id"], ["email", "plain", "properties.$set.email"]]
+    }
+  ],
+  "segment": [
+    {
+      "url": "https://api.segment.io/v1/identify",
+      "body": {"type": "identify", "anonymousId": "anon-1", "userId": "u-48213", "traits": {"email": "someone@shop.example", "phone": "+15550100"}, "context": {"page": {"url": "https://shop.example/account"}}},
+      "expect": [["visitor_id", "plain", "anonymousId"], ["user_id", "plain", "userId"], ["page_address", "plain", "context.page.url"], ["email", "plain", "traits.email"], ["phone", "plain", "traits.phone"]]
+    },
+    {
+      "url": "https://api.segment.io/v1/b",
+      "body": {"batch": [{"type": "page", "anonymousId": "anon-1", "properties": {"url": "https://shop.example/"}}], "writeKey": "wk_test"},
+      "expect": [["visitor_id", "plain", "batch.anonymousId"], ["page_address", "plain", "batch.properties.url"]]
+    }
+  ],
+  "mixpanel": [
+    {
+      "url": "https://api-js.mixpanel.com/track/?ip=1",
+      "pack": "form_base64",
+      "body": [{"event": "Page View", "properties": {"distinct_id": "$device:dev-1", "$device_id": "dev-1", "$user_id": "u-48213", "$current_url": "https://shop.example/", "token": "t"}}],
+      "expect": [["visitor_id", "plain", "properties.distinct_id"], ["visitor_id", "plain", "properties.$device_id"], ["user_id", "plain", "properties.$user_id"], ["page_address", "plain", "properties.$current_url"]]
+    },
+    {
+      "url": "https://api-eu.mixpanel.com/engage/",
+      "body": [{"$token": "t", "$distinct_id": "u-48213", "$set": {"$email": "someone@shop.example", "$name": "Some One"}}],
+      "expect": [["visitor_id", "plain", "$distinct_id"], ["email", "plain", "$set.$email"], ["name", "plain", "$set.$name"]]
+    }
+  ],
+  "amplitude": [
+    {
+      "url": "https://api2.amplitude.com/2/httpapi",
+      "body": {"api_key": "k", "events": [{"event_type": "[Amplitude] Page Viewed", "device_id": "dev-1", "user_id": "u-48213", "event_properties": {"[Amplitude] Page URL": "https://shop.example/pricing"}, "user_properties": {"email": "someone@shop.example"}}]},
+      "expect": [["visitor_id", "plain", "events.device_id"], ["user_id", "plain", "events.user_id"], ["page_address", "plain", "events.event_properties.[Amplitude] Page URL"], ["email", "plain", "events.user_properties.email"]]
+    }
+  ],
+  "intercom": [
+    {"url": "https://api-iam.intercom.io/messenger/web/ping", "body": "app_id=abc123", "expect": []}
+  ],
+  "tiktok_pixel": [
+    {"url": "https://analytics.tiktok.com/api/v2/pixel", "body": {"event": "Pageview"}, "expect": []}
+  ],
+  "linkedin_insight": [
+    {"url": "https://px.ads.linkedin.com/collect?pid=123&fmt=gif", "expect": []}
+  ]
+}

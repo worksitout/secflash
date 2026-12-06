@@ -1,0 +1,3082 @@
+{
+  "scan": {
+    "id": 2,
+    "app_id": 1,
+    "app_name": "Example Shop",
+    "kind": "custom",
+    "trigger": "manual",
+    "started_by": null,
+    "status": "done",
+    "progress": "",
+    "error": "",
+    "summary": {
+      "host_blocked": {
+        "vendor": "Vercel",
+        "kind": "challenge",
+        "evidence": "x-vercel-mitigated: challenge",
+        "check": "load_test",
+        "at": "2026-10-30T23:31:01.142238+00:00"
+      },
+      "report_scores": {
+        "groups": {
+          "security": 81,
+          "exposure": 87,
+          "speed": 71,
+          "email": 92
+        },
+        "overall": 83
+      },
+      "open_counts": {
+        "critical": 0,
+        "medium": 6,
+        "info": 7
+      }
+    },
+    "created_at": "2026-10-30T23:11:23.142238Z",
+    "started_at": "2026-10-30T23:11:23.142238Z",
+    "finished_at": "2026-10-30T23:31:01.768345Z",
+    "queue_position": null,
+    "eta_seconds": null
+  },
+  "app": {
+    "id": 1,
+    "name": "Example Shop",
+    "project_id": 1,
+    "url": "https://example.com",
+    "host": "example.com",
+    "status": "active",
+    "added_via": "dashboard",
+    "parent_id": null,
+    "expires_at": null,
+    "created_by": null,
+    "preview_patterns": [],
+    "preview_days": 7,
+    "allowed_ports": [],
+    "dkim_selectors": [],
+    "schedule_hours": 168,
+    "repo": null,
+    "repo_branch": null,
+    "openapi_path": null,
+    "graphql_url": null,
+    "test_login_url": null,
+    "test_login_user": null,
+    "test_login_type": "form",
+    "test_login_set": false,
+    "custom_header_name": null,
+    "custom_header_set": false,
+    "load_max_users": 100,
+    "load_seconds": 60,
+    "scope_include": "",
+    "scope_exclude": "",
+    "repo_include": "",
+    "repo_exclude": "node_modules\nvendor\ndist\nbuild\ntest\ntests\n__tests__\nfixtures\ntestdata",
+    "github_issues": false,
+    "github_issues_min_severity": "critical",
+    "github_issues_paused": "",
+    "github_issues_last": null,
+    "alerts_muted": false,
+    "alerts_muted_until": null,
+    "alerts_mute_down": false,
+    "alerts_mute_active": false,
+    "created_at": "2026-10-30T23:31:00.662410Z",
+    "last_scan_at": "2026-10-30T23:31:01.588958Z",
+    "pages": [
+      {
+        "id": 1,
+        "url": "https://example.com/",
+        "label": "Home"
+      }
+    ],
+    "open_issues": {
+      "critical": 0,
+      "medium": 6,
+      "info": 10
+    }
+  },
+  "scores": {
+    "speed": 71,
+    "security": 81,
+    "email": 92,
+    "uptime": null,
+    "re_exposure": 87,
+    "overall": 83
+  },
+  "checks": {},
+  "fix_first": [
+    {
+      "id": 13,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 2,
+      "source": "re_static",
+      "check_id": "re.hidden_routes",
+      "category": "re",
+      "severity": "medium",
+      "title": "Private-looking routes named in your JavaScript",
+      "location": "https://example.com/#re-hidden-routes",
+      "summary": "Four JavaScript files name three admin routes. Anyone can read these names.",
+      "evidence": {
+        "routes": [
+          "/admin",
+          "/admin/orders",
+          "/admin/orders/export"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.416561+00:00",
+      "last_seen": "2026-10-30T23:31:01.416561Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from what the site sends to every visitor.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EXP-201",
+      "owasp": [],
+      "cwe": [],
+      "key": "SF-EXP-201",
+      "code_name": "Private-looking routes named in your JavaScript",
+      "group": "exposure",
+      "subgroup": 200,
+      "where": "https://example.com/#re-hidden-routes",
+      "locations": [
+        "https://example.com/#re-hidden-routes"
+      ],
+      "count": 1,
+      "finding_ids": [
+        13
+      ],
+      "source_label": "RE static",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": true,
+      "found": "Four JavaScript files name three admin routes. Anyone can read these names.",
+      "evidence_text": "routes:\n  /admin\n  /admin/orders\n  /admin/orders/export",
+      "text": "preset",
+      "preset": {
+        "why": "Knowing a route exists is only a problem if the route trusts the visitor. Attackers try every admin route they can find.",
+        "steps": [
+          "Open each route while logged out and confirm it redirects to login or returns 401/403.",
+          "Check the API calls behind those pages also verify the session on the server, not only in the page."
+        ],
+        "snippet": null,
+        "examples": [],
+        "false_alarm": "",
+        "refs": []
+      },
+      "devices": [],
+      "points": 10,
+      "recheckable": true
+    },
+    {
+      "id": 3,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 2,
+      "source": "email_dns",
+      "check_id": "email.dmarc_none",
+      "category": "email",
+      "severity": "medium",
+      "title": "DMARC is in watch-only mode (p=none)",
+      "location": "_dmarc.example.com",
+      "summary": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence": {
+        "record": "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.785127+00:00",
+      "last_seen": "2026-10-30T23:31:01.225025Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the public DNS records.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EML-103",
+      "owasp": [],
+      "cwe": [],
+      "key": "SF-EML-103",
+      "code_name": "DMARC in watch-only mode (p=none)",
+      "group": "email",
+      "subgroup": 100,
+      "where": "_dmarc.example.com",
+      "locations": [
+        "_dmarc.example.com"
+      ],
+      "count": 1,
+      "finding_ids": [
+        3
+      ],
+      "source_label": "Email DNS check",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": false,
+      "found": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence_text": "record: v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+      "text": "preset",
+      "preset": {
+        "why": "With p=none receiving servers report spoofed mail but still deliver it, so anyone can send email that claims to come from your domain.",
+        "steps": [
+          "Read the DMARC reports for a week and make sure all your real senders pass.",
+          "Change p=none to p=quarantine, and later to p=reject."
+        ],
+        "snippet": {
+          "lang": "DNS TXT · _dmarc",
+          "code": "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@example.com"
+        },
+        "examples": [],
+        "false_alarm": "",
+        "refs": [
+          {
+            "label": "RFC 7489: DMARC",
+            "url": "https://www.rfc-editor.org/rfc/rfc7489"
+          }
+        ]
+      },
+      "devices": [],
+      "points": 8,
+      "recheckable": true
+    },
+    {
+      "id": 9,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 2,
+      "source": "headers",
+      "check_id": "headers.csp_unsafe_inline",
+      "category": "security",
+      "severity": "medium",
+      "title": "Content security policy allows scripts from any source",
+      "location": "https://example.com/",
+      "summary": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+      "evidence": {
+        "header": "default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.148544+00:00",
+      "last_seen": "2026-10-30T23:31:01.148544Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the site's own answer.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-104",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        693
+      ],
+      "key": "SF-SEC-104",
+      "code_name": "Content security policy lets untrusted scripts run",
+      "group": "security",
+      "subgroup": 100,
+      "where": "https://example.com/",
+      "locations": [
+        "https://example.com/"
+      ],
+      "count": 1,
+      "finding_ids": [
+        9
+      ],
+      "source_label": "Headers check",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": true,
+      "found": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+      "evidence_text": "header: default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:",
+      "text": "preset",
+      "preset": {
+        "why": "A CSP exists to stop injected scripts. With 'unsafe-inline' or a wildcard in script-src, an attacker who gets one line of HTML onto a page can run their own script, and the browser will allow it.",
+        "steps": [
+          "List the script hosts you really use (analytics, payments and so on).",
+          "Replace * and 'unsafe-inline' in script-src with exactly those hosts; give inline scripts a nonce or a hash instead.",
+          "Deploy, then re-check this issue. The browser console shows anything the new policy blocks."
+        ],
+        "snippet": {
+          "lang": "HTTP header",
+          "code": "Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-{random per response}' https://your-analytics.example"
+        },
+        "examples": [],
+        "false_alarm": "Browsers ignore 'unsafe-inline' when script-src also has a nonce or a hash, so a policy with both is safer than it looks.",
+        "refs": [
+          {
+            "label": "MDN: Content-Security-Policy",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy"
+          },
+          {
+            "label": "OWASP: Content Security Policy cheat sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html"
+          }
+        ]
+      },
+      "devices": [],
+      "points": 8,
+      "recheckable": true
+    }
+  ],
+  "open": [
+    {
+      "id": 3,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "email_dns",
+      "check_id": "email.dmarc_none",
+      "category": "email",
+      "severity": "medium",
+      "title": "DMARC is in watch-only mode (p=none)",
+      "location": "_dmarc.example.com",
+      "summary": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence": {
+        "record": "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.785127Z",
+      "last_seen": "2026-10-30T23:31:01.225025Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the public DNS records.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EML-103",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 13,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "re_static",
+      "check_id": "re.hidden_routes",
+      "category": "re",
+      "severity": "medium",
+      "title": "Private-looking routes named in your JavaScript",
+      "location": "https://example.com/#re-hidden-routes",
+      "summary": "Four JavaScript files name three admin routes. Anyone can read these names.",
+      "evidence": {
+        "routes": [
+          "/admin",
+          "/admin/orders",
+          "/admin/orders/export"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.416561Z",
+      "last_seen": "2026-10-30T23:31:01.416561Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from what the site sends to every visitor.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EXP-201",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 9,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "headers",
+      "check_id": "headers.csp_unsafe_inline",
+      "category": "security",
+      "severity": "medium",
+      "title": "Content security policy allows scripts from any source",
+      "location": "https://example.com/",
+      "summary": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+      "evidence": {
+        "header": "default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.148544Z",
+      "last_seen": "2026-10-30T23:31:01.148544Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the site's own answer.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-104",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        693
+      ]
+    },
+    {
+      "id": 10,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "zap",
+      "check_id": "zap.10098",
+      "category": "security",
+      "severity": "medium",
+      "title": "Cross-Domain Misconfiguration",
+      "location": "https://example.com/api/session#zap-10098",
+      "summary": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+      "evidence": {
+        "plugin_id": "10098",
+        "confidence": "2",
+        "urls": [
+          {
+            "url": "https://example.com/api/session",
+            "method": "GET",
+            "evidence": "access-control-allow-origin: *"
+          }
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.347716Z",
+      "last_seen": "2026-10-30T23:31:01.347716Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "plausible",
+      "confidence_reason": "ZAP reports Medium confidence.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-603",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        942
+      ]
+    },
+    {
+      "id": 5,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "speed",
+      "check_id": "speed.a11y.button-name",
+      "category": "speed",
+      "severity": "medium",
+      "title": "Buttons do not have an accessible name",
+      "location": "https://example.com/",
+      "summary": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+      "evidence": {
+        "items": [
+          "<button class=\"nav-toggle\">",
+          "<button class=\"nav-close\">"
+        ],
+        "devices": [
+          "mobile",
+          "desktop"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.821572Z",
+      "last_seen": "2026-10-30T23:31:01.251107Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-203",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 4,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "speed",
+      "check_id": "speed.lcp",
+      "category": "speed",
+      "severity": "medium",
+      "title": "Largest Contentful Paint is 3.1 s (lab, mobile)",
+      "location": "https://example.com/",
+      "summary": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+      "evidence": {
+        "value": 3100,
+        "good": 2500,
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.821572Z",
+      "last_seen": "2026-10-30T23:31:01.251107Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-104",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 14,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "re_static",
+      "check_id": "re.comments_left",
+      "category": "re",
+      "severity": "info",
+      "title": "Developer comments left in shipped scripts",
+      "location": "https://example.com/#re-comments",
+      "summary": "One script still contains developer comments.",
+      "evidence": {
+        "sample": "/* used by the export page, keep in sync with orders */"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.416561Z",
+      "last_seen": "2026-10-30T23:31:01.416561Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from what the site sends to every visitor.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EXP-402",
+      "owasp": [
+        "A01"
+      ],
+      "cwe": [
+        615
+      ]
+    },
+    {
+      "id": 16,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "exposed",
+      "check_id": "nuclei.ssl-issuer",
+      "category": "security",
+      "severity": "info",
+      "title": "Detect SSL Certificate Issuer",
+      "location": "https://example.com/",
+      "summary": "Detect SSL Certificate Issuer.",
+      "evidence": {
+        "template": "ssl-issuer",
+        "extracted": [
+          "Let'…rypt"
+        ],
+        "tags": [
+          "ssl",
+          "tls",
+          "discovery"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.476305Z",
+      "last_seen": "2026-10-30T23:31:01.476305Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "strong",
+      "confidence_reason": "A Nuclei template matched the site's answer and read values from it.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-307",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 17,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "exposed",
+      "check_id": "nuclei.http-missing-security-headers",
+      "category": "security",
+      "severity": "info",
+      "title": "HTTP Missing Security Headers",
+      "location": "https://example.com/",
+      "summary": "HTTP Missing Security Headers.",
+      "evidence": {
+        "template": "http-missing-security-headers",
+        "matcher": "x-frame-options"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.476305Z",
+      "last_seen": "2026-10-30T23:31:01.476305Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "plausible",
+      "confidence_reason": "A Nuclei template matched the site's answer.",
+      "confidence_hint": "What the template matched is not stored with the issue.",
+      "github_issue": null,
+      "code": "SF-SEC-307",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 11,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "zap",
+      "check_id": "zap.10027",
+      "category": "security",
+      "severity": "info",
+      "title": "Information Disclosure - Suspicious Comments",
+      "location": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js#zap-10027",
+      "summary": "ZAP flagged a comment containing “TODO: remove debug” in a shipped file.",
+      "evidence": {
+        "plugin_id": "10027",
+        "confidence": "1",
+        "possible": true,
+        "urls": [
+          {
+            "url": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js",
+            "method": "GET",
+            "evidence": "/* TODO: remove debug flag before launch */"
+          }
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.347716Z",
+      "last_seen": "2026-10-30T23:31:01.347716Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "weak",
+      "confidence_reason": "ZAP reports Low confidence.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-641",
+      "owasp": [
+        "A01"
+      ],
+      "cwe": [
+        615
+      ]
+    },
+    {
+      "id": 15,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "exposed",
+      "check_id": "nuclei.spf-record-detect",
+      "category": "security",
+      "severity": "info",
+      "title": "SPF Record - Detection",
+      "location": "https://example.com/",
+      "summary": "SPF Record - Detection.",
+      "evidence": {
+        "template": "spf-record-detect",
+        "extracted": [
+          "v=sp…all"
+        ],
+        "tags": [
+          "dns",
+          "spf",
+          "discovery"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.476305Z",
+      "last_seen": "2026-10-30T23:31:01.476305Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "strong",
+      "confidence_reason": "A Nuclei template matched the site's answer and read values from it.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-307",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 12,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "zap",
+      "check_id": "zap.10021",
+      "category": "security",
+      "severity": "info",
+      "title": "X-Content-Type-Options Header Missing",
+      "location": "https://example.com/_next/static/media/logo.4f2a.svg#zap-10021",
+      "summary": "X-Content-Type-Options Header Missing.",
+      "evidence": {
+        "plugin_id": "10021",
+        "confidence": "2"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.347716Z",
+      "last_seen": "2026-10-30T23:31:01.347716Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "plausible",
+      "confidence_reason": "ZAP reports Medium confidence.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-623",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        693
+      ]
+    },
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "headers",
+      "check_id": "headers.nosniff_missing",
+      "category": "security",
+      "severity": "info",
+      "title": "X-Content-Type-Options header missing on some files",
+      "location": "https://example.com/_next/static/media/logo.4f2a.svg",
+      "summary": "Three static files are served without X-Content-Type-Options: nosniff.",
+      "evidence": {},
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.685744Z",
+      "last_seen": "2026-10-30T23:31:01.148544Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the site's own answer.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-106",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        693
+      ]
+    },
+    {
+      "id": 6,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "speed",
+      "check_id": "speed.a11y.color-contrast",
+      "category": "speed",
+      "severity": "info",
+      "title": "Background and foreground colors do not have a sufficient contrast ratio",
+      "location": "https://example.com/",
+      "summary": "Footer text is #8a8a8a on white: 3.4:1, under the 4.5:1 small text needs.",
+      "evidence": {
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.821572Z",
+      "last_seen": "2026-10-30T23:31:01.251107Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-207",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 7,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "speed",
+      "check_id": "speed.bp.errors-in-console",
+      "category": "speed",
+      "severity": "info",
+      "title": "Browser errors were logged to the console",
+      "location": "https://example.com/",
+      "summary": "The page logs one error while loading.",
+      "evidence": {
+        "items": [
+          "Failed to load resource: /api/flags 404"
+        ],
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.821572Z",
+      "last_seen": "2026-10-30T23:31:01.251107Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-305",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 18,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "load_test",
+      "check_id": "load.blocked_by_host",
+      "category": "speed",
+      "severity": "info",
+      "title": "Vercel's firewall blocked the load test after 28 requests",
+      "location": "https://example.com/#load",
+      "summary": "Vercel treated the test as an attack and challenged SecFlash after 28 requests, so the test stopped. Your DDoS protection works; capacity was not measured.",
+      "evidence": {
+        "statuses": {
+          "200": 28,
+          "403": 10
+        },
+        "first_blocked_at": 29
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:01.536218Z",
+      "last_seen": "2026-10-30T23:31:01.536218Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured during the load test.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-501",
+      "owasp": [],
+      "cwe": []
+    }
+  ],
+  "fixed_in_scan": [
+    {
+      "id": 2,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "headers",
+      "check_id": "headers.version_leak",
+      "category": "security",
+      "severity": "info",
+      "title": "Server version shown in headers",
+      "location": "https://example.com/",
+      "summary": "Server version shown in headers.",
+      "evidence": {},
+      "fix": "",
+      "status": "fixed",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.685744Z",
+      "last_seen": "2026-10-22T23:31:00.685744Z",
+      "fixed_at": "2026-10-30T23:31:01.148544Z",
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the site's own answer.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-108",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        497
+      ]
+    },
+    {
+      "id": 8,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "speed",
+      "check_id": "speed.lh.render-blocking-insight",
+      "category": "speed",
+      "severity": "medium",
+      "title": "Render-blocking font file",
+      "location": "https://example.com/",
+      "summary": "Render-blocking font file.",
+      "evidence": {
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "fixed",
+      "ignored_reason": "",
+      "first_seen": "2026-10-22T23:31:00.821572Z",
+      "last_seen": "2026-10-22T23:31:00.821572Z",
+      "fixed_at": "2026-10-30T23:31:01.251107Z",
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-112",
+      "owasp": [],
+      "cwe": []
+    }
+  ],
+  "owasp": {
+    "title": "OWASP Top 10:2025",
+    "categories": [
+      {
+        "id": "A01",
+        "name": "Broken Access Control",
+        "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/",
+        "count": 2
+      },
+      {
+        "id": "A02",
+        "name": "Security Misconfiguration",
+        "url": "https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/",
+        "count": 4
+      }
+    ]
+  },
+  "is_latest": true,
+  "report": {
+    "id": "SF-R-0002",
+    "title": "Report",
+    "mode": "full",
+    "kind_label": "Custom report",
+    "started_at": "2026-10-30T23:11:23.142238+00:00",
+    "finished_at": "2026-10-30T23:31:01.768345+00:00",
+    "duration_s": 1179,
+    "checks_count": 13,
+    "started_by": "You",
+    "attack": true,
+    "generated_at": "2026-10-30T23:31:02.340243+00:00",
+    "version": "0.9"
+  },
+  "previous": {
+    "id": 1,
+    "finished_at": "2026-10-22T23:31:01.104482+00:00",
+    "overall": 86
+  },
+  "overall": {
+    "score": 83,
+    "delta": -3,
+    "groups_counted": 4,
+    "groups_total": 4
+  },
+  "severity": {
+    "critical": 0,
+    "medium": 6,
+    "info": 6
+  },
+  "severity_confidence": {
+    "critical": {},
+    "medium": {
+      "proven": 5,
+      "plausible": 1
+    },
+    "info": {
+      "proven": 5,
+      "weak": 1
+    }
+  },
+  "host_block": {
+    "vendor": "Vercel",
+    "kind": "challenge",
+    "evidence": "x-vercel-mitigated: challenge",
+    "check": "load_test",
+    "at": "2026-10-30T23:31:01.142238+00:00",
+    "check_label": "Load test (Locust)",
+    "docs": "/docs/host-firewall-blocks"
+  },
+  "groups": [
+    {
+      "key": "security",
+      "code": "SEC",
+      "name": "Security",
+      "blurb": "Headers, encryption, the firewall in front of the site, third-party scripts, privacy, and ZAP's attack tests.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [
+        {
+          "name": "Third-party scripts",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Privacy and cookies",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Code",
+          "reason": "no repo connected",
+          "action": {
+            "label": "Connect a repo",
+            "to": "/apps/1/settings"
+          }
+        }
+      ],
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers",
+          "range": "SF-SEC-100–199",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 9,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "headers",
+              "check_id": "headers.csp_unsafe_inline",
+              "category": "security",
+              "severity": "medium",
+              "title": "Content security policy allows scripts from any source",
+              "location": "https://example.com/",
+              "summary": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+              "evidence": {
+                "header": "default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:"
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:01.148544+00:00",
+              "last_seen": "2026-10-30T23:31:01.148544Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Read from the site's own answer.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-104",
+              "owasp": [
+                "A02"
+              ],
+              "cwe": [
+                693
+              ],
+              "key": "SF-SEC-104",
+              "code_name": "Content security policy lets untrusted scripts run",
+              "group": "security",
+              "subgroup": 100,
+              "where": "https://example.com/",
+              "locations": [
+                "https://example.com/"
+              ],
+              "count": 1,
+              "finding_ids": [
+                9
+              ],
+              "source_label": "Headers check",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+              "evidence_text": "header: default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:",
+              "text": "preset",
+              "preset": {
+                "why": "A CSP exists to stop injected scripts. With 'unsafe-inline' or a wildcard in script-src, an attacker who gets one line of HTML onto a page can run their own script, and the browser will allow it.",
+                "steps": [
+                  "List the script hosts you really use (analytics, payments and so on).",
+                  "Replace * and 'unsafe-inline' in script-src with exactly those hosts; give inline scripts a nonce or a hash instead.",
+                  "Deploy, then re-check this issue. The browser console shows anything the new policy blocks."
+                ],
+                "snippet": {
+                  "lang": "HTTP header",
+                  "code": "Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-{random per response}' https://your-analytics.example"
+                },
+                "examples": [],
+                "false_alarm": "Browsers ignore 'unsafe-inline' when script-src also has a nonce or a hash, so a policy with both is safer than it looks.",
+                "refs": [
+                  {
+                    "label": "MDN: Content-Security-Policy",
+                    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy"
+                  },
+                  {
+                    "label": "OWASP: Content Security Policy cheat sheet",
+                    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 8,
+              "recheckable": true
+            },
+            {
+              "id": 1,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "headers",
+              "check_id": "headers.nosniff_missing",
+              "category": "security",
+              "severity": "info",
+              "title": "X-Content-Type-Options header missing on some files",
+              "location": "https://example.com/_next/static/media/logo.4f2a.svg",
+              "summary": "Three static files are served without X-Content-Type-Options: nosniff.",
+              "evidence": {},
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-22T23:31:00.685744+00:00",
+              "last_seen": "2026-10-30T23:31:01.148544Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Read from the site's own answer.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-106",
+              "owasp": [
+                "A02"
+              ],
+              "cwe": [
+                693
+              ],
+              "key": "SF-SEC-106",
+              "code_name": "X-Content-Type-Options missing",
+              "group": "security",
+              "subgroup": 100,
+              "where": "https://example.com/_next/static/media/logo.4f2a.svg",
+              "locations": [
+                "https://example.com/_next/static/media/logo.4f2a.svg"
+              ],
+              "count": 1,
+              "finding_ids": [
+                1
+              ],
+              "source_label": "Headers check",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [
+                "Also found by ZAP · rule 10021"
+              ],
+              "is_new": false,
+              "found": "Three static files are served without X-Content-Type-Options: nosniff.",
+              "evidence_text": "",
+              "text": "preset",
+              "preset": {
+                "why": "Without it, some browsers guess a file's type and may run an uploaded or mislabelled file as a script. Low risk on its own, but free to fix.",
+                "steps": [
+                  "Add X-Content-Type-Options: nosniff to every response."
+                ],
+                "snippet": {
+                  "lang": "nginx",
+                  "code": "add_header X-Content-Type-Options \"nosniff\" always;"
+                },
+                "examples": [
+                  {
+                    "lang": "nginx",
+                    "code": "add_header X-Content-Type-Options \"nosniff\" always;"
+                  },
+                  {
+                    "lang": "Caddy",
+                    "code": "example.com {\n  header X-Content-Type-Options \"nosniff\"\n}"
+                  },
+                  {
+                    "lang": "Apache",
+                    "code": "Header always set X-Content-Type-Options \"nosniff\""
+                  },
+                  {
+                    "lang": "vercel.json",
+                    "code": "{\n  \"headers\": [\n    {\n      \"source\": \"/(.*)\",\n      \"headers\": [\n        { \"key\": \"X-Content-Type-Options\", \"value\": \"nosniff\" }\n      ]\n    }\n  ]\n}"
+                  },
+                  {
+                    "lang": "Netlify _headers",
+                    "code": "/*\n  X-Content-Type-Options: nosniff"
+                  },
+                  {
+                    "lang": "Cloudflare",
+                    "code": "Rules > Overview > Create rule > Response Header Transform Rule\nApply to: All incoming requests\nSet static: X-Content-Type-Options = nosniff\n(Cloudflare Pages: a _headers file, written as for Netlify)"
+                  },
+                  {
+                    "lang": "Next.js",
+                    "code": "// next.config.js\nmodule.exports = {\n  async headers() {\n    return [\n      {\n        source: \"/:path*\",\n        headers: [{ key: \"X-Content-Type-Options\", value: \"nosniff\" }],\n      },\n    ]\n  },\n}"
+                  },
+                  {
+                    "lang": "Express",
+                    "code": "app.use(helmet())  // sends X-Content-Type-Options: nosniff by default"
+                  }
+                ],
+                "false_alarm": "",
+                "refs": [
+                  {
+                    "label": "MDN: X-Content-Type-Options",
+                    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 1,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "Mozilla Observatory grade: B+",
+            "Strict-Transport-Security set",
+            "HSTS lasts long enough",
+            "Content security policy set",
+            "Clickjacking protection (frame-ancestors)",
+            "Referrer-Policy",
+            "No server versions in headers",
+            "Permissions-Policy"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)",
+          "range": "SF-SEC-200–299",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "SSL Labs grade A+",
+            "Pages served over HTTPS",
+            "HTTP redirects to HTTPS",
+            "Certificate valid",
+            "Certificate not close to expiry"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting",
+          "range": "SF-SEC-300–399",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": {
+            "kind": "partial",
+            "label": "Partial",
+            "note": "Some parts failed: crt.sh was down; subdomains from DNS only",
+            "action": {
+              "label": "Run again",
+              "rerun": "attack_surface"
+            },
+            "progress": ""
+          },
+          "rows": [],
+          "passed": [
+            "Web firewall in front (Vercel)"
+          ],
+          "facts": [
+            {
+              "finding_id": 16,
+              "title": "Detect SSL Certificate Issuer",
+              "values": [
+                "Let'…rypt"
+              ],
+              "where": "https://example.com/",
+              "template": "ssl-issuer"
+            },
+            {
+              "finding_id": 15,
+              "title": "SPF Record - Detection",
+              "values": [
+                "v=sp…all"
+              ],
+              "where": "https://example.com/",
+              "template": "spf-record-detect"
+            }
+          ],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)",
+          "range": "SF-SEC-600–699",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 10,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "zap",
+              "check_id": "zap.10098",
+              "category": "security",
+              "severity": "medium",
+              "title": "Cross-Domain Misconfiguration",
+              "location": "https://example.com/api/session#zap-10098",
+              "summary": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+              "evidence": {
+                "plugin_id": "10098",
+                "confidence": "2",
+                "urls": [
+                  {
+                    "url": "https://example.com/api/session",
+                    "method": "GET",
+                    "evidence": "access-control-allow-origin: *"
+                  }
+                ]
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:01.347716+00:00",
+              "last_seen": "2026-10-30T23:31:01.347716Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "plausible",
+              "confidence_reason": "ZAP reports Medium confidence.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-603",
+              "owasp": [
+                "A02"
+              ],
+              "cwe": [
+                942
+              ],
+              "key": "SF-SEC-603",
+              "code_name": "Any website can read responses (CORS)",
+              "group": "security",
+              "subgroup": 600,
+              "where": "https://example.com/api/session",
+              "locations": [
+                "https://example.com/api/session"
+              ],
+              "count": 1,
+              "finding_ids": [
+                10
+              ],
+              "source_label": "ZAP passive · rule 10098",
+              "zap_confidence": "Medium",
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+              "evidence_text": "GET  https://example.com/api/session\n  access-control-allow-origin: *",
+              "text": "preset",
+              "preset": {
+                "why": "With Access-Control-Allow-Origin: * any website a visitor opens can call this address and read the answer. That's fine for public, cookie-less data and a leak for anything personal.",
+                "steps": [
+                  "Decide which origins really need to call it (usually only your own site).",
+                  "Send that origin instead of *, or no CORS header at all for same-site calls."
+                ],
+                "snippet": null,
+                "examples": [
+                  {
+                    "lang": "nginx",
+                    "code": "add_header Access-Control-Allow-Origin \"https://app.example.com\" always;\nadd_header Vary \"Origin\" always;"
+                  },
+                  {
+                    "lang": "Express (cors)",
+                    "code": "const cors = require(\"cors\")\napp.use(cors({ origin: \"https://app.example.com\" }))"
+                  }
+                ],
+                "false_alarm": "Public data that needs no login (web fonts, a public API, open data) is meant to be readable by any site.",
+                "refs": [
+                  {
+                    "label": "OWASP: HTML5 Security cheat sheet",
+                    "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html"
+                  },
+                  {
+                    "label": "ZAP alert 10098",
+                    "url": "https://www.zaproxy.org/docs/alerts/10098/"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 8,
+              "recheckable": true
+            },
+            {
+              "id": 11,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "zap",
+              "check_id": "zap.10027",
+              "category": "security",
+              "severity": "info",
+              "title": "Information Disclosure - Suspicious Comments",
+              "location": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js#zap-10027",
+              "summary": "ZAP flagged a comment containing “TODO: remove debug” in a shipped file.",
+              "evidence": {
+                "plugin_id": "10027",
+                "confidence": "1",
+                "possible": true,
+                "urls": [
+                  {
+                    "url": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js",
+                    "method": "GET",
+                    "evidence": "/* TODO: remove debug flag before launch */"
+                  }
+                ]
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:01.347716+00:00",
+              "last_seen": "2026-10-30T23:31:01.347716Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "weak",
+              "confidence_reason": "ZAP reports Low confidence.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-641",
+              "owasp": [
+                "A01"
+              ],
+              "cwe": [
+                615
+              ],
+              "key": "SF-SEC-641",
+              "code_name": "Suspicious comments",
+              "group": "security",
+              "subgroup": 600,
+              "where": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js",
+              "locations": [
+                "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js"
+              ],
+              "count": 1,
+              "finding_ids": [
+                11
+              ],
+              "source_label": "ZAP passive · rule 10027",
+              "zap_confidence": "Low",
+              "possible": true,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "ZAP flagged a comment containing “TODO: remove debug” in a shipped file.",
+              "evidence_text": "GET  https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js\n  /* TODO: remove debug flag before launch */",
+              "text": "preset",
+              "preset": {
+                "why": "Comments don't run, but words like TODO, debug or admin in shipped files can hint at unfinished or hidden code paths. ZAP is often unsure about these.",
+                "steps": [
+                  "Open the file named in the evidence and look at the comment.",
+                  "Remove it if it reveals something; otherwise ignore this issue with a reason."
+                ],
+                "snippet": null,
+                "examples": [],
+                "false_alarm": "Minified libraries are full of harmless comments with these words.",
+                "refs": [
+                  {
+                    "label": "ZAP alert 10027",
+                    "url": "https://www.zaproxy.org/docs/alerts/10027/"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 1,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "No SQL injection",
+            "No cross-site scripting",
+            "No path traversal",
+            "No open redirects",
+            "No command injection"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 81,
+      "delta": -17,
+      "counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 2
+      },
+      "passed_count": 19,
+      "clean": false,
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Some parts failed: crt.sh was down; subdomains from DNS only",
+        "action": {
+          "label": "Run again",
+          "rerun": "attack_surface"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "key": "exposure",
+      "code": "EXP",
+      "name": "Exposure",
+      "blurb": "What someone reading your public files learns: source, routes, keys and leftovers.",
+      "how": "100 minus a weight per kind of giveaway, each kind counted once. Public source maps and secret keys weigh most.",
+      "not_checked": [],
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Source and bundles",
+          "range": "SF-EXP-100–199",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "No public source maps",
+            "Bundles minified",
+            "Production build",
+            "No .git folder on the site",
+            "No .svn folder on the site",
+            "No signing done in the browser"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 200,
+          "name": "Routes and endpoints",
+          "range": "SF-EXP-200–299",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 13,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "re_static",
+              "check_id": "re.hidden_routes",
+              "category": "re",
+              "severity": "medium",
+              "title": "Private-looking routes named in your JavaScript",
+              "location": "https://example.com/#re-hidden-routes",
+              "summary": "Four JavaScript files name three admin routes. Anyone can read these names.",
+              "evidence": {
+                "routes": [
+                  "/admin",
+                  "/admin/orders",
+                  "/admin/orders/export"
+                ]
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:01.416561+00:00",
+              "last_seen": "2026-10-30T23:31:01.416561Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Read from what the site sends to every visitor.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-EXP-201",
+              "owasp": [],
+              "cwe": [],
+              "key": "SF-EXP-201",
+              "code_name": "Private-looking routes named in your JavaScript",
+              "group": "exposure",
+              "subgroup": 200,
+              "where": "https://example.com/#re-hidden-routes",
+              "locations": [
+                "https://example.com/#re-hidden-routes"
+              ],
+              "count": 1,
+              "finding_ids": [
+                13
+              ],
+              "source_label": "RE static",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "Four JavaScript files name three admin routes. Anyone can read these names.",
+              "evidence_text": "routes:\n  /admin\n  /admin/orders\n  /admin/orders/export",
+              "text": "preset",
+              "preset": {
+                "why": "Knowing a route exists is only a problem if the route trusts the visitor. Attackers try every admin route they can find.",
+                "steps": [
+                  "Open each route while logged out and confirm it redirects to login or returns 401/403.",
+                  "Check the API calls behind those pages also verify the session on the server, not only in the page."
+                ],
+                "snippet": null,
+                "examples": [],
+                "false_alarm": "",
+                "refs": []
+              },
+              "devices": [],
+              "points": 10,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "No internal or staging addresses in scripts",
+            "No GraphQL introspection",
+            "No public API description",
+            "No debug endpoints",
+            "Errors don't show stack traces",
+            "API answers hold only what pages show",
+            "API calls are rate limited",
+            "No WebMCP tools declared",
+            "No server status page",
+            "No phpinfo page",
+            "No Supabase tables readable without login",
+            "No public storage buckets"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 300,
+          "name": "Keys and tokens",
+          "range": "SF-EXP-300–399",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "No .env file on the site"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 400,
+          "name": "Leftovers in pages",
+          "range": "SF-EXP-400–499",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 14,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "re_static",
+              "check_id": "re.comments_left",
+              "category": "re",
+              "severity": "info",
+              "title": "Developer comments left in shipped scripts",
+              "location": "https://example.com/#re-comments",
+              "summary": "One script still contains developer comments.",
+              "evidence": {
+                "sample": "/* used by the export page, keep in sync with orders */"
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:01.416561+00:00",
+              "last_seen": "2026-10-30T23:31:01.416561Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Read from what the site sends to every visitor.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-EXP-402",
+              "owasp": [
+                "A01"
+              ],
+              "cwe": [
+                615
+              ],
+              "key": "SF-EXP-402",
+              "code_name": "Developer comments left in shipped scripts",
+              "group": "exposure",
+              "subgroup": 400,
+              "where": "https://example.com/#re-comments",
+              "locations": [
+                "https://example.com/#re-comments"
+              ],
+              "count": 1,
+              "finding_ids": [
+                14
+              ],
+              "source_label": "RE static",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "One script still contains developer comments.",
+              "evidence_text": "sample: /* used by the export page, keep in sync with orders */",
+              "text": "preset",
+              "preset": {
+                "why": "Comments and console logging in shipped scripts explain what the code does and why, which saves an attacker reading time.",
+                "steps": [
+                  "Strip comments, console.log and debugger statements in production builds."
+                ],
+                "snippet": {
+                  "lang": "vite.config.ts",
+                  "code": "export default { esbuild: { drop: ['console', 'debugger'], legalComments: 'none' } }"
+                },
+                "examples": [
+                  {
+                    "lang": "next.config.js",
+                    "code": "module.exports = { compiler: { removeConsole: true } }"
+                  }
+                ],
+                "false_alarm": "",
+                "refs": []
+              },
+              "devices": [],
+              "points": 3,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "No backup archives on the site",
+            "No database dumps on the site"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 87,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 1
+      },
+      "passed_count": 21,
+      "clean": false,
+      "outcome": null
+    },
+    {
+      "key": "speed",
+      "code": "SPD",
+      "name": "Speed",
+      "blurb": "PageSpeed Insights (Lighthouse) per device, real-visitor numbers from Chrome, and how much traffic the site takes. The score is mobile performance, which Google ranks on.",
+      "how": "Google PageSpeed Insights' own performance score for mobile. Accessibility and best practices show their own Lighthouse scores per section; SEO is not part of SecFlash.",
+      "not_checked": [],
+      "devices": [
+        {
+          "key": "mobile",
+          "label": "Mobile",
+          "score": 71,
+          "subgroups": [
+            {
+              "number": 100,
+              "name": "Performance",
+              "range": "SF-SPD-100–199",
+              "lighthouse": 71,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [
+                {
+                  "id": 4,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 2,
+                  "source": "speed",
+                  "check_id": "speed.lcp",
+                  "category": "speed",
+                  "severity": "medium",
+                  "title": "Largest Contentful Paint is 3.1 s (lab, mobile)",
+                  "location": "https://example.com/",
+                  "summary": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+                  "evidence": {
+                    "value": 3100,
+                    "good": 2500,
+                    "devices": [
+                      "mobile"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-22T23:31:00.821572+00:00",
+                  "last_seen": "2026-10-30T23:31:01.251107Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-104",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-104",
+                  "code_name": "Largest content appears slowly",
+                  "group": "speed",
+                  "subgroup": 100,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    4
+                  ],
+                  "source_label": "PageSpeed Insights · mobile",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": false,
+                  "found": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+                  "evidence_text": "value: 3100\ngood: 2500",
+                  "text": "preset",
+                  "preset": {
+                    "why": "People leave pages that feel slow, and Google uses this number (Largest Contentful Paint) in search ranking. 2.5 s or less is good.",
+                    "steps": [
+                      "Find the largest element in the evidence (often a hero image or heading).",
+                      "Serve images as WebP or AVIF, at most twice their display size.",
+                      "Mark the main image as high priority and don't lazy-load it."
+                    ],
+                    "snippet": {
+                      "lang": "HTML",
+                      "code": "<img src=\"/hero.webp\" alt=\"\" fetchpriority=\"high\">"
+                    },
+                    "examples": [
+                      {
+                        "lang": "Next.js",
+                        "code": "<Image src=\"/hero.jpg\" width={1200} height={600} alt=\"\" fetchPriority=\"high\" />"
+                      }
+                    ],
+                    "false_alarm": "",
+                    "refs": [
+                      {
+                        "label": "web.dev: Optimize Largest Contentful Paint",
+                        "url": "https://web.dev/articles/optimize-lcp"
+                      },
+                      {
+                        "label": "Next.js: Image component",
+                        "url": "https://nextjs.org/docs/app/api-reference/components/image"
+                      }
+                    ]
+                  },
+                  "devices": [
+                    "mobile"
+                  ],
+                  "points": 8,
+                  "recheckable": true
+                }
+              ],
+              "passed": [
+                "Total blocking time 90 ms",
+                "Cumulative layout shift 0.02",
+                "Avoids enormous network payloads",
+                "Minimizes main-thread work",
+                "Text compressed",
+                "No redirect chain before the page"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 200,
+              "name": "Accessibility",
+              "range": "SF-SPD-200–299",
+              "lighthouse": 88,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [
+                {
+                  "id": 5,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 2,
+                  "source": "speed",
+                  "check_id": "speed.a11y.button-name",
+                  "category": "speed",
+                  "severity": "medium",
+                  "title": "Buttons do not have an accessible name",
+                  "location": "https://example.com/",
+                  "summary": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+                  "evidence": {
+                    "items": [
+                      "<button class=\"nav-toggle\">",
+                      "<button class=\"nav-close\">"
+                    ],
+                    "devices": [
+                      "mobile",
+                      "desktop"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-22T23:31:00.821572+00:00",
+                  "last_seen": "2026-10-30T23:31:01.251107Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-203",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-203",
+                  "code_name": "Buttons without a name",
+                  "group": "speed",
+                  "subgroup": 200,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    5
+                  ],
+                  "source_label": "PageSpeed Insights · mobile and desktop",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": false,
+                  "found": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+                  "evidence_text": "items:\n  <button class=\"nav-toggle\">\n  <button class=\"nav-close\">",
+                  "text": "preset",
+                  "preset": {
+                    "why": "Icon-only buttons are announced as just 'button', so blind visitors can't tell what they do. EU accessibility rules (EAA, since June 2025) expect named controls.",
+                    "steps": [
+                      "Add an aria-label to each icon-only button, e.g. aria-label=\"Open menu\"."
+                    ],
+                    "snippet": {
+                      "lang": "HTML",
+                      "code": "<button aria-label=\"Open menu\">…</button>"
+                    },
+                    "examples": [],
+                    "false_alarm": "",
+                    "refs": []
+                  },
+                  "devices": [
+                    "mobile",
+                    "desktop"
+                  ],
+                  "points": 8,
+                  "recheckable": true
+                },
+                {
+                  "id": 6,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 2,
+                  "source": "speed",
+                  "check_id": "speed.a11y.color-contrast",
+                  "category": "speed",
+                  "severity": "info",
+                  "title": "Background and foreground colors do not have a sufficient contrast ratio",
+                  "location": "https://example.com/",
+                  "summary": "Footer text is #8a8a8a on white: 3.4:1, under the 4.5:1 small text needs.",
+                  "evidence": {
+                    "devices": [
+                      "mobile"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-22T23:31:00.821572+00:00",
+                  "last_seen": "2026-10-30T23:31:01.251107Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-207",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-207",
+                  "code_name": "Text with too little contrast",
+                  "group": "speed",
+                  "subgroup": 200,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    6
+                  ],
+                  "source_label": "PageSpeed Insights · mobile",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": false,
+                  "found": "Footer text is #8a8a8a on white: 3.4:1, under the 4.5:1 small text needs.",
+                  "evidence_text": "",
+                  "text": "preset",
+                  "preset": {
+                    "why": "Low-contrast text is hard to read on phones outdoors and for people with weaker eyesight. Small text needs a contrast of at least 4.5:1.",
+                    "steps": [
+                      "Darken (or lighten) the text named in the evidence until it reaches 4.5:1 against its background."
+                    ],
+                    "snippet": null,
+                    "examples": [],
+                    "false_alarm": "",
+                    "refs": []
+                  },
+                  "devices": [
+                    "mobile"
+                  ],
+                  "points": 1,
+                  "recheckable": true
+                }
+              ],
+              "passed": [
+                "Image elements have [alt] attributes",
+                "<html> element has a [lang] attribute",
+                "Heading elements appear in a sequentially-descending order"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 300,
+              "name": "Best practices",
+              "range": "SF-SPD-300–399",
+              "lighthouse": 96,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [
+                {
+                  "id": 7,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 2,
+                  "source": "speed",
+                  "check_id": "speed.bp.errors-in-console",
+                  "category": "speed",
+                  "severity": "info",
+                  "title": "Browser errors were logged to the console",
+                  "location": "https://example.com/",
+                  "summary": "The page logs one error while loading.",
+                  "evidence": {
+                    "items": [
+                      "Failed to load resource: /api/flags 404"
+                    ],
+                    "devices": [
+                      "mobile"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-22T23:31:00.821572+00:00",
+                  "last_seen": "2026-10-30T23:31:01.251107Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-305",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-305",
+                  "code_name": "Errors in the browser console",
+                  "group": "speed",
+                  "subgroup": 300,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    7
+                  ],
+                  "source_label": "PageSpeed Insights · mobile",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": false,
+                  "found": "The page logs one error while loading.",
+                  "evidence_text": "items: Failed to load resource: /api/flags 404",
+                  "text": "preset",
+                  "preset": {
+                    "why": "A failing request or script error can mean a feature doesn't load for some visitors, and console noise makes real problems harder to spot.",
+                    "steps": [
+                      "Open the page with the browser's developer tools and read the console.",
+                      "Fix or remove what fails (often a missing file or an API call that 404s)."
+                    ],
+                    "snippet": null,
+                    "examples": [],
+                    "false_alarm": "",
+                    "refs": []
+                  },
+                  "devices": [
+                    "mobile"
+                  ],
+                  "points": 1,
+                  "recheckable": true
+                }
+              ],
+              "passed": [
+                "Uses HTTPS",
+                "Avoids deprecated APIs",
+                "Displays images with correct aspect ratio"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 400,
+              "name": "Real visitors (Chrome)",
+              "range": "SF-SPD-400–499",
+              "lighthouse": null,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [],
+              "passed": [],
+              "facts": [],
+              "sbom": null,
+              "empty": "Not enough Chrome visitors on mobile yet. Google needs a few hundred visits a month before it shares real-visitor numbers."
+            }
+          ]
+        },
+        {
+          "key": "desktop",
+          "label": "Desktop",
+          "score": 94,
+          "subgroups": [
+            {
+              "number": 100,
+              "name": "Performance",
+              "range": "SF-SPD-100–199",
+              "lighthouse": 94,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [],
+              "passed": [
+                "Largest contentful paint 1.1 s",
+                "Total blocking time 0 ms",
+                "Cumulative layout shift 0.02",
+                "Avoids enormous network payloads",
+                "Minimizes main-thread work",
+                "Text compressed",
+                "No redirect chain before the page"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 200,
+              "name": "Accessibility",
+              "range": "SF-SPD-200–299",
+              "lighthouse": 88,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [
+                {
+                  "id": 5,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 2,
+                  "source": "speed",
+                  "check_id": "speed.a11y.button-name",
+                  "category": "speed",
+                  "severity": "medium",
+                  "title": "Buttons do not have an accessible name",
+                  "location": "https://example.com/",
+                  "summary": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+                  "evidence": {
+                    "items": [
+                      "<button class=\"nav-toggle\">",
+                      "<button class=\"nav-close\">"
+                    ],
+                    "devices": [
+                      "mobile",
+                      "desktop"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-22T23:31:00.821572+00:00",
+                  "last_seen": "2026-10-30T23:31:01.251107Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-203",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-203",
+                  "code_name": "Buttons without a name",
+                  "group": "speed",
+                  "subgroup": 200,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    5
+                  ],
+                  "source_label": "PageSpeed Insights · mobile and desktop",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": false,
+                  "found": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+                  "evidence_text": "items:\n  <button class=\"nav-toggle\">\n  <button class=\"nav-close\">",
+                  "text": "preset",
+                  "preset": {
+                    "why": "Icon-only buttons are announced as just 'button', so blind visitors can't tell what they do. EU accessibility rules (EAA, since June 2025) expect named controls.",
+                    "steps": [
+                      "Add an aria-label to each icon-only button, e.g. aria-label=\"Open menu\"."
+                    ],
+                    "snippet": {
+                      "lang": "HTML",
+                      "code": "<button aria-label=\"Open menu\">…</button>"
+                    },
+                    "examples": [],
+                    "false_alarm": "",
+                    "refs": []
+                  },
+                  "devices": [
+                    "mobile",
+                    "desktop"
+                  ],
+                  "points": 8,
+                  "recheckable": true
+                }
+              ],
+              "passed": [
+                "Image elements have [alt] attributes",
+                "<html> element has a [lang] attribute",
+                "Heading elements appear in a sequentially-descending order"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 300,
+              "name": "Best practices",
+              "range": "SF-SPD-300–399",
+              "lighthouse": 100,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [],
+              "passed": [
+                "Uses HTTPS",
+                "Avoids deprecated APIs",
+                "Displays images with correct aspect ratio"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 400,
+              "name": "Real visitors (Chrome)",
+              "range": "SF-SPD-400–499",
+              "lighthouse": null,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [],
+              "passed": [],
+              "facts": [],
+              "sbom": null,
+              "empty": "Not enough Chrome visitors on desktop yet. Google needs a few hundred visits a month before it shares real-visitor numbers."
+            }
+          ]
+        }
+      ],
+      "shared": [
+        {
+          "number": 500,
+          "name": "Capacity (load test)",
+          "range": "SF-SPD-500–599",
+          "lighthouse": null,
+          "note": "Same for both devices",
+          "ran": true,
+          "outcome": {
+            "kind": "blocked",
+            "label": "Stopped",
+            "note": "Blocked by Vercel's firewall after 28 requests. Capacity wasn't measured.",
+            "action": {
+              "label": "How to let SecFlash through",
+              "to": "/docs/host-firewall-blocks"
+            },
+            "progress": ""
+          },
+          "rows": [
+            {
+              "id": 18,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "load_test",
+              "check_id": "load.blocked_by_host",
+              "category": "speed",
+              "severity": "info",
+              "title": "Vercel's firewall blocked the load test after 28 requests",
+              "location": "https://example.com/#load",
+              "summary": "Vercel treated the test as an attack and challenged SecFlash after 28 requests, so the test stopped. Your DDoS protection works; capacity was not measured.",
+              "evidence": {
+                "statuses": {
+                  "200": 28,
+                  "403": 10
+                },
+                "first_blocked_at": 29
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:01.536218+00:00",
+              "last_seen": "2026-10-30T23:31:01.536218Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Measured during the load test.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SPD-501",
+              "owasp": [],
+              "cwe": [],
+              "key": "SF-SPD-501",
+              "code_name": "Host firewall blocked the load test",
+              "group": "speed",
+              "subgroup": 500,
+              "where": "https://example.com/",
+              "locations": [
+                "https://example.com/"
+              ],
+              "count": 1,
+              "finding_ids": [
+                18
+              ],
+              "source_label": "Load test",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "Vercel treated the test as an attack and challenged SecFlash after 28 requests, so the test stopped. Your DDoS protection works; capacity was not measured.",
+              "evidence_text": "statuses: {\"200\": 28, \"403\": 10}\nfirst_blocked_at: 29",
+              "text": "preset",
+              "preset": {
+                "why": "A load test from one machine looks like an attack to any platform firewall. Your DDoS protection works, but capacity wasn't measured.",
+                "steps": [
+                  "Let this SecFlash server's public IP through the firewall for the test, run it, then remove the exception. Vercel (Pro or Enterprise): Firewall, Add New > System Bypass for the IP, and Attack Mode off during the test. Cloudflare: a custom rule with the Skip action for the IP, or an IP Access rule with Allow. Other hosts: ask for an allow or bypass rule for one IP.",
+                  "Or load test a staging copy that isn't behind the same protection."
+                ],
+                "snippet": null,
+                "examples": [],
+                "false_alarm": "",
+                "refs": []
+              },
+              "devices": [],
+              "points": 1,
+              "recheckable": true
+            }
+          ],
+          "passed": [],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "pages": [
+        {
+          "url": "https://example.com/",
+          "scores": {
+            "mobile": 71,
+            "desktop": 94
+          }
+        }
+      ],
+      "score": 71,
+      "delta": 3,
+      "counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 3
+      },
+      "passed_count": 14,
+      "clean": false,
+      "outcome": {
+        "kind": "blocked",
+        "label": "Stopped",
+        "note": "Blocked by Vercel's firewall after 28 requests. Capacity wasn't measured.",
+        "action": {
+          "label": "How to let SecFlash through",
+          "to": "/docs/host-firewall-blocks"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "key": "email",
+      "code": "EML",
+      "name": "Email and domain",
+      "blurb": "Whether mail can be sent as your domain, and look-alike domains that could be used for phishing.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [],
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection",
+          "range": "SF-EML-100–199",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 3,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "email_dns",
+              "check_id": "email.dmarc_none",
+              "category": "email",
+              "severity": "medium",
+              "title": "DMARC is in watch-only mode (p=none)",
+              "location": "_dmarc.example.com",
+              "summary": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+              "evidence": {
+                "record": "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-22T23:31:00.785127+00:00",
+              "last_seen": "2026-10-30T23:31:01.225025Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Read from the public DNS records.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-EML-103",
+              "owasp": [],
+              "cwe": [],
+              "key": "SF-EML-103",
+              "code_name": "DMARC in watch-only mode (p=none)",
+              "group": "email",
+              "subgroup": 100,
+              "where": "_dmarc.example.com",
+              "locations": [
+                "_dmarc.example.com"
+              ],
+              "count": 1,
+              "finding_ids": [
+                3
+              ],
+              "source_label": "Email DNS check",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": false,
+              "found": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+              "evidence_text": "record: v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+              "text": "preset",
+              "preset": {
+                "why": "With p=none receiving servers report spoofed mail but still deliver it, so anyone can send email that claims to come from your domain.",
+                "steps": [
+                  "Read the DMARC reports for a week and make sure all your real senders pass.",
+                  "Change p=none to p=quarantine, and later to p=reject."
+                ],
+                "snippet": {
+                  "lang": "DNS TXT · _dmarc",
+                  "code": "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@example.com"
+                },
+                "examples": [],
+                "false_alarm": "",
+                "refs": [
+                  {
+                    "label": "RFC 7489: DMARC",
+                    "url": "https://www.rfc-editor.org/rfc/rfc7489"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 8,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "SPF record found",
+            "DMARC record found",
+            "SPF doesn't allow every server",
+            "SPF ends in -all or ~all",
+            "One SPF record",
+            "SPF within 10 DNS lookups",
+            "DKIM key found",
+            "DMARC reports go to an address",
+            "MTA-STS set up"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 200,
+          "name": "Domain",
+          "range": "SF-EML-200–299",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": {
+            "kind": "partial",
+            "label": "Partial",
+            "note": "Ran out of time; what it found so far is kept.",
+            "action": {
+              "label": "Run again",
+              "rerun": "lookalike"
+            },
+            "progress": "378 of 379 names checked"
+          },
+          "rows": [],
+          "passed": [
+            "No registered look-alikes (378 of 379 names checked)",
+            "Domain not close to expiry"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 92,
+      "delta": 0,
+      "counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 0
+      },
+      "passed_count": 11,
+      "clean": false,
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Ran out of time; what it found so far is kept.",
+        "action": {
+          "label": "Run again",
+          "rerun": "lookalike"
+        },
+        "progress": "378 of 379 names checked"
+      }
+    }
+  ],
+  "not_checked": [],
+  "compact_rows": [],
+  "changes": {
+    "since_scan_id": 1,
+    "since": "2026-10-22T23:31:01.104482+00:00",
+    "fixed": [
+      {
+        "code": "SF-SEC-108",
+        "title": "Server version shown in headers",
+        "finding_id": 2,
+        "key": "SF-SEC-108",
+        "open": false
+      },
+      {
+        "code": "SF-SPD-112",
+        "title": "Render-blocking font file",
+        "finding_id": 8,
+        "key": "SF-SPD-112",
+        "open": false
+      }
+    ],
+    "new": [
+      {
+        "code": "SF-SEC-104",
+        "title": "Content security policy allows scripts from any source",
+        "finding_id": 9,
+        "key": "SF-SEC-104",
+        "open": true
+      },
+      {
+        "code": "SF-SEC-603",
+        "title": "Cross-Domain Misconfiguration",
+        "finding_id": 10,
+        "key": "SF-SEC-603",
+        "open": true
+      },
+      {
+        "code": "SF-SEC-641",
+        "title": "Information Disclosure - Suspicious Comments",
+        "finding_id": 11,
+        "key": "SF-SEC-641",
+        "open": true
+      },
+      {
+        "code": "SF-EXP-201",
+        "title": "Private-looking routes named in your JavaScript",
+        "finding_id": 13,
+        "key": "SF-EXP-201",
+        "open": true
+      },
+      {
+        "code": "SF-EXP-402",
+        "title": "Developer comments left in shipped scripts",
+        "finding_id": 14,
+        "key": "SF-EXP-402",
+        "open": true
+      },
+      {
+        "code": "SF-SPD-501",
+        "title": "Vercel's firewall blocked the load test after 28 requests",
+        "finding_id": 18,
+        "key": "SF-SPD-501",
+        "open": true
+      }
+    ],
+    "came_back": []
+  },
+  "parent_compare": null,
+  "ran": [
+    {
+      "kind": "headers",
+      "label": "Security headers",
+      "attack": false,
+      "duration_s": 6,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "tls",
+      "label": "Certificate and domain expiry",
+      "attack": false,
+      "duration_s": 9,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "email_dns",
+      "label": "Email domain (SPF, DKIM, DMARC)",
+      "attack": false,
+      "duration_s": 13,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "speed",
+      "label": "Speed (PageSpeed Insights and CrUX)",
+      "attack": false,
+      "duration_s": 52,
+      "note": "Mobile and desktop",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "attack_surface",
+      "label": "Attack surface (subdomains, ports)",
+      "attack": false,
+      "duration_s": 14,
+      "note": "Some parts failed: crt.sh was down; subdomains from DNS only",
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Some parts failed: crt.sh was down; subdomains from DNS only",
+        "action": {
+          "label": "Run again",
+          "rerun": "attack_surface"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "kind": "waf_present",
+      "label": "Web firewall in front?",
+      "attack": false,
+      "duration_s": 4,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "lookalike",
+      "label": "Lookalike domains",
+      "attack": false,
+      "duration_s": 150,
+      "note": "378 of 379 names checked",
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Ran out of time; what it found so far is kept.",
+        "action": {
+          "label": "Run again",
+          "rerun": "lookalike"
+        },
+        "progress": "378 of 379 names checked"
+      }
+    },
+    {
+      "kind": "zap_baseline",
+      "label": "Deep scan (ZAP baseline)",
+      "attack": false,
+      "duration_s": 240,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "zap_full",
+      "label": "Deep scan (ZAP full, attack mode)",
+      "attack": true,
+      "duration_s": 540,
+      "note": "First try ran out of memory; the next one finished.",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "First try ran out of memory; the next one finished.",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "re_static",
+      "label": "RE exposure: what the JavaScript gives away",
+      "attack": false,
+      "duration_s": 70,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "re_probe",
+      "label": "RE exposure: API docs, debug pages, errors, rate limits",
+      "attack": false,
+      "duration_s": 21,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "exposed",
+      "label": "Exposed files (own list and Nuclei)",
+      "attack": false,
+      "duration_s": 19,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "load_test",
+      "label": "Load test (Locust)",
+      "attack": true,
+      "duration_s": 40,
+      "note": "Blocked by Vercel's firewall after 28 requests. Capacity wasn't measured.",
+      "outcome": {
+        "kind": "blocked",
+        "label": "Stopped",
+        "note": "Blocked by Vercel's firewall after 28 requests. Capacity wasn't measured.",
+        "action": {
+          "label": "How to let SecFlash through",
+          "to": "/docs/host-firewall-blocks"
+        },
+        "progress": ""
+      }
+    }
+  ],
+  "codes_help": [
+    {
+      "name": "Security",
+      "code": "SEC",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers"
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)"
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting"
+        },
+        {
+          "number": 400,
+          "name": "Third-party scripts"
+        },
+        {
+          "number": 500,
+          "name": "Privacy and cookies"
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)"
+        },
+        {
+          "number": 700,
+          "name": "Code"
+        }
+      ]
+    },
+    {
+      "name": "Exposure",
+      "code": "EXP",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Source and bundles"
+        },
+        {
+          "number": 200,
+          "name": "Routes and endpoints"
+        },
+        {
+          "number": 300,
+          "name": "Keys and tokens"
+        },
+        {
+          "number": 400,
+          "name": "Leftovers in pages"
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "code": "SPD",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Performance"
+        },
+        {
+          "number": 200,
+          "name": "Accessibility"
+        },
+        {
+          "number": 300,
+          "name": "Best practices"
+        },
+        {
+          "number": 400,
+          "name": "Real visitors (Chrome)"
+        },
+        {
+          "number": 500,
+          "name": "Capacity (load test)"
+        }
+      ]
+    },
+    {
+      "name": "Email and domain",
+      "code": "EML",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection"
+        },
+        {
+          "number": 200,
+          "name": "Domain"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "summary": "Overall 83 out of 100: Security 81, Exposure 87, Speed 71, Email and domain 92. Nothing needs fixing now; 6 issues need fixing soon (Security 2, Exposure 1, Speed 2, Email and domain 1). Since the last report: 6 new, 2 fixed. Start with Cross-Domain Misconfiguration (SF-SEC-603).",
+    "points": [
+      {
+        "label": "Scores",
+        "text": "Overall 83 out of 100 · Security 81 · Exposure 87 · Speed 71 · Email and domain 92"
+      },
+      {
+        "label": "To fix",
+        "text": "Nothing needs fixing now · 6 issues need fixing soon (Security 2, Exposure 1, Speed 2, Email and domain 1)"
+      },
+      {
+        "label": "Since the last report",
+        "text": "6 new · 2 fixed"
+      },
+      {
+        "label": "Start with",
+        "text": "Cross-Domain Misconfiguration (SF-SEC-603)"
+      }
+    ],
+    "next_steps": [
+      {
+        "key": "SF-SEC-603",
+        "code": "SF-SEC-603",
+        "title": "Cross-Domain Misconfiguration",
+        "severity": "medium",
+        "group": "security",
+        "group_name": "Security",
+        "finding_id": 10,
+        "finding_ids": [
+          10
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      },
+      {
+        "key": "SF-SEC-104",
+        "code": "SF-SEC-104",
+        "title": "Content security policy allows scripts from any source",
+        "severity": "medium",
+        "group": "security",
+        "group_name": "Security",
+        "finding_id": 9,
+        "finding_ids": [
+          9
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      },
+      {
+        "key": "SF-EXP-201",
+        "code": "SF-EXP-201",
+        "title": "Private-looking routes named in your JavaScript",
+        "severity": "medium",
+        "group": "exposure",
+        "group_name": "Exposure",
+        "finding_id": 13,
+        "finding_ids": [
+          13
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      },
+      {
+        "key": "SF-EML-103",
+        "code": "SF-EML-103",
+        "title": "DMARC is in watch-only mode (p=none)",
+        "severity": "medium",
+        "group": "email",
+        "group_name": "Email and domain",
+        "finding_id": 3,
+        "finding_ids": [
+          3
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": false
+      },
+      {
+        "key": "SF-SPD-203",
+        "code": "SF-SPD-203",
+        "title": "Buttons do not have an accessible name",
+        "severity": "medium",
+        "group": "speed",
+        "group_name": "Speed",
+        "finding_id": 5,
+        "finding_ids": [
+          5
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": false
+      }
+    ],
+    "not_checked": "Load test (Locust) was stopped, Attack surface (subdomains, ports) was cut short and Lookalike domains was cut short. Load test (Locust): Blocked by Vercel's firewall after 28 requests. Capacity wasn't measured.",
+    "source": "built-in"
+  }
+}

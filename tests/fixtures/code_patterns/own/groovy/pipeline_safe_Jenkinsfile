@@ -1,0 +1,28 @@
+// Sample for own-groovy-pipeline-shell: must not be caught. The shell reads the parameter from
+// its environment (single quotes), fixed steps, and Groovy values the pipeline sets itself.
+pipeline {
+    agent any
+    parameters {
+        string(name: 'BRANCH', defaultValue: 'main')
+    }
+    environment {
+        BRANCH = "${params.BRANCH}"
+        REGISTRY_TOKEN = credentials('registry-token')
+    }
+    stages {
+        stage('Build') {
+            steps {
+                sh 'git checkout "$BRANCH"'
+                withEnv(["TARGET=${params.BRANCH}"]) {
+                    sh './deploy.sh "$TARGET"'
+                }
+                script {
+                    def version = sh(script: 'git describe --tags', returnStdout: true).trim()
+                    sh "docker build -t app:${version} ."
+                    sh "echo build ${BUILD_NUMBER}"
+                    evaluate(readFile('ci/steps.groovy'))
+                }
+            }
+        }
+    }
+}

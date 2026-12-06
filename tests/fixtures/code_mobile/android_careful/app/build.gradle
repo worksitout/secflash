@@ -1,0 +1,20 @@
+// The careful version of the sample native Android project.
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.example.vault"
+        minSdk 26
+        targetSdk 36
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+        }
+    }
+}

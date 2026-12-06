@@ -1,0 +1,102 @@
+# SecFlash's own Opengrep rule for Dart servers (shelf, shelf_router, dart_frog, dart:io) and
+# Flutter apps (go_router, incoming links): request data followed to a file path.
+# SPDX-License-Identifier: MIT. Written from the packages' docs on pub.dev and api.dart.dev and our
+# own samples in tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-dart-path
+    languages: [dart]
+    severity: ERROR
+    message: Request data reaches a file path.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # shelf, dart_frog and dart:io: the address's query and path, the body, headers, cookies
+      # and shelf_router's route parameters, read off the request by its usual names.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.url.queryParameters
+              - pattern: $R.url.queryParametersAll
+              - pattern: $R.url.query
+              - pattern: $R.url.path
+              - pattern: $R.requestedUri.queryParameters
+              - pattern: $R.requestedUri.queryParametersAll
+              - pattern: $R.requestedUri.path
+              - pattern: $R.uri.path
+              - pattern: $R.readAsString(...)
+              - pattern: $R.read(...)
+              - pattern: $R.body(...)
+              - pattern: $R.json(...)
+              - pattern: $R.formData(...)
+              - pattern: $R.headers
+              - pattern: $R.cookies
+              - pattern: $R.params
+              - pattern: utf8.decoder.bind($R)
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(?:\w+\.)*(?:request|req|_request|httpRequest)$
+      # Any address's query (dart:io's HttpRequest.uri, go_router's state.uri, Uri.base on the
+      # web), go_router's path parameters and the link the app was opened with.
+      - pattern: $X.uri.queryParameters
+      - pattern: $X.uri.queryParametersAll
+      - pattern: $X.pathParameters
+      - pattern: Uri.base.queryParameters
+      - pattern: getInitialUri()
+      - pattern: getInitialLink()
+      - pattern: $LINKS.getInitialLink()
+      - pattern: $LINKS.getInitialAppLink()
+      # shelf_router and dart_frog: the text parameters a route fills (<id> in the path).
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  Future<Response> $F(Request $REQ, ..., String $P, ...) async { ... }
+              - pattern-inside: |
+                  FutureOr<Response> $F(Request $REQ, ..., String $P, ...) async { ... }
+              - pattern-inside: |
+                  Response $F(Request $REQ, ..., String $P, ...) { ... }
+              - pattern-inside: |
+                  Future<Response> $F(RequestContext $CTX, ..., String $P, ...) async { ... }
+              - pattern-inside: |
+                  FutureOr<Response> $F(RequestContext $CTX, ..., String $P, ...) async { ... }
+              - pattern-inside: |
+                  Response $F(RequestContext $CTX, ..., String $P, ...) { ... }
+              - pattern-inside: |
+                  (Request $REQ, ..., String $P, ...) async { ... }
+              - pattern-inside: |
+                  (Request $REQ, ..., String $P, ...) { ... }
+          - pattern: $P
+    pattern-sanitizers:
+      # A number or a yes/no read out of the text.
+      - pattern: int.parse(...)
+      - pattern: int.tryParse(...)
+      - pattern: double.parse(...)
+      - pattern: double.tryParse(...)
+      - pattern: num.parse(...)
+      - pattern: num.tryParse(...)
+      - pattern: bool.parse(...)
+      # Only the last part of the path: no folder can be named.
+      - pattern: p.basename(...)
+      - pattern: path.basename(...)
+      - pattern: basename(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: File($X)
+              - pattern: Directory($X)
+              - pattern: Link($X)
+              - pattern: File.fromUri($X)
+              - pattern: Directory.fromUri($X)
+              - pattern: createFileHandler($X, ...)
+              - pattern: createStaticHandler($X, ...)
+          # After a check that the full path stays inside the folder (package:path isWithin).
+          - pattern-not-inside: |
+              if (!$PATH.isWithin($BASE, $FULL)) { ... }
+              ...
+          - pattern-not-inside: |
+              if (!$PATH.isWithin($BASE, $FULL)) return $RET;
+              ...
+          - pattern-not-inside: |
+              if ($PATH.isWithin($BASE, $FULL)) { ... }
+          - focus-metavariable: $X

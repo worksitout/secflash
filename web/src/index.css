@@ -1,0 +1,366 @@
+/* Global styles: Tailwind, the design tokens mapped to utility names, base element styles.
+   Uses: tailwindcss, src/styles/tokens.css. Used by: src/main.tsx. */
+@import 'tailwindcss';
+@import './styles/tokens.css';
+
+@theme inline {
+  --color-page: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-button: var(--button);
+  --color-button-line: var(--button-line);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-fg: var(--text);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-focus: var(--focus);
+  --color-link: var(--link);
+  --color-qr: var(--qr-bg);
+  --color-paper: var(--paper);
+  --color-overlay: var(--overlay);
+  --color-pop: var(--pop);
+  --color-pop-line: var(--pop-line);
+  --color-pop-hover: var(--pop-hover);
+  --color-track: var(--track);
+  --color-critical: var(--critical);
+  --color-critical-text: var(--critical-text);
+  --color-medium: var(--medium);
+  --color-info: var(--info);
+  --color-ok: var(--ok);
+  --color-ok-surface: var(--ok-surface);
+  --color-ok-line: var(--ok-line);
+  --color-info-surface: var(--info-surface);
+  --color-info-line: var(--info-line);
+  --color-info-text: var(--info-text);
+  --color-medium-surface: var(--medium-surface);
+  --color-medium-line: var(--medium-line);
+  --color-medium-text: var(--medium-text);
+  --color-critical-surface: var(--critical-surface);
+  --color-critical-line: var(--critical-line);
+  --color-ok-fill: var(--ok-fill);
+  --color-critical-fill: var(--critical-fill);
+  --color-info-fill: var(--info-fill);
+  --color-medium-fill: var(--medium-fill);
+  --color-on-fill: var(--on-fill);
+  --color-on-medium-fill: var(--on-medium-fill);
+  --color-tag-line: var(--tag-line);
+  --color-tag-text: var(--tag-text);
+  --color-prose: var(--prose);
+  --color-term: var(--term);
+  --color-accent: var(--accent);
+  --color-accent-surface: var(--accent-surface);
+  --color-accent-line: var(--accent-line);
+  --color-map-watching: var(--map-watching);
+  --color-map-watching-line: var(--map-watching-line);
+  --color-map-watching-text: var(--map-watching-text);
+  --color-map-partly: var(--map-partly);
+  --color-map-partly-line: var(--map-partly-line);
+  --color-map-partly-text: var(--map-partly-text);
+  --color-map-hit: var(--map-hit);
+  --color-map-hit-text: var(--map-hit-text);
+  --color-subhead: var(--subhead);
+  --color-well: var(--well);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-chip: var(--chip);
+  --color-chip-hover: var(--chip-hover);
+  --color-ok-text: var(--ok-text);
+  --color-active: var(--active);
+  --color-active-text: var(--active-text);
+  --color-active-line: var(--active-line);
+  --color-active-mark: var(--active-mark);
+  --color-active-mark-ring: var(--active-mark-ring);
+  --color-active-hover: var(--active-hover);
+  --color-active-press: var(--active-press);
+  --font-heading: var(--font-heading);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  /* Kind colours (a list scanned by kind: icons, logo tiles, kind chips): the six chart colours.
+     Never a state; severity keeps its own. */
+  --color-kind-1: var(--chart-1);
+  --color-kind-2: var(--chart-2);
+  --color-kind-3: var(--chart-3);
+  --color-kind-4: var(--chart-4);
+  --color-kind-5: var(--chart-5);
+  --color-kind-6: var(--chart-6);
+  /* A project's colour mark (lib/projectColors). */
+  --color-project-blue: var(--project-blue);
+  --color-project-orange: var(--project-orange);
+  --color-project-green: var(--project-green);
+  --color-project-amber: var(--project-amber);
+  --color-project-pink: var(--project-pink);
+  --color-project-violet: var(--project-violet);
+  --radius-label: var(--radius-label);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --text-meta: var(--text-meta);
+  --text-meta--line-height: 1.35;
+  --text-table: var(--text-table);
+  --text-table--line-height: 1.45;
+  --text-cell: var(--text-cell);
+  --text-cell--line-height: 1.35;
+  --text-body: var(--text-body);
+  --text-body--line-height: 1.5;
+  --text-title: var(--text-title);
+  --text-title--line-height: 1.35;
+  --text-heading: var(--text-heading);
+  --text-heading--line-height: 1.25;
+  --text-display: var(--text-display);
+  --text-display--line-height: 1.15;
+}
+
+/* A top bar is fixed, so it stays while the page scrolls; the app starts under it. */
+:root:has([data-top-bar]) {
+  --top-bars: var(--top-bar);
+}
+:root:has([data-top-bar]) #root {
+  padding-top: var(--top-bars);
+}
+
+/* A card-level surface: card grey, the faint top sheen and the top highlight (tokens.css). */
+@utility surface {
+  background-color: var(--card);
+  background-image: var(--surface-sheen);
+  box-shadow: var(--surface-edge);
+}
+
+/* A floating list or menu: the card surface a step lighter on dark (tokens.css --pop), so it reads
+   above a card it opens over. Same as surface in light. */
+@utility pop {
+  background-color: var(--pop);
+  background-image: var(--surface-sheen);
+  box-shadow: var(--pop-edge);
+}
+
+/* The one "on" look (tokens.css --active-*): a raised neutral fill, a 1px inner edge and
+   semibold text. Every picked nav item, tab, chip tab and segmented button uses it, through a
+   variant where the state is an attribute (data-[state=active]:state-on). */
+@utility state-on {
+  background-color: var(--active);
+  color: var(--active-text);
+  box-shadow:
+    inset 0 0 0 1px var(--active-line),
+    var(--active-edge);
+  font-weight: 600;
+}
+
+/* Form fields (.sf-field: ui/input's Input and Textarea, ui/select and SearchInput): no thick outline on
+   focus. The border turns teal; on keyboard focus (and always in text boxes, which browsers count
+   as keyboard focus) a 1px teal ring doubles it to 2px and a faint teal fill marks the field, so
+   it stays clearly visible (WCAG 2.4.7 / 2.4.11) without shouting. A select picked with the mouse
+   gets only the teal border. Outside @layer so it wins over the border utilities. Buttons, links
+   and checkboxes keep the global ring in @layer base. */
+.sf-field:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.sf-field:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  background-image: linear-gradient(var(--accent-surface), var(--accent-surface));
+}
+
+/* cmdk command palette (the docs search modal): group headings and the selected row. */
+[cmdk-group-heading] {
+  padding: 10px 12px 2px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+[cmdk-item][data-selected='true'] {
+  background: var(--hover);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  /* Thin, quiet scrollbars with no arrow buttons, everywhere. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-button {
+    display: none;
+  }
+  /* Jumps land below the header strip; a report's also below its sticky tab bar. */
+  html {
+    scroll-padding-top: calc(var(--header-band) + var(--space-3));
+  }
+  html:has(.report) {
+    scroll-padding-top: calc(var(--header-band) + var(--space-7) + var(--space-5));
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 800;
+  }
+  *,
+  *::before,
+  *::after {
+    border-color: var(--line);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-code);
+  }
+}
+
+/* Dialog open/close: the backdrop fades first, then the panel eases up and in a touch slower,
+   so a modal arrives calmly instead of snapping. Radix sets data-state, and keeps the panel
+   mounted through the closing animation. */
+@keyframes sf-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes sf-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* Tailwind centers the panel with the individual `translate` property (-translate-x/y-1/2), so
+   these keyframes animate only `transform` (scale + a small rise). The two compose: the panel
+   stays centered and just scales up and settles. Never put the -50% centering here or it stacks. */
+@keyframes sf-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes sf-dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+.sf-dialog-overlay[data-state='open'] {
+  animation: sf-overlay-in 200ms ease-out;
+}
+.sf-dialog-overlay[data-state='closed'] {
+  animation: sf-overlay-out 180ms ease-in;
+}
+.sf-dialog-content[data-state='open'] {
+  animation: sf-dialog-in 320ms cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+.sf-dialog-content[data-state='closed'] {
+  animation: sf-dialog-out 200ms ease-in both;
+}
+/* Tooltips (ui/tooltip.tsx) fade in quickly. */
+.sf-tooltip[data-state='delayed-open'],
+.sf-tooltip[data-state='instant-open'] {
+  animation: sf-overlay-in 120ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-tooltip[data-state],
+  .sf-dialog-overlay[data-state],
+  .sf-dialog-content[data-state] {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+
+/* Printing (a report's "Save as PDF"): no sidebar or buttons, black on white, no page-wide
+   padding, and issue blocks kept whole on a page. */
+@media print {
+  :root,
+  :root[data-theme='light'] {
+    --bg: #ffffff;
+    --card: #ffffff;
+    --raised: #f3f3f3;
+    --subhead: #f6f6f6;
+    --well: #ffffff;
+    --line: #dddddd;
+    --muted: #555555;
+    --tag-line: #cfcfcb;
+    --tag-text: #4a4a4a;
+    --text: #0a0a0a;
+    --surface-sheen: none;
+    --surface-edge: none;
+    color-scheme: light;
+  }
+  [data-no-print] {
+    display: none !important;
+  }
+  /* An open issue panel locks the page's scrolling, which would cut the print off at one screen. */
+  html body[data-scroll-locked] {
+    overflow: visible !important;
+  }
+  /* The report prints every group, device and accordion, closed or not. */
+  [data-print-show] {
+    display: block !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .report a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+/* The logo files: white lettering with the yellow shield on the dark theme, black lettering on light. */
+.logo-on-light {
+  display: none;
+}
+:root[data-theme='light'] .logo-on-light {
+  display: block;
+}
+:root[data-theme='light'] .logo-on-dark {
+  display: none;
+}

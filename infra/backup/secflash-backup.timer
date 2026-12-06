@@ -1,0 +1,12 @@
+# systemd timer: runs secflash-backup.service every night at about 03:30.
+# Uses: secflash-backup.service. Used by: systemctl enable --now secflash-backup.timer.
+[Unit]
+Description=Nightly SecFlash backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

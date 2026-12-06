@@ -1,0 +1,26 @@
+name: bad
+on:
+  pull_request_target:
+  issues:
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3 # zizmor: ignore[unpinned-uses]
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - run: echo "Hello ${{ github.event.issue.title }}"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm
+  deploy:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/acme/builder
+      credentials:
+        username: me
+        password: hunter2hunter2
+    permissions: write-all
+    steps:
+      - uses: some-org/some-action@main

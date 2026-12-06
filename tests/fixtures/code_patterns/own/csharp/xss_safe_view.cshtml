@@ -1,0 +1,18 @@
+@* Careful version: plain @ output is escaped; Html.Raw only for fixed text, an encoded
+   value, HTML the app made itself, or what a helper hands back. *@
+@model Shop.Models.ProductPage
+@* <p>@Html.Raw(Request.Query["q"])</p> was the old line. *@
+<h1>@Model.Title</h1>
+<p>You searched for @Context.Request.Query["q"]</p>
+<p>@Html.Raw("<br />")</p>
+<p>@Html.Raw(Html.Encode(Request.Query["q"]))</p>
+<div>@Html.Raw(Model.DescriptionHtml)</div>
+<div>@Html.Raw(Model.SanitizedBody)</div>
+<div>@Html.Raw(Markdown.ToHtml(Model.Description))</div>
+@{ var badge = "<b>new</b>"; }
+<p>@Html.Raw(badge)</p>
+@foreach (var snippetHtml in Model.Snippets)
+{
+    <div>@Html.Raw(snippetHtml)</div>
+}
+<script>var data = @Html.Raw(Json.Serialize(Model.Chart));</script>

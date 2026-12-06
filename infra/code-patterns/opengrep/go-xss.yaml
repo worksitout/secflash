@@ -1,0 +1,256 @@
+# SecFlash's own Opengrep rule for Go on the web (net/http, gin, Echo, Fiber, chi, gorilla/mux,
+# httprouter, beego): request data followed into HTML that is sent without escaping.
+# SPDX-License-Identifier: MIT. Written from the Go standard library docs (net/http, database/sql,
+# os/exec, os, html/template) and the gin, Echo, Fiber, chi, gorilla/mux, httprouter, beego, sqlx
+# and gorm docs, and our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-go-xss
+    languages: [go]
+    severity: ERROR
+    message: Request data is sent as HTML without escaping.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # net/http: what a handler reads off its request, by the parameter's declared type.
+      - pattern: '($R : *http.Request).URL.Query()'
+      - pattern: '($R : *http.Request).URL.RawQuery'
+      - pattern: '($R : *http.Request).Form'
+      - pattern: '($R : *http.Request).PostForm'
+      - pattern: '($R : *http.Request).MultipartForm'
+      - pattern: '($R : *http.Request).Body'
+      - pattern: '($R : *http.Request).Header'
+      - patterns:
+          - pattern: '($R : *http.Request).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(FormValue|PostFormValue|FormFile|Cookie|Cookies|PathValue|MultipartReader)$
+      # The same request reached through a framework's context: gin's c.Request, Echo's
+      # c.Request(), beego's c.Ctx.Request.
+      - patterns:
+          - pattern-either:
+              - pattern: $C.Request.URL.Query()
+              - pattern: $C.Request().URL.Query()
+              - pattern: $C.Request.URL.RawQuery
+              - pattern: $C.Request().URL.RawQuery
+              - pattern: $C.Request.$PART
+              - pattern: $C.Request().$PART
+          - metavariable-regex:
+              metavariable: $PART
+              regex: ^(Form|PostForm|MultipartForm|Body|Header|URL)$
+      - patterns:
+          - pattern-either:
+              - pattern: $C.Request.$GET(...)
+              - pattern: $C.Request().$GET(...)
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(FormValue|PostFormValue|FormFile|Cookie|Cookies|PathValue)$
+      # gorilla/mux, chi and httprouter: the parts of the path a route names.
+      - pattern: mux.Vars(...)
+      - pattern: chi.URLParam(...)
+      - pattern: chi.URLParamFromCtx(...)
+      - pattern: '($P : httprouter.Params).ByName(...)'
+      - pattern: httprouter.ParamsFromContext(...)
+      # gin: the context's readers (c.GetString and the other Get* read the app's own keys).
+      - patterns:
+          - pattern: '($C : *gin.Context).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(Query|DefaultQuery|GetQuery|QueryArray|GetQueryArray|QueryMap|GetQueryMap|Param|PostForm|DefaultPostForm|GetPostForm|PostFormArray|GetPostFormArray|PostFormMap|GetPostFormMap|GetHeader|Cookie|FormFile|MultipartForm|GetRawData)$
+      # gin: a value the request is bound into.
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : *gin.Context).$BIND(&$X, ...)'
+              - pattern: '($C : *gin.Context).$BIND($X, ...)'
+          - metavariable-regex:
+              metavariable: $BIND
+              regex: ^(Should)?Bind(JSON|XML|Query|YAML|TOML|Header|Uri|Plain|With|BodyWith|BodyWithJSON|BodyWithXML|BodyWithYAML|BodyWithTOML)?$
+          - focus-metavariable: $X
+        by-side-effect: true
+      # Echo: the context's readers, and a value the request is bound into.
+      - patterns:
+          - pattern: '($C : echo.Context).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(QueryParam|QueryParams|QueryString|Param|ParamValues|FormValue|FormParams|FormFile|MultipartForm|Cookie|Cookies)$
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : echo.Context).Bind(&$X)'
+              - pattern: '($C : echo.Context).Bind($X)'
+              - pattern: echo.BindQueryParams($C, &$X)
+              - pattern: echo.BindPathParams($C, &$X)
+              - pattern: echo.BindBody($C, &$X)
+              - pattern: echo.BindHeaders($C, &$X)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # Fiber (v2 *fiber.Ctx, v3 fiber.Ctx): the context's readers and parsers.
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : *fiber.Ctx).$GET(...)'
+              - pattern: '($C : fiber.Ctx).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(Query|Queries|Params|AllParams|FormValue|FormFile|MultipartForm|Get|GetReqHeaders|Cookies|Body|BodyRaw|OriginalURL)$
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : *fiber.Ctx).$PARSE(&$X)'
+              - pattern: '($C : *fiber.Ctx).$PARSE($X)'
+              - pattern: '($C : fiber.Ctx).Bind().$PARSE(&$X)'
+              - pattern: '($C : fiber.Ctx).Bind().$PARSE($X)'
+          - metavariable-regex:
+              metavariable: $PARSE
+              regex: ^(BodyParser|QueryParser|ParamsParser|ReqHeaderParser|CookieParser|Body|Query|URI|Header|Cookie|JSON|XML|Form|All)$
+          - focus-metavariable: $X
+        by-side-effect: true
+      # beego: a controller's own readers, inside one of its methods.
+      - patterns:
+          - pattern-inside: |
+              func ($C *$T) $M(...) { ... }
+          - pattern-either:
+              - pattern: $C.GetString(...)
+              - pattern: $C.GetStrings(...)
+              - pattern: $C.Input()
+              - pattern: $C.GetFile(...)
+              - pattern: $C.Ctx.Input.Query(...)
+              - pattern: $C.Ctx.Input.Param(...)
+              - pattern: $C.Ctx.Input.Header(...)
+              - pattern: $C.Ctx.Input.Cookie(...)
+              - pattern: $C.Ctx.Input.RequestBody
+              - pattern: $C.Ctx.Input.URI()
+      - patterns:
+          - pattern-inside: |
+              func ($C *$T) $M(...) { ... }
+          - pattern-either:
+              - pattern: $C.ParseForm(&$X)
+              - pattern: $C.BindJSON(&$X)
+              - pattern: $C.BindForm(&$X)
+              - pattern: $C.Bind(&$X)
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-propagators:
+      # A decoder that reads request data fills the value it is given: json.NewDecoder(r.Body).Decode(&in).
+      - pattern: $D.Decode(&$TO)
+        from: $D
+        to: $TO
+      - pattern: json.Unmarshal($FROM, &$TO)
+        from: $FROM
+        to: $TO
+      - pattern: xml.Unmarshal($FROM, &$TO)
+        from: $FROM
+        to: $TO
+      - pattern: yaml.Unmarshal($FROM, &$TO)
+        from: $FROM
+        to: $TO
+      # A strings.Builder or bytes.Buffer holds what is written into it.
+      - pattern: $SB.WriteString($X)
+        from: $X
+        to: $SB
+    pattern-sanitizers:
+      # A number, an id or a yes/no read out of the text.
+      - patterns:
+          - pattern: strconv.$PARSE(...)
+          - metavariable-regex:
+              metavariable: $PARSE
+              regex: ^(Atoi|ParseInt|ParseUint|ParseFloat|ParseBool)$
+      - patterns:
+          - pattern: $UUID.$PARSE(...)
+          - metavariable-regex:
+              metavariable: $UUID
+              regex: ^(uuid|gouuid|ulid)$
+          - metavariable-regex:
+              metavariable: $PARSE
+              regex: ^(Parse|MustParse|FromString|FromStringOrNil|ParseBytes)$
+      - pattern: len(...)
+      - pattern: html.EscapeString(...)
+      - pattern: template.HTMLEscapeString(...)
+      - pattern: template.HTMLEscaper(...)
+      - pattern: template.JSEscapeString(...)
+      - pattern: url.QueryEscape(...)
+      - pattern: url.PathEscape(...)
+      - pattern: json.Marshal(...)
+      # bluemonday's policies and the app's own escaping or filtering helpers.
+      - patterns:
+          - pattern: $F(...)
+          - metavariable-regex:
+              metavariable: $F
+              regex: (?i).*(escape|sanitiz|filter|purif|striptags|strip_tags).*
+    pattern-sinks:
+      # html/template: a value marked as safe HTML, JS, CSS or URL is put in the page as it is.
+      - patterns:
+          - pattern-either:
+              - pattern: template.HTML($X)
+              - pattern: template.JS($X)
+              - pattern: template.HTMLAttr($X)
+              - pattern: template.CSS($X)
+              - pattern: template.URL($X)
+              - pattern: template.Srcset($X)
+          - focus-metavariable: $X
+      # Text written to the response after the handler said it is HTML.
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                          $H.Header().Set($CT, $HTML)
+                          ...
+                      - pattern-inside: |
+                          $H.Header().Add($CT, $HTML)
+                          ...
+                      - pattern-inside: |
+                          $H.Header($CT, $HTML)
+                          ...
+                      - pattern-inside: |
+                          $H.Set($CT, $HTML)
+                          ...
+                  - metavariable-regex:
+                      metavariable: $CT
+                      regex: (?i)^"content-type"$
+                  - metavariable-regex:
+                      metavariable: $HTML
+                      regex: (?i)^"text/html
+              - pattern-inside: |
+                  $H.Type("html", ...)
+                  ...
+          - pattern-either:
+              - pattern: fmt.Fprintf($W, $X, ...)
+              - pattern: fmt.Fprintf($W, $F, ..., $X, ...)
+              - pattern: fmt.Fprint($W, ..., $X, ...)
+              - pattern: fmt.Fprintln($W, ..., $X, ...)
+              - pattern: io.WriteString($W, $X)
+              - pattern: $W.Write($X)
+              - pattern: $W.WriteString($X)
+              - pattern: $W.SendString($X)
+              - pattern: $W.Send($X)
+          - metavariable-regex:
+              metavariable: $W
+              regex: ^(w|rw|res|resp|writer|wr|out|c|ctx|\w+\.Writer|\w+\.ResponseWriter|\w+\.Ctx|\w+\.Ctx\.ResponseWriter|\w+\.Response\(\)(?:\.Writer)?)$
+          - focus-metavariable: $X
+      # Text that starts with an HTML tag, written to a response that has no type: net/http
+      # looks at the first bytes and sends it as text/html.
+      - patterns:
+          - pattern-either:
+              - pattern: fmt.Fprintf($W, $S, ...)
+              - pattern: fmt.Fprint($W, $S, ...)
+              - pattern: io.WriteString($W, $S)
+              - pattern: $W.Write([]byte($S))
+              - pattern: $W.WriteString($S)
+          - metavariable-regex:
+              metavariable: $W
+              regex: ^(w|rw|res|resp|writer|wr|out|\w+\.Writer|\w+\.ResponseWriter|\w+\.Ctx|\w+\.Ctx\.ResponseWriter|\w+\.Response\(\)(?:\.Writer)?)$
+          - metavariable-regex:
+              metavariable: $S
+              regex: (?i)^"\s*<(?:!doctype|html|head|script|iframe|h1|div|font|table|a|style|title|b|body|br|p|!--)[\s>/]
+      # Echo's c.HTML and gin's c.Data with an HTML type: the text is the page.
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : echo.Context).HTML($CODE, $X)'
+              - pattern: '($C : echo.Context).HTMLBlob($CODE, $X)'
+          - focus-metavariable: $X
+      - patterns:
+          - pattern: '($C : *gin.Context).Data($CODE, $TYPE, $X)'
+          - metavariable-regex:
+              metavariable: $TYPE
+              regex: (?i)^(?:"text/html.*|\w+\.MIMEHTML)$
+          - focus-metavariable: $X

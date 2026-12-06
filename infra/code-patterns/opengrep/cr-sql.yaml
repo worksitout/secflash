@@ -1,0 +1,81 @@
+# SecFlash's own Opengrep rule for Crystal on the web (Kemal, Lucky, Amber):
+# request data followed to the text of a SQL query.
+# SPDX-License-Identifier: MIT. Written from the Kemal, Lucky, Amber, crystal-db, Avram and Granite
+# docs and our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cr-sql
+    languages: [crystal]
+    severity: ERROR
+    message: Request data reaches SQL text.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Kemal: what the request carries, read through the handler's context (env.params.query...).
+      - pattern: $ENV.params.query
+      - pattern: $ENV.params.body
+      - pattern: $ENV.params.json
+      - pattern: $ENV.params.url
+      - pattern: $ENV.request.headers
+      - pattern: $ENV.request.cookies
+      - pattern: $ENV.request.body
+      - pattern: $ENV.request.query
+      - pattern: $ENV.request.query_params
+      - pattern: $ENV.request.form_params
+      # Lucky and Amber actions: the params object and the request's own parts.
+      - pattern: params.get(...)
+      - pattern: params.get?(...)
+      - pattern: params.nested(...)
+      - pattern: params.nested?(...)
+      - pattern: params.from_json
+      - pattern: params[...]
+      - pattern: request.headers
+      - pattern: request.body
+      - pattern: request.query_params
+    pattern-sanitizers:
+      # A number read out of the text.
+      - pattern: $X.to_i
+      - pattern: $X.to_i32
+      - pattern: $X.to_i64
+      - pattern: $X.to_u32
+      - pattern: $X.to_u64
+      - pattern: $X.to_f
+      - pattern: $X.to_i?
+      - pattern: $X.to_i64?
+      - pattern: UUID.new(...)
+      # A hash written out in hex.
+      - pattern: $DIGEST.hexstring
+      - pattern: $DIGEST.hexdigest
+      - pattern: $DIGEST.hexfinal
+    pattern-sinks:
+      # crystal-db (DB::Database, a connection, a transaction): the SQL text, the first argument.
+      # The values after it go in as parameters.
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.query($SQL, ...)
+              - pattern: $DB.query_one($SQL, ...)
+              - pattern: $DB.query_one?($SQL, ...)
+              - pattern: $DB.query_all($SQL, ...)
+              - pattern: $DB.query_each($SQL, ...)
+              - pattern: $DB.exec($SQL, ...)
+              - pattern: $DB.scalar($SQL, ...)
+              - pattern: $DB.unprepared($SQL)
+          - metavariable-regex:
+              metavariable: $DB
+              regex: ^(?!Process$)
+          - focus-metavariable: $SQL
+      # Avram (Lucky) and Granite (Amber): a raw where clause or query text on a model.
+      - patterns:
+          - pattern-either:
+              - pattern: $Q.where($SQL, ...)
+              - pattern: $M.all($SQL, ...)
+              - pattern: $M.first($SQL, ...)
+              - pattern: $M.exec($SQL, ...)
+              - pattern: Avram::RawQuery.new($SQL, ...)
+          # Not a hash or a named tuple of column values (Clear's where({id: x}) binds them).
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^[^{\[:]
+          - focus-metavariable: $SQL

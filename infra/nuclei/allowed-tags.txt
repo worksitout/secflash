@@ -1,0 +1,6 @@
+exposure
+misconfig
+tech
+ssl
+dns
+takeover

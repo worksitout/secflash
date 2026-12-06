@@ -1,0 +1,148 @@
+# SecFlash's own Opengrep rule for Python (Flask, Django, FastAPI):
+# request data followed to the address of an outgoing request.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Which request names the frameworks have was checked against the library call lists in
+# worker/data/models (CodeQL and Pysa model data, MIT; see NOTICE.md).
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-py-ssrf
+    languages: [python]
+    severity: ERROR
+    message: Request data picks the address of an outgoing request.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # The request object, by its usual names: Flask, Django, Django REST, Starlette/FastAPI.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.args
+              - pattern: $R.form
+              - pattern: $R.values
+              - pattern: $R.json
+              - pattern: $R.data
+              - pattern: $R.files
+              - pattern: $R.cookies
+              - pattern: $R.headers
+              - pattern: $R.get_json(...)
+              - pattern: $R.get_data(...)
+              - pattern: $R.GET
+              - pattern: $R.POST
+              - pattern: $R.COOKIES
+              - pattern: $R.FILES
+              - pattern: $R.META
+              - pattern: $R.body
+              - pattern: $R.query_params
+              - pattern: $R.path_params
+              - pattern: $R.json()
+              - pattern: $R.form()
+              - pattern: $R.body()
+              # Flask's URL parts and raw query; aiohttp's and Falcon's request.
+              - pattern: $R.view_args
+              - pattern: $R.query_string
+              - pattern: $R.match_info
+              - pattern: $R.query
+              - pattern: $R.params
+              - pattern: $R.post()
+              - pattern: $R.text()
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(request|req)$
+      # Tornado: what a handler reads from the request with its own methods.
+      - pattern-either:
+          - pattern: self.get_argument(...)
+          - pattern: self.get_arguments(...)
+          - pattern: self.get_query_argument(...)
+          - pattern: self.get_query_arguments(...)
+          - pattern: self.get_body_argument(...)
+          - pattern: self.get_body_arguments(...)
+      # Flask and FastAPI: what a route function is handed (URL parts, query values, bodies).
+      - patterns:
+          - pattern: |
+              @$APP.$VERB(...)
+              def $F(..., $P, ...): ...
+          - metavariable-regex:
+              metavariable: $VERB
+              regex: ^(route|get|post|put|patch|delete|api_route)$
+          - metavariable-regex:
+              metavariable: $P
+              regex: ^(?!request$|req$|self$|db$|session$|response$|background_tasks$|current_user$|user$)
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: int, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: float, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: bool, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: UUID, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P = Depends(...), ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: $T = Depends(...), ...): ...
+          - focus-metavariable: $P
+      # Django: the URL parts handed to a view. <int:pk> style ids are left out: most are numbers.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(request, ..., $P, ...): ...
+              - pattern: |
+                  def $F(self, request, ..., $P, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P, ...): ...
+          - metavariable-regex:
+              metavariable: $P
+              regex: ^(?!pk$|id$|.*_id$|\*)
+          - focus-metavariable: $P
+    pattern-sanitizers:
+      - pattern: int(...)
+      - pattern: float(...)
+      # A fixed host in front: the visitor picks a path at most.
+      - patterns:
+          - pattern: $T
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^f?["']https?://[^/{%]+/
+      # An allow-list check: after it the value is known.
+      - patterns:
+          - pattern: $X in $LIST
+          - focus-metavariable: $X
+        by-side-effect: true
+      - patterns:
+          - pattern: $X not in $LIST
+          - focus-metavariable: $X
+        by-side-effect: true
+      - patterns:
+          - pattern: $CHECK($X, ...)
+          - metavariable-regex:
+              metavariable: $CHECK
+              regex: (?i)^_?(is_|check_|assert_|validate_|ensure_|verify_|require_)?(in_)?(safe|allowed|allow_?list(ed)?|white_?list(ed)?|trusted|valid|public|authori[sz]ed|permitted|approved).*(url|uri|host|domain|address|origin|server|endpoint|ssrf)|^_?(check|assert|guard|prevent|block|validate|ensure)_?(no_?|against_?|for_?)?ssrf
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: urlopen($URL, ...)
+              - pattern: urllib.request.urlopen($URL, ...)
+              - pattern: requests.request($VERB, $URL, ...)
+              - pattern: httpx.request($VERB, $URL, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $HTTP.get($URL, ...)
+                      - pattern: $HTTP.post($URL, ...)
+                      - pattern: $HTTP.put($URL, ...)
+                      - pattern: $HTTP.patch($URL, ...)
+                      - pattern: $HTTP.delete($URL, ...)
+                      - pattern: $HTTP.head($URL, ...)
+                  - metavariable-regex:
+                      metavariable: $HTTP
+                      regex: ^(requests|httpx|client|http_client|http|session|http_session)$
+          - focus-metavariable: $URL

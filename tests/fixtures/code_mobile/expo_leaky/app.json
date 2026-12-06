@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Shop",
+    "slug": "shop",
+    "version": "1.0.0",
+    "ios": {
+      "bundleIdentifier": "io.mycompany.shop",
+      "infoPlist": {
+        "NSCameraUsageDescription": "TODO"
+      }
+    },
+    "android": {
+      "package": "io.mycompany.shop",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyA1B2C3D4E5F6G7H8I9J0K1L2M3N4O5P6Q"
+        }
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/00000000-0000-0000-0000-000000000000"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "targetSdkVersion": 34,
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "openaiApiKey": "sk-proj-abc123def456ghi789jkl012mno345",
+      "eas": {
+        "projectId": "00000000-0000-0000-0000-000000000000"
+      }
+    }
+  }
+}

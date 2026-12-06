@@ -1,0 +1,140 @@
+{
+ "Golang errors": {},
+ "Issues": [
+  {
+   "severity": "HIGH",
+   "confidence": "HIGH",
+   "cwe": {
+    "id": "295",
+    "url": "https://cwe.mitre.org/data/definitions/295.html"
+   },
+   "rule_id": "G402",
+   "details": "TLS InsecureSkipVerify set to true.",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "33: func client() *http.Client {\n34: \ttr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}\n35: \treturn &http.Client{Transport: tr}\n",
+   "line": "34",
+   "column": "73",
+   "nosec": false,
+   "suppressions": null
+  },
+  {
+   "severity": "HIGH",
+   "confidence": "HIGH",
+   "cwe": {
+    "id": "89",
+    "url": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "rule_id": "G701",
+   "details": "SQL injection via taint analysis",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "20: \tdb.Query(\"SELECT * FROM users WHERE id = \" + id)\n21: \tdb.Query(fmt.Sprintf(\"DELETE FROM users WHERE id = %s\", id))\n22: \tdb.Query(\"SELECT * FROM users WHERE id = ?\", id) // fine: parameter\n",
+   "line": "21",
+   "column": "10",
+   "nosec": false,
+   "suppressions": null
+  },
+  {
+   "severity": "HIGH",
+   "confidence": "HIGH",
+   "cwe": {
+    "id": "89",
+    "url": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "rule_id": "G701",
+   "details": "SQL injection via taint analysis",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "19: func find(db *sql.DB, id string) {\n20: \tdb.Query(\"SELECT * FROM users WHERE id = \" + id)\n21: \tdb.Query(fmt.Sprintf(\"DELETE FROM users WHERE id = %s\", id))\n",
+   "line": "20",
+   "column": "10",
+   "nosec": false,
+   "suppressions": null
+  },
+  {
+   "severity": "HIGH",
+   "confidence": "HIGH",
+   "cwe": {
+    "id": "78",
+    "url": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "rule_id": "G702",
+   "details": "Command injection via taint analysis",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "25: func run(cmd string) error {\n26: \treturn exec.Command(\"sh\", \"-c\", cmd).Run()\n27: }\n",
+   "line": "26",
+   "column": "21",
+   "nosec": false,
+   "suppressions": null
+  },
+  {
+   "severity": "MEDIUM",
+   "confidence": "HIGH",
+   "cwe": {
+    "id": "328",
+    "url": "https://cwe.mitre.org/data/definitions/328.html"
+   },
+   "rule_id": "G401",
+   "details": "Use of weak cryptographic primitive",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "29: func sum(data []byte) [16]byte {\n30: \treturn md5.Sum(data)\n31: }\n",
+   "line": "30",
+   "column": "9",
+   "nosec": false,
+   "suppressions": null
+  },
+  {
+   "severity": "MEDIUM",
+   "confidence": "LOW",
+   "cwe": {
+    "id": "79",
+    "url": "https://cwe.mitre.org/data/definitions/79.html"
+   },
+   "rule_id": "G203",
+   "details": "The used method does not auto-escape HTML. This can potentially lead to 'Cross-site Scripting' vulnerabilities, in case the attacker controls the input.",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "38: func page(msg string) template.HTML {\n39: \treturn template.HTML(msg)\n40: }\n",
+   "line": "39",
+   "column": "9",
+   "nosec": false,
+   "suppressions": null
+  },
+  {
+   "severity": "MEDIUM",
+   "confidence": "HIGH",
+   "cwe": {
+    "id": "78",
+    "url": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "rule_id": "G204",
+   "details": "Subprocess launched with variable",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "25: func run(cmd string) error {\n26: \treturn exec.Command(\"sh\", \"-c\", cmd).Run()\n27: }\n",
+   "line": "26",
+   "column": "9",
+   "nosec": false,
+   "suppressions": null
+  },
+  {
+   "severity": "MEDIUM",
+   "confidence": "HIGH",
+   "cwe": {
+    "id": "89",
+    "url": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "rule_id": "G202",
+   "details": "SQL string concatenation",
+   "file": "@ROOT@\\cmd\\main.go",
+   "code": "19: func find(db *sql.DB, id string) {\n20: \tdb.Query(\"SELECT * FROM users WHERE id = \" + id)\n21: \tdb.Query(fmt.Sprintf(\"DELETE FROM users WHERE id = %s\", id))\n",
+   "line": "20",
+   "column": "11",
+   "nosec": false,
+   "suppressions": null
+  }
+ ],
+ "Stats": {
+  "files": 1,
+  "lines": 45,
+  "nosec": 0,
+  "found": 8
+ },
+ "GosecVersion": "2.29.0"
+}

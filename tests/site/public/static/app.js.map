@@ -1,0 +1,1 @@
+{"version": 3, "file": "app.js", "sources": ["webpack://fakeshop/./src/config.ts", "webpack://fakeshop/./src/api.ts", "webpack://fakeshop/./node_modules/tiny/index.js"], "sourcesContent": ["export const config = {}; // original TypeScript source", "export async function loadCurrentUser() {}", "module.exports = 1"], "names": [], "mappings": "AAAA"}

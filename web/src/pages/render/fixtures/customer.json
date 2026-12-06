@@ -1,0 +1,289 @@
+{
+  "app": {
+    "name": "example-shop.com",
+    "host": "example-shop.com"
+  },
+  "report": {
+    "id": "SF-R-0002",
+    "kind_label": "Custom report",
+    "started_at": "2026-10-18T10:19:32.630455+00:00",
+    "finished_at": "2026-10-18T10:36:47.836468+00:00",
+    "attack": true
+  },
+  "overall": {
+    "score": 76,
+    "groups_counted": 4,
+    "groups_total": 4
+  },
+  "severity": {
+    "critical": 0,
+    "medium": 7,
+    "info": 29
+  },
+  "severity_confidence": {
+    "critical": {},
+    "medium": {
+      "plausible": 1,
+      "strong": 1,
+      "proven": 5
+    },
+    "info": {
+      "proven": 10,
+      "strong": 9,
+      "plausible": 7,
+      "weak": 3
+    }
+  },
+  "groups": [
+    {
+      "key": "security",
+      "name": "Security",
+      "blurb": "Headers, encryption, the firewall in front of the site, third-party scripts, privacy, and ZAP's attack tests.",
+      "score": 56,
+      "counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 20
+      },
+      "passed_count": 27,
+      "parts": [
+        {
+          "name": "Security headers",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Encryption (TLS)",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Firewall and hosting",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Third-party scripts",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Privacy and cookies",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Attack tests (ZAP)",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Code",
+          "state": "crashed",
+          "label": "Crashed"
+        }
+      ]
+    },
+    {
+      "key": "exposure",
+      "name": "Exposure",
+      "blurb": "What someone reading your public files learns: source, routes, keys and leftovers.",
+      "score": 77,
+      "counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 1
+      },
+      "passed_count": 26,
+      "parts": [
+        {
+          "name": "Source and bundles",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Routes and endpoints",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Keys and tokens",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Leftovers in pages",
+          "state": "checked",
+          "label": "Checked"
+        }
+      ]
+    },
+    {
+      "key": "speed",
+      "name": "Speed",
+      "blurb": "PageSpeed Insights (Lighthouse) per device, real-visitor numbers from Chrome, and how much traffic the site takes. The score is mobile performance, which Google ranks on.",
+      "score": 82,
+      "counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 5
+      },
+      "passed_count": 32,
+      "parts": [
+        {
+          "name": "Performance",
+          "state": "partial",
+          "label": "Partial"
+        },
+        {
+          "name": "Accessibility",
+          "state": "partial",
+          "label": "Partial"
+        },
+        {
+          "name": "Best practices",
+          "state": "partial",
+          "label": "Partial"
+        },
+        {
+          "name": "Real visitors (Chrome)",
+          "state": "partial",
+          "label": "Partial"
+        },
+        {
+          "name": "Capacity (load test)",
+          "state": "blocked",
+          "label": "Stopped"
+        }
+      ]
+    },
+    {
+      "key": "email",
+      "name": "Email and domain",
+      "blurb": "Whether mail can be sent as your domain, and look-alike domains that could be used for phishing.",
+      "score": 89,
+      "counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 3
+      },
+      "passed_count": 8,
+      "parts": [
+        {
+          "name": "Spoofing protection",
+          "state": "checked",
+          "label": "Checked"
+        },
+        {
+          "name": "Domain",
+          "state": "partial",
+          "label": "Partial"
+        }
+      ]
+    }
+  ],
+  "not_checked": [],
+  "checks": [
+    {
+      "label": "Security headers",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Certificate and domain expiry",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Email domain (SPF, DKIM, DMARC)",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Speed (PageSpeed Insights and CrUX)",
+      "attack": false,
+      "outcome": "partial",
+      "outcome_label": "Partial"
+    },
+    {
+      "label": "Attack surface (subdomains, ports)",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Lookalike domains",
+      "attack": false,
+      "outcome": "partial",
+      "outcome_label": "Partial"
+    },
+    {
+      "label": "Web firewall in front?",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Deep scan (ZAP baseline)",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "API testing (Schemathesis)",
+      "attack": true,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Load test (Locust)",
+      "attack": true,
+      "outcome": "blocked",
+      "outcome_label": "Stopped"
+    },
+    {
+      "label": "Page visit (scripts, cookies, mixed content)",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Exposed files (own list and Nuclei)",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "Code (GitHub repo)",
+      "attack": false,
+      "outcome": "crashed",
+      "outcome_label": "Crashed"
+    },
+    {
+      "label": "Keys and outdated libraries in JS",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "RE exposure: what the JavaScript gives away",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    },
+    {
+      "label": "RE exposure: API docs, debug pages, errors, rate limits",
+      "attack": false,
+      "outcome": "done",
+      "outcome_label": "Done"
+    }
+  ],
+  "summary": [
+    "Overall 76 out of 100: Security 56, Exposure 77, Speed 82, Email and domain 89.",
+    "Nothing needs fixing now; 7 issues need fixing soon (Security 2, Exposure 2, Speed 2, Email and domain 1).",
+    "Since the last report: 25 new, 4 fixed."
+  ]
+}

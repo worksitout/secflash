@@ -1,0 +1,152 @@
+# Caddy in front of SecFlash: HTTPS for the domain (Let's Encrypt, automatic), the built
+# dashboard from /srv, and /api (plus the MCP OAuth /.well-known files) proxied to the api
+# service. Security headers on everything. The hosted version's management API (/manage) has a
+# listener of its own and never answers on the dashboard's address.
+# Uses: env SITE_ADDRESS, TRUSTED_PROXIES, MANAGE_ADDRESS, TLS_MODE (tls-default.conf or
+# tls-ip.conf). Used by: infra/docker/web.Dockerfile.
+# SITE_ADDRESS is the domain (Caddy gets the certificate), or ":80" when another reverse
+# proxy on the server already holds ports 80 and 443 (see install.sh). In that case
+# TRUSTED_PROXIES=private_ranges lets Caddy take the visitor's address from that proxy's
+# X-Forwarded-For; otherwise every visitor looks like the proxy and login limits hit all.
+# MANAGE_ADDRESS is where the hosting service reaches /manage on a hosted box, for example
+# https://box.example.com:8444 (docs/hosted-box.md). Unset, it listens for localhost inside the
+# container only, and the api answers 404 there anyway outside cloud mode.
+{
+	admin off
+	servers {
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+		# Read X-Forwarded-For right to left and stop at the first untrusted address: the
+		# leftmost entries are whatever the visitor sent and can't be believed.
+		trusted_proxies_strict
+	}
+}
+
+{$SITE_ADDRESS} {
+	# Certificate handling: nothing extra for a domain; the short-lived profile on a bare IP.
+	import /etc/caddy/tls-{$TLS_MODE:default}.conf
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		-Server
+	}
+
+	# The MCP sign-in's discovery files sit at the root (RFC 9728 and RFC 8414 put /.well-known
+	# before the path), so they go to the api too; without this they'd get the dashboard's HTML
+	# and no MCP client could find the sign-in.
+	@mcp_oauth_meta path /.well-known/oauth-protected-resource* /.well-known/oauth-authorization-server*
+	handle @mcp_oauth_meta {
+		reverse_proxy api:8000 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	# The management API is never served here, whatever else changes below.
+	handle /manage/* {
+		respond 404
+	}
+
+	handle /api/* {
+		reverse_proxy api:8000 {
+			# Send only the real client address, as Caddy resolved it with trusted_proxies
+			# above. Passing a visitor's own X-Forwarded-For through would let them pick the
+			# address the api's login limits count (uvicorn reads the first entry).
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		root * /srv
+		# Every page address gets the app shell. A build file that is gone (a tab opened before
+		# an update asks for the old name) must be a plain 404, never the shell sent as a script.
+		@page {
+			not path /assets/*
+			file {
+				try_files {path} /index.html
+			}
+		}
+		rewrite @page {file_match.relative}
+		file_server
+		# Hashed build assets never change under their name: cache them forever.
+		# Everything else (index.html, the SPA shell for every route, favicon, fonts)
+		# must revalidate, or a browser keeps a stale index.html that points at an old
+		# bundle and never shows a new deploy. Revalidation is a cheap 304 via ETag.
+		@assets {
+			path /assets/*
+			file
+		}
+		@dynamic not path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header @dynamic Cache-Control "no-cache"
+	}
+
+	# A heartbeat's ping address and a deploy hook carry their token in the path: the log writes
+	# [token] in its place (the api's own log does the same, core/logs.py).
+	log {
+		output stdout
+		format filter {
+			wrap console
+			fields {
+				request>uri regexp ^(/api/hb/|/api/hooks/deploy/[0-9]+/)[^/?]+ $1[token]
+			}
+		}
+	}
+}
+
+{$MANAGE_ADDRESS:http://localhost:8444} {
+	handle /manage/* {
+		reverse_proxy api:8000 {
+			# The caller's real address: the api locks one out after too many wrong tokens.
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		respond 404
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Report PDFs: the worker's Chromium loads the dashboard here, by this service's name inside the
+# compose network, over plain http (WEB_INTERNAL_URL=http://web). It needs only the built files
+# and the one render call, which takes a one-time token and no cookie; every other /api path is
+# closed here, so nobody can log in or read anything over this plain-http name.
+http://web {
+	header {
+		X-Content-Type-Options "nosniff"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'"
+		-Server
+	}
+
+	handle /api/render/* {
+		reverse_proxy api:8000
+	}
+
+	handle /api/* {
+		respond 404
+	}
+
+	handle {
+		root * /srv
+		# Every page address gets the app shell. A build file that is gone (a tab opened before
+		# an update asks for the old name) must be a plain 404, never the shell sent as a script.
+		@page {
+			not path /assets/*
+			file {
+				try_files {path} /index.html
+			}
+		}
+		rewrite @page {file_match.relative}
+		file_server
+	}
+}

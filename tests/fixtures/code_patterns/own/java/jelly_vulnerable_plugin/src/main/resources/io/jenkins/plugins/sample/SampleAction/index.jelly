@@ -1,0 +1,15 @@
+<?jelly escape-by-default='false'?>
+<!-- A Jenkins plugin's page written before escape-by-default: the job's description and the
+     search text from the address are written into the page as they are. -->
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout" xmlns:f="/lib/form">
+  <l:layout title="${it.displayName}">
+    <l:main-panel>
+      <h1>${it.displayName}</h1> <!-- expect: own-java-jelly-xss-value -->
+      <p class="summary">Results for ${request2.getParameter('q')}</p> <!-- expect: own-java-jelly-xss -->
+      <a href="${rootURL}/${it.url}">${%Back}</a>
+      <f:entry title="${it.displayName}">
+        <f:textbox value="${it.description}"/>
+      </f:entry>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

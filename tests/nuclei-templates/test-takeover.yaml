@@ -1,0 +1,17 @@
+# Test-only Nuclei template: stands in for a takeover template on the fake test site. Used by
+# tests/test_takeover.py.
+id: secflash-test-takeover
+info:
+  name: Test takeover
+  author: secflash
+  severity: high
+  description: Fake test site answers like an unclaimed service.
+  tags: takeover
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers:
+      - type: word
+        words:
+          - "DB_PASSWORD="

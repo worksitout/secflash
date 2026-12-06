@@ -1,0 +1,97 @@
+[
+ {
+  "file": "src/db.ts",
+  "messages": [
+   {
+    "rule": "sf/sql-concat-call",
+    "line": 8,
+    "message": "SQL text built from values"
+   },
+   {
+    "rule": "sf/sql-concat",
+    "line": 14,
+    "message": "SQL text built from values"
+   }
+  ]
+ },
+ {
+  "file": "src/run.js",
+  "messages": [
+   {
+    "rule": "security/detect-child-process",
+    "line": 6,
+    "message": "Found child_process.exec() with non Literal first argument"
+   },
+   {
+    "rule": "sf/shell-command",
+    "line": 7,
+    "message": "Shell command built from values"
+   },
+   {
+    "rule": "sf/dynamic-code",
+    "line": 12,
+    "message": "Function built from a string"
+   },
+   {
+    "rule": "security/detect-eval-with-expression",
+    "line": 13,
+    "message": "eval with argument of type Identifier"
+   },
+   {
+    "rule": "security/detect-unsafe-regex",
+    "line": 16,
+    "message": "Unsafe Regular Expression"
+   }
+  ]
+ },
+ {
+  "file": "src/net.mjs",
+  "messages": [
+   {
+    "rule": "sf/tls-off",
+    "line": 6,
+    "message": "Certificate checks turned off for the whole process"
+   },
+   {
+    "rule": "sf/tls-off",
+    "line": 9,
+    "message": "Certificate check turned off"
+   },
+   {
+    "rule": "sf/weak-hash",
+    "line": 13,
+    "message": "Weak hash"
+   },
+   {
+    "rule": "sf/weak-cipher",
+    "line": 17,
+    "message": "Weak cipher"
+   }
+  ]
+ },
+ {
+  "file": "src/view.jsx",
+  "messages": [
+   {
+    "rule": "sf/html-from-values",
+    "line": 5,
+    "message": "HTML set from a value"
+   },
+   {
+    "rule": "sf/html-from-values",
+    "line": 7,
+    "message": "HTML set from a value"
+   }
+  ]
+ },
+ {
+  "file": "src/broken.js",
+  "messages": [
+   {
+    "rule": null,
+    "line": 4,
+    "message": "parse error"
+   }
+  ]
+ }
+]

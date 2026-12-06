@@ -1,0 +1,75 @@
+# SecFlash's own Opengrep rule for Ruby (Rails, Sinatra):
+# request data followed to the text of a SQL query.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-rb-sql
+    languages: [ruby]
+    severity: ERROR
+    message: Request data reaches SQL text.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Rails and Sinatra: what the request carries, by its usual names.
+      - pattern: params
+      - pattern: cookies[...]
+      - patterns:
+          - pattern: request.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_parameters|request_parameters|headers|body|raw_post|query_string|GET|POST|cookies)$'
+    pattern-sanitizers:
+      - pattern: $X.to_i
+      - pattern: $X.to_f
+      - pattern: Integer(...)
+      - pattern: Float(...)
+      # Strong parameters give a hash of plain values: where(hash) binds them.
+      - pattern: $P.permit(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $Q(...)
+              - pattern: $O.$Q(...)
+          - metavariable-regex:
+              metavariable: $Q
+              regex: '^(quote|quote_string|quote_column_name|quote_table_name|sanitize_sql\w*)$'
+      # An allow-list check on a variable: after it the value is known.
+      - patterns:
+          - pattern: $LIST.include?($X)
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $M.where($SQL, ...)
+              - pattern: $M.find_by_sql($SQL, ...)
+              - pattern: $M.order($SQL, ...)
+              - pattern: $M.reorder($SQL, ...)
+              - pattern: $M.group($SQL, ...)
+              - pattern: $M.having($SQL, ...)
+              - pattern: $M.joins($SQL, ...)
+              - pattern: $M.pluck($SQL, ...)
+              - pattern: $M.update_all($SQL, ...)
+              - pattern: Arel.sql($SQL)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $C.execute($SQL, ...)
+                      - pattern: $C.exec_query($SQL, ...)
+                      - pattern: $C.exec_update($SQL, ...)
+                      - pattern: $C.exec_delete($SQL, ...)
+                      - pattern: $C.select_all($SQL, ...)
+                      - pattern: $C.select_one($SQL, ...)
+                      - pattern: $C.select_value($SQL, ...)
+                      - pattern: $C.select_values($SQL, ...)
+                      - pattern: $C.select_rows($SQL, ...)
+                      - pattern: $C.run($SQL, ...)
+                      - pattern: $C.fetch($SQL, ...)
+                  - metavariable-regex:
+                      metavariable: $C
+                      regex: (?i).*(connection|conn|db|database)$
+          # A hash or an array of conditions is bound by the ORM.
+          - pattern-not: $M.$F({...}, ...)
+          - pattern-not: $M.$F([...], ...)
+          - focus-metavariable: $SQL

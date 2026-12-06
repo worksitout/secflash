@@ -1,0 +1,9 @@
+{
+ "name": "busboy",
+ "version": "1.6.0",
+ "repository": {
+  "url": "git+ssh://git@github.com/mscdex/busboy.git",
+  "type": "git"
+ },
+ "homepage": "https://github.com/mscdex/busboy#readme"
+}

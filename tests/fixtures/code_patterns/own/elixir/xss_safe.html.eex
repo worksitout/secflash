@@ -1,0 +1,8 @@
+<%# Sample for own-ex-xss: must not be caught. Escaped output, fixed HTML, HTML the app renders
+    itself, and the word raw in the page's text. %>
+<h1>Search</h1>
+<p>You searched for <%= @conn.params["q"] %></p>
+<%= raw("<br>") %>
+<div class="intro"><%= raw(@intro_html) %></div>
+<div class="body"><%= raw(Earmark.as_html!(@post.body)) %></div>
+<p>We sell raw materials and finished goods.</p>

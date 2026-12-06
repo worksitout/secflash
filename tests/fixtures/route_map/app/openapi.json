@@ -1,0 +1,13 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Harbor API fixture", "version": "1.0.0" },
+  "paths": {
+    "/health": { "get": { "responses": { "200": { "description": "ok" } } } },
+    "/v1/products": { "get": { "responses": { "200": { "description": "ok" } } } },
+    "/v1/products/{id}": { "get": { "responses": { "200": { "description": "ok" } } } },
+    "/v1/cart/items": { "post": { "responses": { "200": { "description": "ok" } } } },
+    "/v1/cart/items/{itemId}": { "delete": { "responses": { "200": { "description": "ok" } } } },
+    "/v1/orders/{orderId}": { "get": { "responses": { "200": { "description": "ok" } } } },
+    "/v2/products/search": { "get": { "responses": { "200": { "description": "ok" } } } }
+  }
+}

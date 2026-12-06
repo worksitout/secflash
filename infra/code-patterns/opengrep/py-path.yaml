@@ -1,0 +1,137 @@
+# SecFlash's own Opengrep rule for Python (Flask, Django, FastAPI):
+# request data followed to a path that is read, written or deleted.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Which request names the frameworks have was checked against the library call lists in
+# worker/data/models (CodeQL and Pysa model data, MIT; see NOTICE.md).
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-py-path
+    languages: [python]
+    severity: ERROR
+    message: Request data reaches a file path.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # The request object, by its usual names: Flask, Django, Django REST, Starlette/FastAPI.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.args
+              - pattern: $R.form
+              - pattern: $R.values
+              - pattern: $R.json
+              - pattern: $R.data
+              - pattern: $R.files
+              - pattern: $R.cookies
+              - pattern: $R.headers
+              - pattern: $R.get_json(...)
+              - pattern: $R.get_data(...)
+              - pattern: $R.GET
+              - pattern: $R.POST
+              - pattern: $R.COOKIES
+              - pattern: $R.FILES
+              - pattern: $R.META
+              - pattern: $R.body
+              - pattern: $R.query_params
+              - pattern: $R.path_params
+              - pattern: $R.json()
+              - pattern: $R.form()
+              - pattern: $R.body()
+              # Flask's URL parts and raw query; aiohttp's and Falcon's request.
+              - pattern: $R.view_args
+              - pattern: $R.query_string
+              - pattern: $R.match_info
+              - pattern: $R.query
+              - pattern: $R.params
+              - pattern: $R.post()
+              - pattern: $R.text()
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(request|req)$
+      # Tornado: what a handler reads from the request with its own methods.
+      - pattern-either:
+          - pattern: self.get_argument(...)
+          - pattern: self.get_arguments(...)
+          - pattern: self.get_query_argument(...)
+          - pattern: self.get_query_arguments(...)
+          - pattern: self.get_body_argument(...)
+          - pattern: self.get_body_arguments(...)
+      # Flask and FastAPI: what a route function is handed (URL parts, query values, bodies).
+      - patterns:
+          - pattern: |
+              @$APP.$VERB(...)
+              def $F(..., $P, ...): ...
+          - metavariable-regex:
+              metavariable: $VERB
+              regex: ^(route|get|post|put|patch|delete|api_route)$
+          - metavariable-regex:
+              metavariable: $P
+              regex: ^(?!request$|req$|self$|db$|session$|response$|background_tasks$|current_user$|user$)
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: int, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: float, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: bool, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: UUID, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P = Depends(...), ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P: $T = Depends(...), ...): ...
+          - focus-metavariable: $P
+      # Django: the URL parts handed to a view. <int:pk> style ids are left out: most are numbers.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(request, ..., $P, ...): ...
+              - pattern: |
+                  def $F(self, request, ..., $P, ...): ...
+          - pattern-not: |
+              @$APP.$VERB(...)
+              def $F(..., $P, ...): ...
+          - metavariable-regex:
+              metavariable: $P
+              regex: ^(?!pk$|id$|.*_id$|\*)
+          - focus-metavariable: $P
+    pattern-sanitizers:
+      - pattern: int(...)
+      - pattern: secure_filename(...)
+      - pattern: os.path.basename(...)
+      - pattern: safe_join(...)
+      - pattern: Path($X).name
+      # A check that the path stayed in its folder, or can't leave it: after it the value is known.
+      - patterns:
+          - pattern-either:
+              - pattern: $X.startswith(...)
+              - pattern: $X.is_relative_to(...)
+              - pattern: '"/" in $X'
+              - pattern: '".." in $X'
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($P, ...)
+              - pattern: send_file($P, ...)
+              - pattern: FileResponse($P, ...)
+              - pattern: os.remove($P, ...)
+              - pattern: os.unlink($P, ...)
+              - pattern: os.listdir($P, ...)
+              - pattern: shutil.rmtree($P, ...)
+              - pattern: shutil.copy($P, ...)
+              - pattern: shutil.move($P, ...)
+              - pattern: $P.read_text(...)
+              - pattern: $P.read_bytes(...)
+              - pattern: $P.write_text(...)
+              - pattern: $P.write_bytes(...)
+              - pattern: $P.unlink(...)
+          - focus-metavariable: $P

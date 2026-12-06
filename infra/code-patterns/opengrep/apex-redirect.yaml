@@ -1,0 +1,144 @@
+# SecFlash's own Opengrep rule for Salesforce Apex (Lightning and Visualforce controllers,
+# Apex REST): request data followed to the address of a page the visitor is sent to.
+# SPDX-License-Identifier: MIT. Written from the Apex Developer Guide and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-apex-redirect
+    languages: [apex]
+    severity: ERROR
+    message: Request data reaches the address of a redirect.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # A Visualforce page's URL parameters and an Apex REST request.
+      - pattern: ApexPages.currentPage().getParameters().get(...)
+      - pattern: ApexPages.currentPage().getParameters()
+      - pattern: System.currentPageReference().getParameters().get(...)
+      - pattern: RestContext.request.params.get(...)
+      - pattern: RestContext.request.headers.get(...)
+      - pattern: RestContext.request.requestBody.toString()
+      - pattern: RestContext.request.requestURI
+      # The request kept in a variable first: RestRequest req = RestContext.request;
+      - patterns:
+          - pattern-inside: |
+              RestRequest $REQ = RestContext.request;
+              ...
+          - pattern-either:
+              - pattern: $REQ.params.get(...)
+              - pattern: $REQ.headers.get(...)
+              - pattern: $REQ.requestBody.toString()
+              - pattern: $REQ.requestURI
+      # What a Lightning component, a Visualforce remote call or an Apex REST method is
+      # handed as text (Opengrep 2.0.0 cannot parse a pattern for a webservice method).
+      - patterns:
+          - pattern: |
+              @AuraEnabled
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @AuraEnabled
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @AuraEnabled(...)
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @AuraEnabled(...)
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @RemoteAction
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @RemoteAction
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpGet
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpGet
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpPost
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpPost
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpPut
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpPut
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpPatch
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpPatch
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpDelete
+              public static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @HttpDelete
+              global static $R $M(..., String $P, ...) { ... }
+          - focus-metavariable: $P
+      # What a flow hands an invocable method (a list of texts, one per record or screen).
+      - patterns:
+          - pattern: |
+              @InvocableMethod(...)
+              public static $R $M(List<String> $P) { ... }
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: |
+              @InvocableMethod(...)
+              global static $R $M(List<String> $P) { ... }
+          - focus-metavariable: $P
+    pattern-sanitizers:
+      # A number or a record id read out of the text, or quotes escaped for SOQL.
+      - pattern: Integer.valueOf(...)
+      - pattern: Decimal.valueOf(...)
+      - pattern: Id.valueOf(...)
+      - pattern: String.escapeSingleQuotes(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: new PageReference($U)
+              - pattern: new System.PageReference($U)
+          - focus-metavariable: $U
+      # An Apex REST answer sent with a Location header (status 301, 302, 303, 307).
+      - patterns:
+          - pattern-either:
+              - pattern: $RES.addHeader('Location', $U)
+              - pattern: $RES.headers.put('Location', $U)
+          - focus-metavariable: $U

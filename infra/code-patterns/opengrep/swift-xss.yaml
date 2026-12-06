@@ -1,0 +1,82 @@
+# SecFlash's own Opengrep rule for server-side Swift (Vapor, Hummingbird): request data
+# followed to an HTML response. SPDX-License-Identifier: MIT.
+# Written from the Vapor, Hummingbird and Foundation docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-swift-xss
+    languages: [swift]
+    severity: ERROR
+    message: Request data reaches an HTML response.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Vapor: the query, the decoded body, route parameters, headers, cookies, the raw body and
+      # the address, read off the request by its usual names. Hummingbird: the same through
+      # request.uri, request.decode and the context's route parameters.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.query
+              - pattern: $R.content
+              - pattern: $R.parameters
+              - pattern: $R.headers
+              - pattern: $R.cookies
+              - pattern: $R.body.string
+              - pattern: $R.body.data
+              - pattern: $R.url.query
+              - pattern: $R.url.path
+              - pattern: $R.url.string
+              - pattern: $R.uri.queryParameters
+              - pattern: $R.uri.query
+              - pattern: $R.uri.path
+              - pattern: $R.decode(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(?:req|request|_req|httpRequest|context|ctx)$
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - pattern: Int(...)
+      - pattern: Int64(...)
+      - pattern: Double(...)
+      - pattern: Bool(...)
+      - pattern: |
+          UUID(uuidString: $X)
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $R.parameters.get($K, as: $T.self)
+              - pattern: |
+                  $R.query[$T.self, at: $K]
+              - pattern: |
+                  $R.query.get($T.self, at: $K)
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?:Int|Int64|Int32|UInt|Double|Float|Bool|UUID)$
+    pattern-sinks:
+      # A response whose headers say it is HTML, with its body built from the request.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  Response(..., headers: $H, body: $B)
+          - metavariable-regex:
+              metavariable: $H
+              regex: (?is).*html
+          - focus-metavariable: $B
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $H.contentType = .html
+                  ...
+              - pattern-inside: |
+                  $H.replaceOrAdd(name: .contentType, value: "$CT")
+                  ...
+              - pattern-inside: |
+                  $H.add(name: .contentType, value: "$CT")
+                  ...
+          - pattern-either:
+              - pattern: |
+                  Response(..., body: $B)
+              - pattern: $RES.body = $B
+          - focus-metavariable: $B

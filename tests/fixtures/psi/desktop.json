@@ -1,0 +1,156 @@
+{
+ "lighthouseResult": {
+  "categories": {
+   "performance": {
+    "score": 0.94,
+    "auditRefs": [
+     {
+      "id": "largest-contentful-paint",
+      "weight": 25
+     },
+     {
+      "id": "render-blocking-insight",
+      "weight": 0
+     }
+    ]
+   },
+   "accessibility": {
+    "score": 0.88,
+    "auditRefs": [
+     {
+      "id": "button-name",
+      "weight": 10
+     },
+     {
+      "id": "image-alt",
+      "weight": 10
+     },
+     {
+      "id": "html-has-lang",
+      "weight": 7
+     },
+     {
+      "id": "color-contrast",
+      "weight": 7
+     }
+    ]
+   },
+   "best-practices": {
+    "score": 1.0,
+    "auditRefs": [
+     {
+      "id": "errors-in-console",
+      "weight": 1
+     },
+     {
+      "id": "is-on-https",
+      "weight": 5
+     },
+     {
+      "id": "csp-xss",
+      "weight": 0
+     }
+    ]
+   }
+  },
+  "audits": {
+   "largest-contentful-paint": {
+    "numericValue": 1100,
+    "score": 0.5
+   },
+   "first-contentful-paint": {
+    "numericValue": 1200
+   },
+   "total-blocking-time": {
+    "numericValue": 90
+   },
+   "cumulative-layout-shift": {
+    "numericValue": 0.02
+   },
+   "speed-index": {
+    "numericValue": 2100
+   },
+   "total-byte-weight": {
+    "numericValue": 1900000
+   },
+   "render-blocking-insight": {
+    "title": "Render blocking requests",
+    "score": 0,
+    "displayValue": "Est savings of 600 ms",
+    "metricSavings": {
+     "FCP": 600,
+     "LCP": 600
+    },
+    "details": {
+     "type": "table",
+     "items": []
+    }
+   },
+   "button-name": {
+    "title": "Buttons do not have an accessible name",
+    "description": "When a button doesn't have an accessible name, screen readers announce it as \"button\". [Learn how](https://dequeuniversity.com/rules/axe/4.10/button-name).",
+    "score": 0,
+    "scoreDisplayMode": "binary",
+    "details": {
+     "type": "table",
+     "items": [
+      {
+       "node": {
+        "snippet": "<button class=\"nav-toggle\">",
+        "selector": "button.nav-toggle"
+       }
+      }
+     ]
+    }
+   },
+   "image-alt": {
+    "title": "Image elements have `[alt]` attributes",
+    "score": 1,
+    "scoreDisplayMode": "binary"
+   },
+   "html-has-lang": {
+    "title": "`<html>` element has a `[lang]` attribute",
+    "score": 1,
+    "scoreDisplayMode": "binary"
+   },
+   "color-contrast": {
+    "title": "Background and foreground colors have a sufficient contrast ratio",
+    "score": 1,
+    "scoreDisplayMode": "binary",
+    "details": {
+     "type": "table",
+     "items": [
+      {
+       "node": {
+        "snippet": "<p class=\"foot\">"
+       }
+      }
+     ]
+    }
+   },
+   "errors-in-console": {
+    "title": "No browser errors logged to the console",
+    "score": 1,
+    "scoreDisplayMode": "binary",
+    "details": {
+     "type": "table",
+     "items": [
+      {
+       "url": "https://example.com/api/flags"
+      }
+     ]
+    }
+   },
+   "is-on-https": {
+    "title": "Uses HTTPS",
+    "score": 1,
+    "scoreDisplayMode": "binary"
+   },
+   "csp-xss": {
+    "title": "Ensure CSP is effective against XSS attacks",
+    "score": null,
+    "scoreDisplayMode": "informative"
+   }
+  }
+ }
+}

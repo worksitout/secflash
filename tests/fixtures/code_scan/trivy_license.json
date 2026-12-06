@@ -1,0 +1,31 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "/repo",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "composer.lock",
+      "Class": "license",
+      "Licenses": [
+        {"Severity": "HIGH", "Category": "restricted", "PkgName": "acme/pdf", "FilePath": "", "Name": "GPL-3.0-only", "Confidence": 1, "Link": ""},
+        {"Severity": "LOW", "Category": "notice", "PkgName": "acme/http", "FilePath": "", "Name": "MIT", "Confidence": 1, "Link": ""},
+        {"Severity": "MEDIUM", "Category": "reciprocal", "PkgName": "acme/fonts", "FilePath": "", "Name": "MPL-2.0", "Confidence": 1, "Link": ""}
+      ]
+    },
+    {
+      "Target": "Node.js",
+      "Class": "license",
+      "Licenses": [
+        {"Severity": "CRITICAL", "Category": "forbidden", "PkgName": "agpl-thing", "FilePath": "vendor/node_modules/agpl-thing/package.json", "Name": "AGPL-3.0-or-later", "Confidence": 1, "Link": ""},
+        {"Severity": "HIGH", "Category": "restricted", "PkgName": "dual-lib", "FilePath": "vendor/node_modules/dual-lib/package.json", "Name": "MIT OR GPL-2.0", "Confidence": 1, "Link": ""}
+      ]
+    },
+    {
+      "Target": "Loose File License(s)",
+      "Class": "license-file",
+      "Licenses": [
+        {"Severity": "HIGH", "Category": "restricted", "PkgName": "", "FilePath": "LICENSE", "Name": "GPL-3.0-only", "Confidence": 1, "Link": ""}
+      ]
+    }
+  ]
+}

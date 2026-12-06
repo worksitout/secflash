@@ -1,0 +1,4 @@
+# Sample for own-php-csrf-off: Symfony's framework config with the CSRF check off.
+framework:
+    secret: '%env(APP_SECRET)%'
+    csrf_protection: false # expect: own-php-csrf-off

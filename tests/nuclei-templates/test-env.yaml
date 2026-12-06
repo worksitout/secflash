@@ -1,0 +1,16 @@
+# Test-only Nuclei template: finds the fake test site's exposed .env. Used by tests/test_exposed.py.
+id: secflash-test-env
+info:
+  name: Test .env exposure
+  author: secflash
+  severity: high
+  description: Fake test site exposes /.env.
+  tags: exposure
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers:
+      - type: word
+        words:
+          - "DB_PASSWORD="

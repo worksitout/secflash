@@ -1,0 +1,184 @@
+# SecFlash's own Opengrep rule for C# (ASP.NET Core, classic ASP.NET):
+# request data followed to a loader that can build any object, or to the type a loader is made for.
+# SPDX-License-Identifier: MIT. Written from Microsoft Learn and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cs-deserialize
+    languages: [csharp]
+    severity: ERROR
+    message: Request data goes into a loader that can run code, or picks the type it builds.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # The request object of ASP.NET Core and of classic ASP.NET, by its usual names.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.$PROP
+              - pattern: $CTX.$R.$PROP
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(Request|request|req|httpRequest)$
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(Query|Form|Headers|Cookies|Body|BodyReader|RouteValues|QueryString|Params|InputStream|RawUrl|Url|UrlReferrer|UserAgent|Files|ServerVariables|Unvalidated|PathInfo)$
+      - patterns:
+          - pattern-either:
+              - pattern: $R.ReadFormAsync(...)
+              - pattern: $R.ReadFromJsonAsync(...)
+              - pattern: $R.ReadFromJsonAsync<$J>(...)
+              - pattern: $R.BinaryRead(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(Request|request|req|httpRequest)$
+      # Classic ASP.NET: Request["name"] looks in the query, the form, the cookies and the
+      # server variables.
+      - pattern: Request[$KEY]
+      - pattern: $CTX.Request[$KEY]
+      - pattern: RouteData.Values
+      # MVC and Web API: what a public action of a controller class is handed. Numbers, ids,
+      # dates and the app's own services are left out.
+      - patterns:
+          - pattern-inside: |
+              class $C { ... }
+          - metavariable-regex:
+              metavariable: $C
+              regex: ^\w*Controller(Base)?$
+          - pattern: |
+              public $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - focus-metavariable: $P
+      # A parameter that says where in the request it comes from, in any class.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $RET $M(..., [$FROM] $T $P, ...) { ... }
+              - pattern: |
+                  $RET $M(..., [$FROM(...)] $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $FROM
+              regex: ^(FromQuery|FromBody|FromRoute|FromForm|FromHeader)$
+          - focus-metavariable: $P
+      # Razor Pages: what a handler is handed, and the properties bound from the request.
+      - patterns:
+          - pattern: |
+              public $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(OnGet|OnPost|OnPut|OnDelete|OnPatch)\w*$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - focus-metavariable: $P
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  class $C {
+                    ...
+                    [BindProperty]
+                    public $T $BOUND { get; set; }
+                    ...
+                  }
+              - pattern-inside: |
+                  class $C {
+                    ...
+                    [BindProperty(...)]
+                    public $T $BOUND { get; set; }
+                    ...
+                  }
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - pattern: $BOUND
+      # Minimal APIs: what a route's handler is handed.
+      - patterns:
+          - pattern-either:
+              - pattern: $APP.$MAP($ROUTE, (..., $T $P, ...) => $BODY)
+              - pattern: $APP.$MAP($ROUTE, (..., $T $P, ...) => { ... })
+              - pattern: $APP.$MAP($ROUTE, async (..., $T $P, ...) => $BODY)
+              - pattern: $APP.$MAP($ROUTE, async (..., $T $P, ...) => { ... })
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(MapGet|MapPost|MapPut|MapDelete|MapPatch)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - focus-metavariable: $P
+    pattern-propagators:
+      # A StringBuilder holds what was appended to it.
+      - pattern: $SB.Append($X)
+        from: $X
+        to: $SB
+      - pattern: $SB.AppendLine($X)
+        from: $X
+        to: $SB
+      - pattern: $SB.AppendFormat($FMT, ..., $X, ...)
+        from: $X
+        to: $SB
+      - pattern: $SB.Insert($AT, $X)
+        from: $X
+        to: $SB
+    pattern-sanitizers:
+      # A number, an id or a date read out of the text.
+      - pattern: int.Parse(...)
+      - pattern: long.Parse(...)
+      - pattern: decimal.Parse(...)
+      - pattern: double.Parse(...)
+      - pattern: bool.Parse(...)
+      - patterns:
+          - pattern: $NUM.Parse(...)
+          - metavariable-regex:
+              metavariable: $NUM
+              regex: ^(Int16|Int32|Int64|UInt32|UInt64|Decimal|Double|Boolean|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|IPAddress)$
+      - patterns:
+          - pattern: Convert.$TO(...)
+          - metavariable-regex:
+              metavariable: $TO
+              regex: ^To(Int16|Int32|Int64|UInt16|UInt32|UInt64|Byte|Decimal|Double|Single|Boolean|DateTime)$
+      # A check that the text is a number or an id: after it the value is known.
+      - patterns:
+          - pattern-either:
+              - pattern: int.TryParse($X, ...)
+              - pattern: long.TryParse($X, ...)
+              - pattern: decimal.TryParse($X, ...)
+              - pattern: Guid.TryParse($X, ...)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # An allow-list check on a variable: after it the value is known.
+      - patterns:
+          - pattern-either:
+              - pattern: $LIST.Contains($X)
+              - pattern: $LIST.ContainsKey($X)
+              - pattern: $LIST.TryGetValue($X, ...)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A record looked up in the database: what it holds is stored data, not this request.
+      # (Request.Query["id"].FirstOrDefault(), with nothing in the brackets, is the request.)
+      - patterns:
+          - pattern: $Q.$LINQ($BY, ...)
+          - metavariable-regex:
+              metavariable: $LINQ
+              regex: ^(Find|FindAsync|First|FirstAsync|FirstOrDefault|FirstOrDefaultAsync|Single|SingleAsync|SingleOrDefault|SingleOrDefaultAsync|Where|Any|AnyAsync|Count|CountAsync)$
+    pattern-sinks:
+      # A loader made for a type the request names: the visitor picks the class that is built.
+      - patterns:
+          - pattern-either:
+              - pattern: new XmlSerializer($TYPE, ...)
+              - pattern: new DataContractSerializer($TYPE, ...)
+              - pattern: new DataContractJsonSerializer($TYPE, ...)
+              - pattern: JsonConvert.DeserializeObject($DATA, $TYPE, ...)
+              - pattern: JsonSerializer.Deserialize($DATA, $TYPE, ...)
+          - focus-metavariable: $TYPE
+      # Request data handed to a loader that builds whatever classes the data names.
+      - patterns:
+          - pattern-either:
+              - pattern: $LOADER.Deserialize($DATA, ...)
+              - pattern: $LOADER.UnsafeDeserialize($DATA, ...)
+          - metavariable-regex:
+              metavariable: $LOADER
+              regex: (?i)(.*(formatter|netdatacontractserializer)(\(\))?|bf)$
+          - focus-metavariable: $DATA

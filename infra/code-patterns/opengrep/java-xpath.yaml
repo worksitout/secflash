@@ -1,0 +1,182 @@
+# SecFlash's own Opengrep rule for Java servers (Spring MVC and Spring Boot, WebFlux, servlets,
+# JAX-RS, Micronaut, Jenkins' Stapler): request data followed to an XPath query.
+# SPDX-License-Identifier: MIT. Written from the JDK's, Spring's and Jakarta EE's own docs and our
+# own samples in tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-java-xpath
+    languages: [java]
+    severity: ERROR
+    message: Request data reaches the text of an XPath query.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Stapler (Jenkins): the part of the address a getDynamic method is handed.
+      - patterns:
+          - pattern: |
+              $RET getDynamic(String $P, ...) { ... }
+          - focus-metavariable: $P
+      # The servlet API, Spring's WebRequest and WebFlux's requests: what is read off the
+      # request by its usual getters, on a request object by its usual names or its type.
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern: $R.$GET(...)
+                  - metavariable-regex:
+                      metavariable: $R
+                      regex: ^(?:this\.)?(?:request|req|httpRequest|servletRequest|httpServletRequest|webRequest|nativeWebRequest|serverRequest|httpReq|hreq)$
+              - pattern: (HttpServletRequest $R).$GET(...)
+              - pattern: (ServletRequest $R).$GET(...)
+              - pattern: (StaplerRequest $R).$GET(...)
+              - pattern: (StaplerRequest2 $R).$GET(...)
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(?:getParameter|getParameterValues|getParameterMap|getParameterNames|getHeader|getHeaders|getHeaderNames|getCookies|getQueryString|getInputStream|getReader|getRequestURI|getPathInfo|getPart|getParts|getQueryParams|queryParam|queryParams|pathVariable|pathVariables|bodyToMono|bodyToFlux|formData|multipartData|getRestOfPath|getOriginalRestOfPath|getSubmittedForm|bindJSON|bindJSONToList)$
+      # Spring MVC, JAX-RS and Micronaut: a parameter that says where in the request it comes
+      # from. Numbers, ids, dates and the framework's own objects are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $RET $M(..., @$ANN $T $P, ...) { ... }
+              - pattern: |
+                  $RET $M(..., @$ANN(...) $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $ANN
+              regex: ^(?:RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|ModelAttribute|MatrixVariable|RequestPart|QueryParam|PathParam|FormParam|HeaderParam|CookieParam|MatrixParam|BeanParam|QueryValue|Body|Header|QueryParameter|JsonBody|SubmittedForm)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>)\b)
+          - focus-metavariable: $P
+      # ... and what is read off it: a bound object's getters and fields (a getter the app wrote
+      # returns its field, which Opengrep does not take for the object's).
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $RET $M(..., @$ANN $T $P, ...) { ... }
+              - pattern-inside: |
+                  $RET $M(..., @$ANN(...) $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $ANN
+              regex: ^(?:RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|ModelAttribute|MatrixVariable|RequestPart|QueryParam|PathParam|FormParam|HeaderParam|CookieParam|MatrixParam|BeanParam|QueryValue|Body|Header|QueryParameter|JsonBody|SubmittedForm)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>)\b)
+          - pattern-either:
+              - patterns:
+                  - pattern: $P.$GET()
+                  - metavariable-regex:
+                      metavariable: $GET
+                      regex: ^(?:get|is)[A-Z]\w*$
+              - pattern: $P.$FIELD
+      # A handler method's other parameters: Spring binds a plain one from the query or the form
+      # (a text, or an object whose fields it fills), JAX-RS hands the body to the one without
+      # an annotation. The framework's own objects, numbers and dates are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  @$MAP(...)
+                  $RET $M(..., $T $P, ...) { ... }
+              - pattern: |
+                  @$MAP
+                  $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(?:GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping|GET|POST|PUT|DELETE|PATCH|JavaScriptMethod)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>|Model|ModelMap|ModelAndView|BindingResult|Errors|RedirectAttributes|SessionStatus|HttpSession|HttpServletRequest|HttpServletResponse|ServletRequest|ServletResponse|WebRequest|NativeWebRequest|ServerWebExchange|ServerHttpRequest|ServerHttpResponse|Principal|Authentication|Locale|TimeZone|ZoneId|Pageable|Sort|UriComponentsBuilder|UriInfo|HttpHeaders|SecurityContext|Request|Response|AsyncResponse|OAuth2User|OidcUser|UserDetails|Jwt|CsrfToken|StaplerRequest|StaplerRequest2|StaplerResponse|StaplerResponse2|Item|Job|AbstractProject|Run|AbstractBuild|Computer|Node|View|ItemGroup|TaskListener|Launcher|FilePath|EnvVars)\b)
+          - focus-metavariable: $P
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  @$MAP(...)
+                  $RET $M(..., $T $P, ...) { ... }
+              - pattern-inside: |
+                  @$MAP
+                  $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(?:GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping|GET|POST|PUT|DELETE|PATCH|JavaScriptMethod)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:int|long|short|byte|double|float|boolean|char|Integer|Long|Short|Byte|Double|Float|Boolean|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Optional<(?:Integer|Long|UUID|Boolean)>|Model|ModelMap|ModelAndView|BindingResult|Errors|RedirectAttributes|SessionStatus|HttpSession|HttpServletRequest|HttpServletResponse|ServletRequest|ServletResponse|WebRequest|NativeWebRequest|ServerWebExchange|ServerHttpRequest|ServerHttpResponse|Principal|Authentication|Locale|TimeZone|ZoneId|Pageable|Sort|UriComponentsBuilder|UriInfo|HttpHeaders|SecurityContext|Request|Response|AsyncResponse|OAuth2User|OidcUser|UserDetails|Jwt|CsrfToken|StaplerRequest|StaplerRequest2|StaplerResponse|StaplerResponse2|Item|Job|AbstractProject|Run|AbstractBuild|Computer|Node|View|ItemGroup|TaskListener|Launcher|FilePath|EnvVars)\b)
+          - pattern-either:
+              - patterns:
+                  - pattern: $P.$GET()
+                  - metavariable-regex:
+                      metavariable: $GET
+                      regex: ^(?:get|is)[A-Z]\w*$
+              - pattern: $P.$FIELD
+    pattern-propagators:
+      # A StringBuilder, a list or a map holds what was put in it.
+      - pattern: $SB.append($X)
+        from: $X
+        to: $SB
+      - pattern: $SB.insert($AT, $X)
+        from: $X
+        to: $SB
+      - pattern: $L.add($X)
+        from: $X
+        to: $L
+      - pattern: $L.addAll($X)
+        from: $X
+        to: $L
+      - pattern: $M.put($K, $X)
+        from: $X
+        to: $M
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - patterns:
+          - pattern-either:
+              - pattern: Integer.$TO(...)
+              - pattern: Long.$TO(...)
+              - pattern: Short.$TO(...)
+              - pattern: Double.$TO(...)
+              - pattern: Float.$TO(...)
+              - pattern: Boolean.$TO(...)
+          - metavariable-regex:
+              metavariable: $TO
+              regex: ^(?:parseInt|parseLong|parseShort|parseDouble|parseFloat|parseBoolean|valueOf|decode)$
+      - pattern: UUID.fromString(...)
+      - pattern: new BigDecimal(...)
+      # A record looked up in the app's database by a value: what it holds is stored data.
+      - patterns:
+          - pattern: $REPO.$FIND(...)
+          - metavariable-regex:
+              metavariable: $REPO
+              regex: (?i)^(?:.*\.)?\w*(?:repository|repo|dao|mapper)$
+          - metavariable-regex:
+              metavariable: $FIND
+              regex: ^(?:(?:find|get|load|fetch|count|exists)(?:All|One|First|Top\d*)?By\w+|findById|getById|getReferenceById|findAllById|selectByPrimaryKey|selectByExample)$
+      # An allow-list check on a variable, the way that turns other values away (if it is not in
+      # the list, stop): after it the value is one of the app's own. A positive check is left
+      # alone: "if it is a common header, skip it" lets every other value through.
+      - patterns:
+          - pattern-either:
+              - pattern: '!$LIST.contains($X)'
+              - pattern: '!$LIST.containsKey($X)'
+          - focus-metavariable: $X
+        by-side-effect: true
+
+      - pattern: ESAPI.encoder().encodeForXPath(...)
+      - pattern: $ENC.encodeForXPath(...)
+    pattern-sinks:
+      # javax.xml.xpath: the query text compiled or evaluated.
+      - patterns:
+          - pattern-either:
+              - pattern: (XPath $XP).evaluate($EXPR, ...)
+              - pattern: (XPath $XP).compile($EXPR)
+              - pattern: (javax.xml.xpath.XPath $XP).evaluate($EXPR, ...)
+              - pattern: (javax.xml.xpath.XPath $XP).compile($EXPR)
+              - pattern: (XPath $XP).evaluateExpression($EXPR, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $XP.evaluate($EXPR, ...)
+                      - pattern: $XP.compile($EXPR)
+                      - pattern: $XP.evaluateExpression($EXPR, ...)
+                  - metavariable-regex:
+                      metavariable: $XP
+                      regex: (?i)^(?:.*\.)?\w*xpath$|^xp$|^.*newXPath\(\)$
+          - focus-metavariable: $EXPR

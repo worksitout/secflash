@@ -1,0 +1,58 @@
+{
+  "_about": "Pinned commits for tests/benchmark/code_scan.py, fetched at run time and never committed or shipped. `expected` is hand-labelled from reading each file: a small smoke list, not a full answer key. category is a key of worker/jobs/code_patterns/rules.py CATEGORIES.",
+  "repos": [
+    {
+      "name": "juice-shop",
+      "repo": "juice-shop/juice-shop",
+      "sha": "717f5efa886b0417eeecb52378b03cf10567b7e2",
+      "licence": "MIT",
+      "expected": [
+        { "file": "routes/login.ts", "category": "sql", "note": "req.body.email in a query template" },
+        { "file": "routes/search.ts", "category": "sql", "note": "query string in a query template" },
+        { "file": "routes/profileImageUrlUpload.ts", "category": "ssrf", "note": "req.body.imageUrl is fetched" }
+      ]
+    },
+    {
+      "name": "nodegoat",
+      "repo": "OWASP/NodeGoat",
+      "sha": "c5cb68a7084e4ae7dcc60e6a98768720a81841e8",
+      "licence": "Apache-2.0",
+      "expected": [
+        { "file": "app/routes/research.js", "category": "ssrf", "note": "req.query.url to needle.get" },
+        { "file": "app/routes/contributions.js", "category": "exec", "note": "eval of req.body values; not an Opengrep rule yet, ESLint's" }
+      ]
+    },
+    {
+      "name": "dvna",
+      "repo": "appsecco/dvna",
+      "sha": "9ba473add536f66ac9007966acb2a775dd31277a",
+      "licence": "MIT",
+      "expected": [
+        { "file": "core/appHandler.js", "category": "sql", "note": "req.body.login in a query string" },
+        { "file": "core/appHandler.js", "category": "shell", "note": "req.body.address to exec" },
+        { "file": "core/appHandler.js", "category": "exec", "note": "uploaded file to node-serialize" }
+      ]
+    },
+    {
+      "name": "pygoat",
+      "repo": "adeyosemanputra/pygoat",
+      "sha": "2aa4cc14f251e4a780e94e200aed6b36a5b15c21",
+      "licence": "MIT",
+      "expected": [
+        { "file": "dockerized_labs/sql_injection_lab/app.py", "category": "sql", "note": "form values in a query string" },
+        { "file": "dockerized_labs/command_injection_lab/app.py", "category": "shell", "note": "form value in a shell=True command" },
+        { "file": "dockerized_labs/ssrf_lab/app.py", "category": "ssrf", "note": "form value to requests.get" },
+        { "file": "dockerized_labs/insec_des_lab/main.py", "category": "exec", "note": "form value to pickle.loads" }
+      ]
+    },
+    {
+      "name": "vampi",
+      "repo": "erev0s/VAmPI",
+      "sha": "f16052dce83f05847133ec98f01c5193a41de7d8",
+      "licence": "MIT",
+      "expected": [
+        { "file": "models/user_model.py", "category": "sql", "note": "the URL part comes from api_views/users.py: another file, so Opengrep can't follow it" }
+      ]
+    }
+  ]
+}

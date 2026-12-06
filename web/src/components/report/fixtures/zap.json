@@ -1,0 +1,872 @@
+{
+  "scan": {
+    "id": 1,
+    "app_id": 1,
+    "app_name": "Example Shop",
+    "kind": "custom",
+    "trigger": "manual",
+    "started_by": null,
+    "status": "done",
+    "progress": "",
+    "error": "",
+    "summary": {
+      "report_scores": {
+        "groups": {
+          "security": 90
+        },
+        "overall": 90
+      },
+      "open_counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 2
+      }
+    },
+    "created_at": "2026-10-30T23:18:09.816974Z",
+    "started_at": "2026-10-30T23:18:09.816974Z",
+    "finished_at": "2026-10-30T23:31:10.126567Z",
+    "queue_position": null,
+    "eta_seconds": null
+  },
+  "app": {
+    "id": 1,
+    "name": "Example Shop",
+    "project_id": 1,
+    "url": "https://example.com",
+    "host": "example.com",
+    "status": "active",
+    "added_via": "dashboard",
+    "parent_id": null,
+    "expires_at": null,
+    "created_by": null,
+    "preview_patterns": [],
+    "preview_days": 7,
+    "allowed_ports": [],
+    "dkim_selectors": [],
+    "schedule_hours": 168,
+    "repo": null,
+    "repo_branch": null,
+    "openapi_path": null,
+    "graphql_url": null,
+    "test_login_url": null,
+    "test_login_user": null,
+    "test_login_type": "form",
+    "test_login_set": false,
+    "custom_header_name": null,
+    "custom_header_set": false,
+    "load_max_users": 100,
+    "load_seconds": 60,
+    "scope_include": "",
+    "scope_exclude": "",
+    "repo_include": "",
+    "repo_exclude": "node_modules\nvendor\ndist\nbuild\ntest\ntests\n__tests__\nfixtures\ntestdata",
+    "github_issues": false,
+    "github_issues_min_severity": "critical",
+    "github_issues_paused": "",
+    "github_issues_last": null,
+    "alerts_muted": false,
+    "alerts_muted_until": null,
+    "alerts_mute_down": false,
+    "alerts_mute_active": false,
+    "created_at": "2026-10-30T23:31:09.806742Z",
+    "last_scan_at": "2026-10-30T23:31:09.958736Z",
+    "pages": [
+      {
+        "id": 1,
+        "url": "https://example.com/",
+        "label": "Home"
+      }
+    ],
+    "open_issues": {
+      "critical": 0,
+      "medium": 1,
+      "info": 2
+    }
+  },
+  "scores": {
+    "speed": null,
+    "security": 90,
+    "email": null,
+    "uptime": null,
+    "re_exposure": null,
+    "overall": 90
+  },
+  "checks": {},
+  "fix_first": [
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 1,
+      "source": "zap",
+      "check_id": "zap.10098",
+      "category": "security",
+      "severity": "medium",
+      "title": "Cross-Domain Misconfiguration",
+      "location": "https://example.com/api/session#zap-10098",
+      "summary": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+      "evidence": {
+        "plugin_id": "10098",
+        "confidence": "2",
+        "urls": [
+          {
+            "url": "https://example.com/api/session",
+            "method": "GET",
+            "evidence": "access-control-allow-origin: *"
+          }
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:09.823141+00:00",
+      "last_seen": "2026-10-30T23:31:09.823141Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "plausible",
+      "confidence_reason": "ZAP reports Medium confidence.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-603",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        942
+      ],
+      "key": "SF-SEC-603",
+      "code_name": "Any website can read responses (CORS)",
+      "group": "security",
+      "subgroup": 600,
+      "where": "https://example.com/api/session",
+      "locations": [
+        "https://example.com/api/session"
+      ],
+      "count": 1,
+      "finding_ids": [
+        1
+      ],
+      "source_label": "ZAP passive · rule 10098",
+      "zap_confidence": "Medium",
+      "possible": false,
+      "also_found_by": [],
+      "is_new": true,
+      "found": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+      "evidence_text": "GET  https://example.com/api/session\n  access-control-allow-origin: *",
+      "text": "preset",
+      "preset": {
+        "why": "With Access-Control-Allow-Origin: * any website a visitor opens can call this address and read the answer. That's fine for public, cookie-less data and a leak for anything personal.",
+        "steps": [
+          "Decide which origins really need to call it (usually only your own site).",
+          "Send that origin instead of *, or no CORS header at all for same-site calls."
+        ],
+        "snippet": null,
+        "examples": [
+          {
+            "lang": "nginx",
+            "code": "add_header Access-Control-Allow-Origin \"https://app.example.com\" always;\nadd_header Vary \"Origin\" always;"
+          },
+          {
+            "lang": "Express (cors)",
+            "code": "const cors = require(\"cors\")\napp.use(cors({ origin: \"https://app.example.com\" }))"
+          }
+        ],
+        "false_alarm": "Public data that needs no login (web fonts, a public API, open data) is meant to be readable by any site.",
+        "refs": [
+          {
+            "label": "OWASP: HTML5 Security cheat sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html"
+          },
+          {
+            "label": "ZAP alert 10098",
+            "url": "https://www.zaproxy.org/docs/alerts/10098/"
+          }
+        ]
+      },
+      "devices": [],
+      "points": 8,
+      "recheckable": true
+    }
+  ],
+  "open": [
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "zap",
+      "check_id": "zap.10098",
+      "category": "security",
+      "severity": "medium",
+      "title": "Cross-Domain Misconfiguration",
+      "location": "https://example.com/api/session#zap-10098",
+      "summary": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+      "evidence": {
+        "plugin_id": "10098",
+        "confidence": "2",
+        "urls": [
+          {
+            "url": "https://example.com/api/session",
+            "method": "GET",
+            "evidence": "access-control-allow-origin: *"
+          }
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:09.823141Z",
+      "last_seen": "2026-10-30T23:31:09.823141Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "plausible",
+      "confidence_reason": "ZAP reports Medium confidence.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-603",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        942
+      ]
+    },
+    {
+      "id": 2,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "zap",
+      "check_id": "zap.10027",
+      "category": "security",
+      "severity": "info",
+      "title": "Information Disclosure - Suspicious Comments",
+      "location": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js#zap-10027",
+      "summary": "ZAP flagged a comment containing “TODO: remove debug” in a shipped file.",
+      "evidence": {
+        "plugin_id": "10027",
+        "confidence": "1",
+        "possible": true,
+        "urls": [
+          {
+            "url": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js",
+            "method": "GET",
+            "evidence": "/* TODO: remove debug flag before launch */"
+          }
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:09.823141Z",
+      "last_seen": "2026-10-30T23:31:09.823141Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "weak",
+      "confidence_reason": "ZAP reports Low confidence.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-641",
+      "owasp": [
+        "A01"
+      ],
+      "cwe": [
+        615
+      ]
+    },
+    {
+      "id": 3,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "zap",
+      "check_id": "zap.10021",
+      "category": "security",
+      "severity": "info",
+      "title": "X-Content-Type-Options Header Missing",
+      "location": "https://example.com/_next/static/media/logo.4f2a.svg#zap-10021",
+      "summary": "X-Content-Type-Options Header Missing.",
+      "evidence": {
+        "plugin_id": "10021",
+        "confidence": "2"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:09.823141Z",
+      "last_seen": "2026-10-30T23:31:09.823141Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "plausible",
+      "confidence_reason": "ZAP reports Medium confidence.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-623",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        693
+      ]
+    }
+  ],
+  "fixed_in_scan": [],
+  "owasp": {
+    "title": "OWASP Top 10:2025",
+    "categories": [
+      {
+        "id": "A01",
+        "name": "Broken Access Control",
+        "url": "https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/",
+        "count": 1
+      },
+      {
+        "id": "A02",
+        "name": "Security Misconfiguration",
+        "url": "https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/",
+        "count": 2
+      }
+    ]
+  },
+  "is_latest": true,
+  "report": {
+    "id": "SF-R-0001",
+    "title": "Report",
+    "mode": "full",
+    "kind_label": "Custom report",
+    "started_at": "2026-10-30T23:18:09.816974+00:00",
+    "finished_at": "2026-10-30T23:31:10.126567+00:00",
+    "duration_s": 780,
+    "checks_count": 2,
+    "started_by": "You",
+    "attack": true,
+    "generated_at": "2026-10-30T23:31:10.212106+00:00",
+    "version": "0.9"
+  },
+  "previous": null,
+  "overall": {
+    "score": 90,
+    "delta": null,
+    "groups_counted": 1,
+    "groups_total": 4
+  },
+  "severity": {
+    "critical": 0,
+    "medium": 1,
+    "info": 2
+  },
+  "severity_confidence": {
+    "critical": {},
+    "medium": {
+      "plausible": 1
+    },
+    "info": {
+      "plausible": 1,
+      "weak": 1
+    }
+  },
+  "host_block": null,
+  "groups": [
+    {
+      "key": "security",
+      "code": "SEC",
+      "name": "Security",
+      "blurb": "Headers, encryption, the firewall in front of the site, third-party scripts, privacy, and ZAP's attack tests.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [
+        {
+          "name": "Security headers",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Encryption (TLS)",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Firewall and hosting",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Third-party scripts",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Privacy and cookies",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Code",
+          "reason": "no repo connected",
+          "action": {
+            "label": "Connect a repo",
+            "to": "/apps/1/settings"
+          }
+        }
+      ],
+      "subgroups": [
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)",
+          "range": "SF-SEC-600–699",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 1,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 1,
+              "source": "zap",
+              "check_id": "zap.10098",
+              "category": "security",
+              "severity": "medium",
+              "title": "Cross-Domain Misconfiguration",
+              "location": "https://example.com/api/session#zap-10098",
+              "summary": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+              "evidence": {
+                "plugin_id": "10098",
+                "confidence": "2",
+                "urls": [
+                  {
+                    "url": "https://example.com/api/session",
+                    "method": "GET",
+                    "evidence": "access-control-allow-origin: *"
+                  }
+                ]
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:09.823141+00:00",
+              "last_seen": "2026-10-30T23:31:09.823141Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "plausible",
+              "confidence_reason": "ZAP reports Medium confidence.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-603",
+              "owasp": [
+                "A02"
+              ],
+              "cwe": [
+                942
+              ],
+              "key": "SF-SEC-603",
+              "code_name": "Any website can read responses (CORS)",
+              "group": "security",
+              "subgroup": 600,
+              "where": "https://example.com/api/session",
+              "locations": [
+                "https://example.com/api/session"
+              ],
+              "count": 1,
+              "finding_ids": [
+                1
+              ],
+              "source_label": "ZAP passive · rule 10098",
+              "zap_confidence": "Medium",
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "The API answers with Access-Control-Allow-Origin: *, so JavaScript on any website can call it and read the answer.",
+              "evidence_text": "GET  https://example.com/api/session\n  access-control-allow-origin: *",
+              "text": "preset",
+              "preset": {
+                "why": "With Access-Control-Allow-Origin: * any website a visitor opens can call this address and read the answer. That's fine for public, cookie-less data and a leak for anything personal.",
+                "steps": [
+                  "Decide which origins really need to call it (usually only your own site).",
+                  "Send that origin instead of *, or no CORS header at all for same-site calls."
+                ],
+                "snippet": null,
+                "examples": [
+                  {
+                    "lang": "nginx",
+                    "code": "add_header Access-Control-Allow-Origin \"https://app.example.com\" always;\nadd_header Vary \"Origin\" always;"
+                  },
+                  {
+                    "lang": "Express (cors)",
+                    "code": "const cors = require(\"cors\")\napp.use(cors({ origin: \"https://app.example.com\" }))"
+                  }
+                ],
+                "false_alarm": "Public data that needs no login (web fonts, a public API, open data) is meant to be readable by any site.",
+                "refs": [
+                  {
+                    "label": "OWASP: HTML5 Security cheat sheet",
+                    "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html"
+                  },
+                  {
+                    "label": "ZAP alert 10098",
+                    "url": "https://www.zaproxy.org/docs/alerts/10098/"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 8,
+              "recheckable": true
+            },
+            {
+              "id": 3,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 1,
+              "source": "zap",
+              "check_id": "zap.10021",
+              "category": "security",
+              "severity": "info",
+              "title": "X-Content-Type-Options Header Missing",
+              "location": "https://example.com/_next/static/media/logo.4f2a.svg#zap-10021",
+              "summary": "X-Content-Type-Options Header Missing.",
+              "evidence": {
+                "plugin_id": "10021",
+                "confidence": "2"
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:09.823141+00:00",
+              "last_seen": "2026-10-30T23:31:09.823141Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "plausible",
+              "confidence_reason": "ZAP reports Medium confidence.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-623",
+              "owasp": [
+                "A02"
+              ],
+              "cwe": [
+                693
+              ],
+              "key": "SF-SEC-623",
+              "code_name": "X-Content-Type-Options missing (ZAP)",
+              "group": "security",
+              "subgroup": 600,
+              "where": "https://example.com/_next/static/media/logo.4f2a.svg",
+              "locations": [
+                "https://example.com/_next/static/media/logo.4f2a.svg"
+              ],
+              "count": 1,
+              "finding_ids": [
+                3
+              ],
+              "source_label": "ZAP passive · rule 10021",
+              "zap_confidence": "Medium",
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "X-Content-Type-Options Header Missing.",
+              "evidence_text": "https://example.com/_next/static/media/logo.4f2a.svg#zap-10021",
+              "text": "none",
+              "preset": null,
+              "devices": [],
+              "points": 1,
+              "recheckable": true
+            },
+            {
+              "id": 2,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 1,
+              "source": "zap",
+              "check_id": "zap.10027",
+              "category": "security",
+              "severity": "info",
+              "title": "Information Disclosure - Suspicious Comments",
+              "location": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js#zap-10027",
+              "summary": "ZAP flagged a comment containing “TODO: remove debug” in a shipped file.",
+              "evidence": {
+                "plugin_id": "10027",
+                "confidence": "1",
+                "possible": true,
+                "urls": [
+                  {
+                    "url": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js",
+                    "method": "GET",
+                    "evidence": "/* TODO: remove debug flag before launch */"
+                  }
+                ]
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:09.823141+00:00",
+              "last_seen": "2026-10-30T23:31:09.823141Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "weak",
+              "confidence_reason": "ZAP reports Low confidence.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-641",
+              "owasp": [
+                "A01"
+              ],
+              "cwe": [
+                615
+              ],
+              "key": "SF-SEC-641",
+              "code_name": "Suspicious comments",
+              "group": "security",
+              "subgroup": 600,
+              "where": "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js",
+              "locations": [
+                "https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js"
+              ],
+              "count": 1,
+              "finding_ids": [
+                2
+              ],
+              "source_label": "ZAP passive · rule 10027",
+              "zap_confidence": "Low",
+              "possible": true,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "ZAP flagged a comment containing “TODO: remove debug” in a shipped file.",
+              "evidence_text": "GET  https://example.com/_next/static/chunks/4n7q2c8xk1vbe.js\n  /* TODO: remove debug flag before launch */",
+              "text": "preset",
+              "preset": {
+                "why": "Comments don't run, but words like TODO, debug or admin in shipped files can hint at unfinished or hidden code paths. ZAP is often unsure about these.",
+                "steps": [
+                  "Open the file named in the evidence and look at the comment.",
+                  "Remove it if it reveals something; otherwise ignore this issue with a reason."
+                ],
+                "snippet": null,
+                "examples": [],
+                "false_alarm": "Minified libraries are full of harmless comments with these words.",
+                "refs": [
+                  {
+                    "label": "ZAP alert 10027",
+                    "url": "https://www.zaproxy.org/docs/alerts/10027/"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 1,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "No SQL injection",
+            "No cross-site scripting",
+            "No path traversal",
+            "No open redirects",
+            "No command injection"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 90,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 2
+      },
+      "passed_count": 5,
+      "clean": false,
+      "outcome": null
+    }
+  ],
+  "not_checked": [
+    {
+      "key": "exposure",
+      "name": "Exposure",
+      "kinds": [
+        "exposed",
+        "re_probe",
+        "page_visit"
+      ]
+    },
+    {
+      "key": "speed",
+      "name": "Speed",
+      "kinds": [
+        "speed"
+      ]
+    },
+    {
+      "key": "email",
+      "name": "Email and domain",
+      "kinds": [
+        "email_dns",
+        "dns_hygiene",
+        "tls",
+        "lookalike"
+      ]
+    }
+  ],
+  "compact_rows": [],
+  "changes": null,
+  "parent_compare": null,
+  "ran": [
+    {
+      "kind": "zap_baseline",
+      "label": "Deep scan (ZAP baseline)",
+      "attack": false,
+      "duration_s": 240,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "zap_full",
+      "label": "Deep scan (ZAP full, attack mode)",
+      "attack": true,
+      "duration_s": 540,
+      "note": "First try ran out of memory; the next one finished.",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "First try ran out of memory; the next one finished.",
+        "action": null,
+        "progress": ""
+      }
+    }
+  ],
+  "codes_help": [
+    {
+      "name": "Security",
+      "code": "SEC",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers"
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)"
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting"
+        },
+        {
+          "number": 400,
+          "name": "Third-party scripts"
+        },
+        {
+          "number": 500,
+          "name": "Privacy and cookies"
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)"
+        },
+        {
+          "number": 700,
+          "name": "Code"
+        }
+      ]
+    },
+    {
+      "name": "Exposure",
+      "code": "EXP",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Source and bundles"
+        },
+        {
+          "number": 200,
+          "name": "Routes and endpoints"
+        },
+        {
+          "number": 300,
+          "name": "Keys and tokens"
+        },
+        {
+          "number": 400,
+          "name": "Leftovers in pages"
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "code": "SPD",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Performance"
+        },
+        {
+          "number": 200,
+          "name": "Accessibility"
+        },
+        {
+          "number": 300,
+          "name": "Best practices"
+        },
+        {
+          "number": 400,
+          "name": "Real visitors (Chrome)"
+        },
+        {
+          "number": 500,
+          "name": "Capacity (load test)"
+        }
+      ]
+    },
+    {
+      "name": "Email and domain",
+      "code": "EML",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection"
+        },
+        {
+          "number": 200,
+          "name": "Domain"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "summary": "Security scored 90 out of 100. Nothing needs fixing now; 1 issue needs fixing soon, in Security. Start with Cross-Domain Misconfiguration (SF-SEC-603).",
+    "points": [
+      {
+        "label": "Scores",
+        "text": "Security 90"
+      },
+      {
+        "label": "To fix",
+        "text": "Nothing needs fixing now · 1 issue needs fixing soon, in Security"
+      },
+      {
+        "label": "Start with",
+        "text": "Cross-Domain Misconfiguration (SF-SEC-603)"
+      }
+    ],
+    "next_steps": [
+      {
+        "key": "SF-SEC-603",
+        "code": "SF-SEC-603",
+        "title": "Cross-Domain Misconfiguration",
+        "severity": "medium",
+        "group": "security",
+        "group_name": "Security",
+        "finding_id": 1,
+        "finding_ids": [
+          1
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      }
+    ],
+    "not_checked": "Not checked in this report: Exposure, Speed, and Email and domain.",
+    "source": "built-in"
+  }
+}

@@ -1,0 +1,17 @@
+# Test-only Nuclei template: known-exploited but out-of-band. Used by tests/test_kev_check.py: the
+# manual check still refuses it.
+id: secflash-test-kev-oast
+info:
+  name: Test known-exploited hole, out of band
+  author: secflash
+  severity: high
+  description: Must never run.
+  tags: cve,kev,oast
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers:
+      - type: word
+        words:
+          - "DB_PASSWORD="

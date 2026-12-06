@@ -1,0 +1,15 @@
+@* Sample for the Blazor rule: MarkupString made from the page address and from a stored value. *@
+@page "/search"
+
+<h1>Search</h1>
+<p>@((MarkupString)Term)</p> @* expect: own-cs-xss *@
+<div>@((MarkupString)Product.Description)</div> @* expect: own-cs-xss-value *@
+<div>@(new MarkupString(Product.Summary))</div> @* expect: own-cs-xss-value *@
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")]
+    public string Term { get; set; }
+
+    [Parameter]
+    public ProductView Product { get; set; }
+}

@@ -1,0 +1,73 @@
+# SecFlash's own Opengrep rule for Crystal on the web (Kemal, Lucky, Amber):
+# request data followed to a command that is started, through the shell or as its program.
+# SPDX-License-Identifier: MIT. Written from the Crystal standard library docs (Process, system,
+# backticks) and our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cr-shell
+    languages: [crystal]
+    severity: ERROR
+    message: Request data reaches a command that is started.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Kemal: what the request carries, read through the handler's context (env.params.query...).
+      - pattern: $ENV.params.query
+      - pattern: $ENV.params.body
+      - pattern: $ENV.params.json
+      - pattern: $ENV.params.url
+      - pattern: $ENV.request.headers
+      - pattern: $ENV.request.cookies
+      - pattern: $ENV.request.body
+      - pattern: $ENV.request.query
+      - pattern: $ENV.request.query_params
+      - pattern: $ENV.request.form_params
+      # Lucky and Amber actions: the params object and the request's own parts.
+      - pattern: params.get(...)
+      - pattern: params.get?(...)
+      - pattern: params.nested(...)
+      - pattern: params.nested?(...)
+      - pattern: params.from_json
+      - pattern: params[...]
+      - pattern: request.headers
+      - pattern: request.body
+      - pattern: request.query_params
+    pattern-sanitizers:
+      - pattern: $X.to_i
+      - pattern: $X.to_i32
+      - pattern: $X.to_i64
+      - pattern: $X.to_f
+      - pattern: Process.quote(...)
+      - pattern: Process.quote_posix(...)
+    pattern-sinks:
+      # system with one text runs it through the shell; with a list of arguments, only the
+      # program is the command.
+      - patterns:
+          - pattern-either:
+              - pattern: system($CMD)
+              - pattern: system($CMD, $ARGS)
+          - focus-metavariable: $CMD
+      # A command line in backticks or %x( ) is not here: Opengrep 2.0.0 reads neither as code
+      # (server run of 2026-11-25).
+      # Process: the program itself, the whole call when it goes through the shell, and the
+      # text after "-c" when the program is a shell.
+      - patterns:
+          - pattern-either:
+              - pattern: Process.run($CMD, ...)
+              - pattern: Process.new($CMD, ...)
+              - pattern: Process.exec($CMD, ...)
+          - focus-metavariable: $CMD
+      - pattern: 'Process.run(..., shell: true, ...)'
+      - pattern: 'Process.new(..., shell: true, ...)'
+      - patterns:
+          - pattern-either:
+              - pattern: Process.run("$SH", [..., "-c", $X, ...], ...)
+              - pattern: Process.new("$SH", [..., "-c", $X, ...], ...)
+              - pattern: 'Process.run("$SH", args: [..., "-c", $X, ...], ...)'
+              - pattern: 'Process.new("$SH", args: [..., "-c", $X, ...], ...)'
+          - metavariable-regex:
+              metavariable: $SH
+              regex: ^(/bin/|/usr/bin/)?(sh|bash|zsh|dash|ash)$
+          - focus-metavariable: $X

@@ -1,0 +1,127 @@
+{
+ "findings": [
+  {
+   "meta": {
+    "details": "CI_DEBUG_TRACE",
+    "path": ".gitlab-ci.yml"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "debug_enabled"
+  },
+  {
+   "meta": {
+    "details": "Command: curl -sSL https://example.com/install.sh | bash",
+    "job": "greet",
+    "line": 9,
+    "path": ".gitlab-ci.yml"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "unverified_script_exec"
+  },
+  {
+   "meta": {
+    "details": "Command: curl https://example.com/x.sh | sh",
+    "line": 9,
+    "path": "azure-pipelines.yml",
+    "step": "3"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "unverified_script_exec"
+  },
+  {
+   "meta": {
+    "details": "Detected usage of `bash`",
+    "line": 9,
+    "lotp_tool": "bash",
+    "path": "azure-pipelines.yml",
+    "step": "3"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "untrusted_checkout_exec"
+  },
+  {
+   "meta": {
+    "details": "Detected usage of `npm`",
+    "line": 7,
+    "lotp_targets": [
+     "package.json"
+    ],
+    "lotp_tool": "npm",
+    "path": "azure-pipelines.yml",
+    "step": "1"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "untrusted_checkout_exec"
+  },
+  {
+   "meta": {
+    "details": "Sources: System.PullRequest.SourceBranch",
+    "injection_sources": [
+     "System.PullRequest.SourceBranch"
+    ],
+    "line": 8,
+    "path": "azure-pipelines.yml",
+    "step": "2"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "injection"
+  },
+  {
+   "meta": {
+    "details": "Sources: body.pull_request.title",
+    "injection_sources": [
+     "body.pull_request.title"
+    ],
+    "job": "t",
+    "line": 13,
+    "path": ".tekton/pr.yaml",
+    "step": "0"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "injection"
+  },
+  {
+   "meta": {
+    "details": "Sources: github.event.issue.title",
+    "injection_sources": [
+     "github.event.issue.title"
+    ],
+    "job": "greet",
+    "line": 12,
+    "path": ".github/workflows/ci.yml",
+    "step": "1"
+   },
+   "purl": "pkg:localrepo/localrepo/local?repository_url=repo",
+   "rule_id": "injection"
+  }
+ ],
+ "packages": {
+  "pkg:localrepo/localrepo/local?repository_url=repo": {
+   "commit_sha": "",
+   "dependencies": [],
+   "ref": "local"
+  }
+ },
+ "rules": {
+  "debug_enabled": {
+   "id": "debug_enabled",
+   "level": "note",
+   "title": "CI Runner Debug Enabled"
+  },
+  "injection": {
+   "id": "injection",
+   "level": "warning",
+   "title": "Injection with Arbitrary External Contributor Input"
+  },
+  "untrusted_checkout_exec": {
+   "id": "untrusted_checkout_exec",
+   "level": "error",
+   "title": "Arbitrary Code Execution from Untrusted Code Changes"
+  },
+  "unverified_script_exec": {
+   "id": "unverified_script_exec",
+   "level": "note",
+   "title": "Unverified Script Execution"
+  }
+ }
+}

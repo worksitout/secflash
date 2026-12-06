@@ -1,0 +1,75 @@
+# SecFlash's own Opengrep rule for Crystal on the web (Kemal, Lucky, Amber):
+# request data followed to the path of a file that is read, written, sent or removed.
+# SPDX-License-Identifier: MIT. Written from the Crystal standard library docs (File, Dir,
+# FileUtils) and Kemal's send_file, and our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cr-path
+    languages: [crystal]
+    severity: ERROR
+    message: Request data reaches a file path.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Kemal: what the request carries, read through the handler's context (env.params.query...).
+      - pattern: $ENV.params.query
+      - pattern: $ENV.params.body
+      - pattern: $ENV.params.json
+      - pattern: $ENV.params.url
+      - pattern: $ENV.request.headers
+      - pattern: $ENV.request.cookies
+      - pattern: $ENV.request.body
+      - pattern: $ENV.request.query
+      - pattern: $ENV.request.query_params
+      - pattern: $ENV.request.form_params
+      # Lucky and Amber actions: the params object and the request's own parts.
+      - pattern: params.get(...)
+      - pattern: params.get?(...)
+      - pattern: params.nested(...)
+      - pattern: params.nested?(...)
+      - pattern: params.from_json
+      - pattern: params[...]
+      - pattern: request.headers
+      - pattern: request.body
+      - pattern: request.query_params
+    pattern-sanitizers:
+      # Only the last part of the name is kept, or a number is read out of the text.
+      - pattern: File.basename(...)
+      - pattern: Path[...].basename
+      - pattern: Path.new(...).basename
+      - pattern: $X.to_i
+      - pattern: $X.to_i64
+      - pattern: UUID.new(...)
+    pattern-sinks:
+      # The path, the first argument of the file calls.
+      - patterns:
+          - pattern-either:
+              - pattern: File.read($P, ...)
+              - pattern: File.read_lines($P, ...)
+              - pattern: File.each_line($P, ...)
+              - pattern: File.open($P, ...)
+              - pattern: File.new($P, ...)
+              - pattern: File.write($P, ...)
+              - pattern: File.delete($P)
+              - pattern: File.delete?($P)
+              - pattern: File.copy($P, ...)
+              - pattern: File.rename($P, ...)
+              - pattern: File.symlink($P, ...)
+              - pattern: File.chmod($P, ...)
+              - pattern: Dir.open($P, ...)
+              - pattern: Dir.children($P)
+              - pattern: Dir.entries($P)
+              - pattern: Dir.mkdir_p($P, ...)
+              - pattern: FileUtils.rm($P, ...)
+              - pattern: FileUtils.rm_rf($P, ...)
+              - pattern: FileUtils.rm_r($P, ...)
+              - pattern: FileUtils.cp($P, ...)
+              - pattern: FileUtils.cp_r($P, ...)
+              - pattern: FileUtils.mv($P, ...)
+          - focus-metavariable: $P
+      # Kemal's send_file: the path of the file sent back.
+      - patterns:
+          - pattern: send_file($ENV, $P, ...)
+          - focus-metavariable: $P

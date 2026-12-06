@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Trail</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Trail uses the camera to add photos to your trail notes.</string>
+</dict>
+</plist>

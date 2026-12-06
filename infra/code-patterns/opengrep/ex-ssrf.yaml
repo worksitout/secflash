@@ -1,0 +1,180 @@
+# SecFlash's own Opengrep rule for Elixir (Phoenix, Ecto, Plug):
+# request data followed to the address of an outgoing request.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-ex-ssrf
+    languages: [elixir]
+    severity: ERROR
+    message: Request data picks the address of an outgoing request.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Phoenix: the params a controller action is handed. A plug's call(conn, opts) is not one.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(conn, $P) do
+                    ...
+                  end
+              - pattern: |
+                  def $F(conn, $P) when $G do
+                    ...
+                  end
+          - metavariable-regex:
+              metavariable: $F
+              regex: '^(?!call$|init$)'
+          - metavariable-regex:
+              metavariable: $P
+              regex: '^(?!_?opts$|_?options$|_$)'
+          - focus-metavariable: $P
+      # LiveView and channels: what the browser sends.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def handle_event($E, $P, $S) do
+                    ...
+                  end
+              - pattern: |
+                  def handle_in($E, $P, $S) do
+                    ...
+                  end
+              - pattern: |
+                  def handle_params($P, $U, $S) do
+                    ...
+                  end
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: conn.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_params|body_params|path_params|req_headers|req_cookies|cookies|query_string)$'
+      - pattern-either:
+          - pattern: get_req_header(...)
+          - pattern: Plug.Conn.get_req_header(...)
+          - pattern: read_body(...)
+          - pattern: Plug.Conn.read_body(...)
+    pattern-sanitizers:
+      - pattern: String.to_integer(...)
+      - pattern: String.to_float(...)
+      - pattern: Integer.parse(...)
+      - pattern: Float.parse(...)
+      - pattern: Ecto.UUID.cast!(...)
+      # A fixed host in front: the visitor picks a path at most.
+      - patterns:
+          - pattern: $T
+          - metavariable-regex:
+              metavariable: $T
+              regex: '^"https?://[^/#]+/'
+      - patterns:
+          - pattern: '"$S" <> $X'
+          - metavariable-regex:
+              metavariable: $S
+              regex: '^https?://[^/]+/'
+      # An allow-list check on a variable: after it the value is known.
+      - patterns:
+          - pattern: $X in $LIST
+          - focus-metavariable: $X
+        by-side-effect: true
+      - patterns:
+          - pattern: $CHECK($X, ...)
+          - metavariable-regex:
+              metavariable: $CHECK
+              regex: (?i)^_?(is_?|check_?|assert_?|validate_?|ensure_?|verify_?|require_?)?(in_?)?(safe|allowed|allow_?list(ed)?|white_?list(ed)?|trusted|valid|public|authori[sz]ed|permitted|approved).*(url|uri|host|domain|address|origin|server|endpoint|ssrf)|^_?(check|assert|guard|prevent|block|validate|ensure)_?(no_?|against_?|for_?)?ssrf
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A record looked up in the database: what it holds is stored data, not this request.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.get(...)
+              - pattern: $R.get!(...)
+              - pattern: $R.get_by(...)
+              - pattern: $R.get_by!(...)
+              - pattern: $R.one(...)
+              - pattern: $R.one!(...)
+              - pattern: $R.all(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: '.*Repo$'
+      # The same through a context module: Accounts.get_user!(id).
+      - patterns:
+          - pattern: $MOD.$FN(...)
+          - metavariable-regex:
+              metavariable: $FN
+              regex: '^(get|fetch|find|list|load)_(?!req_|resp_)\w+!?$'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: HTTPoison.get($URL, ...)
+              - pattern: HTTPoison.get!($URL, ...)
+              - pattern: HTTPoison.post($URL, ...)
+              - pattern: HTTPoison.post!($URL, ...)
+              - pattern: HTTPoison.put($URL, ...)
+              - pattern: HTTPoison.put!($URL, ...)
+              - pattern: HTTPoison.patch($URL, ...)
+              - pattern: HTTPoison.patch!($URL, ...)
+              - pattern: HTTPoison.delete($URL, ...)
+              - pattern: HTTPoison.delete!($URL, ...)
+              - pattern: HTTPoison.head($URL, ...)
+              - pattern: HTTPoison.head!($URL, ...)
+              - pattern: HTTPoison.request($VERB, $URL, ...)
+              - pattern: HTTPoison.request!($VERB, $URL, ...)
+              - pattern: Req.get($URL, ...)
+              - pattern: Req.get!($URL, ...)
+              - pattern: Req.post($URL, ...)
+              - pattern: Req.post!($URL, ...)
+              - pattern: Req.put($URL, ...)
+              - pattern: Req.put!($URL, ...)
+              - pattern: Req.patch($URL, ...)
+              - pattern: Req.patch!($URL, ...)
+              - pattern: Req.delete($URL, ...)
+              - pattern: Req.delete!($URL, ...)
+              - pattern: Req.head($URL, ...)
+              - pattern: Req.head!($URL, ...)
+              - pattern: 'Req.get(url: $URL, ...)'
+              - pattern: 'Req.get!(url: $URL, ...)'
+              - pattern: 'Req.post(url: $URL, ...)'
+              - pattern: 'Req.post!(url: $URL, ...)'
+              - pattern: 'Req.put(url: $URL, ...)'
+              - pattern: 'Req.put!(url: $URL, ...)'
+              - pattern: 'Req.patch(url: $URL, ...)'
+              - pattern: 'Req.patch!(url: $URL, ...)'
+              - pattern: 'Req.delete(url: $URL, ...)'
+              - pattern: 'Req.delete!(url: $URL, ...)'
+              - pattern: 'Req.head(url: $URL, ...)'
+              - pattern: 'Req.head!(url: $URL, ...)'
+              - pattern: 'Req.request(url: $URL, ...)'
+              - pattern: 'Req.request!(url: $URL, ...)'
+              - pattern: 'Req.new(url: $URL, ...)'
+              - pattern: Tesla.get($URL, ...)
+              - pattern: Tesla.get!($URL, ...)
+              - pattern: Tesla.post($URL, ...)
+              - pattern: Tesla.post!($URL, ...)
+              - pattern: Tesla.put($URL, ...)
+              - pattern: Tesla.put!($URL, ...)
+              - pattern: Tesla.patch($URL, ...)
+              - pattern: Tesla.patch!($URL, ...)
+              - pattern: Tesla.delete($URL, ...)
+              - pattern: Tesla.delete!($URL, ...)
+              - pattern: Tesla.head($URL, ...)
+              - pattern: Tesla.head!($URL, ...)
+              - pattern: Tesla.get($CLIENT, $URL, ...)
+              - pattern: Tesla.get!($CLIENT, $URL, ...)
+              - pattern: Tesla.post($CLIENT, $URL, ...)
+              - pattern: Tesla.post!($CLIENT, $URL, ...)
+              - pattern: Tesla.put($CLIENT, $URL, ...)
+              - pattern: Tesla.put!($CLIENT, $URL, ...)
+              - pattern: Tesla.patch($CLIENT, $URL, ...)
+              - pattern: Tesla.patch!($CLIENT, $URL, ...)
+              - pattern: Tesla.delete($CLIENT, $URL, ...)
+              - pattern: Tesla.delete!($CLIENT, $URL, ...)
+              - pattern: Tesla.head($CLIENT, $URL, ...)
+              - pattern: Tesla.head!($CLIENT, $URL, ...)
+              - pattern: Finch.build($VERB, $URL, ...)
+              - pattern: ':httpc.request($URL)'
+              - pattern: ':httpc.request($VERB, {$URL, $HEADERS}, ...)'
+              - pattern: ':hackney.request($VERB, $URL, ...)'
+          - focus-metavariable: $URL

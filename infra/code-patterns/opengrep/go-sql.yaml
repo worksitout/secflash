@@ -1,0 +1,308 @@
+# SecFlash's own Opengrep rule for Go on the web (net/http, gin, Echo, Fiber, chi, gorilla/mux,
+# httprouter, beego): request data followed to the text of a SQL query.
+# SPDX-License-Identifier: MIT. Written from the Go standard library docs (net/http, database/sql,
+# os/exec, os, html/template) and the gin, Echo, Fiber, chi, gorilla/mux, httprouter, beego, sqlx
+# and gorm docs, and our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-go-sql
+    languages: [go]
+    severity: ERROR
+    message: Request data reaches SQL text.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # net/http: what a handler reads off its request, by the parameter's declared type.
+      - pattern: '($R : *http.Request).URL.Query()'
+      - pattern: '($R : *http.Request).URL.RawQuery'
+      - pattern: '($R : *http.Request).Form'
+      - pattern: '($R : *http.Request).PostForm'
+      - pattern: '($R : *http.Request).MultipartForm'
+      - pattern: '($R : *http.Request).Body'
+      - pattern: '($R : *http.Request).Header'
+      - patterns:
+          - pattern: '($R : *http.Request).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(FormValue|PostFormValue|FormFile|Cookie|Cookies|PathValue|MultipartReader)$
+      # The same request reached through a framework's context: gin's c.Request, Echo's
+      # c.Request(), beego's c.Ctx.Request.
+      - patterns:
+          - pattern-either:
+              - pattern: $C.Request.URL.Query()
+              - pattern: $C.Request().URL.Query()
+              - pattern: $C.Request.URL.RawQuery
+              - pattern: $C.Request().URL.RawQuery
+              - pattern: $C.Request.$PART
+              - pattern: $C.Request().$PART
+          - metavariable-regex:
+              metavariable: $PART
+              regex: ^(Form|PostForm|MultipartForm|Body|Header|URL)$
+      - patterns:
+          - pattern-either:
+              - pattern: $C.Request.$GET(...)
+              - pattern: $C.Request().$GET(...)
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(FormValue|PostFormValue|FormFile|Cookie|Cookies|PathValue)$
+      # gorilla/mux, chi and httprouter: the parts of the path a route names.
+      - pattern: mux.Vars(...)
+      - pattern: chi.URLParam(...)
+      - pattern: chi.URLParamFromCtx(...)
+      - pattern: '($P : httprouter.Params).ByName(...)'
+      - pattern: httprouter.ParamsFromContext(...)
+      # gin: the context's readers (c.GetString and the other Get* read the app's own keys).
+      - patterns:
+          - pattern: '($C : *gin.Context).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(Query|DefaultQuery|GetQuery|QueryArray|GetQueryArray|QueryMap|GetQueryMap|Param|PostForm|DefaultPostForm|GetPostForm|PostFormArray|GetPostFormArray|PostFormMap|GetPostFormMap|GetHeader|Cookie|FormFile|MultipartForm|GetRawData)$
+      # gin: a value the request is bound into.
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : *gin.Context).$BIND(&$X, ...)'
+              - pattern: '($C : *gin.Context).$BIND($X, ...)'
+          - metavariable-regex:
+              metavariable: $BIND
+              regex: ^(Should)?Bind(JSON|XML|Query|YAML|TOML|Header|Uri|Plain|With|BodyWith|BodyWithJSON|BodyWithXML|BodyWithYAML|BodyWithTOML)?$
+          - focus-metavariable: $X
+        by-side-effect: true
+      # Echo: the context's readers, and a value the request is bound into.
+      - patterns:
+          - pattern: '($C : echo.Context).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(QueryParam|QueryParams|QueryString|Param|ParamValues|FormValue|FormParams|FormFile|MultipartForm|Cookie|Cookies)$
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : echo.Context).Bind(&$X)'
+              - pattern: '($C : echo.Context).Bind($X)'
+              - pattern: echo.BindQueryParams($C, &$X)
+              - pattern: echo.BindPathParams($C, &$X)
+              - pattern: echo.BindBody($C, &$X)
+              - pattern: echo.BindHeaders($C, &$X)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # Fiber (v2 *fiber.Ctx, v3 fiber.Ctx): the context's readers and parsers.
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : *fiber.Ctx).$GET(...)'
+              - pattern: '($C : fiber.Ctx).$GET(...)'
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(Query|Queries|Params|AllParams|FormValue|FormFile|MultipartForm|Get|GetReqHeaders|Cookies|Body|BodyRaw|OriginalURL)$
+      - patterns:
+          - pattern-either:
+              - pattern: '($C : *fiber.Ctx).$PARSE(&$X)'
+              - pattern: '($C : *fiber.Ctx).$PARSE($X)'
+              - pattern: '($C : fiber.Ctx).Bind().$PARSE(&$X)'
+              - pattern: '($C : fiber.Ctx).Bind().$PARSE($X)'
+          - metavariable-regex:
+              metavariable: $PARSE
+              regex: ^(BodyParser|QueryParser|ParamsParser|ReqHeaderParser|CookieParser|Body|Query|URI|Header|Cookie|JSON|XML|Form|All)$
+          - focus-metavariable: $X
+        by-side-effect: true
+      # beego: a controller's own readers, inside one of its methods.
+      - patterns:
+          - pattern-inside: |
+              func ($C *$T) $M(...) { ... }
+          - pattern-either:
+              - pattern: $C.GetString(...)
+              - pattern: $C.GetStrings(...)
+              - pattern: $C.Input()
+              - pattern: $C.GetFile(...)
+              - pattern: $C.Ctx.Input.Query(...)
+              - pattern: $C.Ctx.Input.Param(...)
+              - pattern: $C.Ctx.Input.Header(...)
+              - pattern: $C.Ctx.Input.Cookie(...)
+              - pattern: $C.Ctx.Input.RequestBody
+              - pattern: $C.Ctx.Input.URI()
+      - patterns:
+          - pattern-inside: |
+              func ($C *$T) $M(...) { ... }
+          - pattern-either:
+              - pattern: $C.ParseForm(&$X)
+              - pattern: $C.BindJSON(&$X)
+              - pattern: $C.BindForm(&$X)
+              - pattern: $C.Bind(&$X)
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-propagators:
+      # A decoder that reads request data fills the value it is given: json.NewDecoder(r.Body).Decode(&in).
+      - pattern: $D.Decode(&$TO)
+        from: $D
+        to: $TO
+      - pattern: json.Unmarshal($FROM, &$TO)
+        from: $FROM
+        to: $TO
+      - pattern: xml.Unmarshal($FROM, &$TO)
+        from: $FROM
+        to: $TO
+      - pattern: yaml.Unmarshal($FROM, &$TO)
+        from: $FROM
+        to: $TO
+      # A strings.Builder or bytes.Buffer holds what is written into it.
+      - pattern: $SB.WriteString($X)
+        from: $X
+        to: $SB
+    pattern-sanitizers:
+      # A number, an id or a yes/no read out of the text.
+      - patterns:
+          - pattern: strconv.$PARSE(...)
+          - metavariable-regex:
+              metavariable: $PARSE
+              regex: ^(Atoi|ParseInt|ParseUint|ParseFloat|ParseBool)$
+      - patterns:
+          - pattern: $UUID.$PARSE(...)
+          - metavariable-regex:
+              metavariable: $UUID
+              regex: ^(uuid|gouuid|ulid)$
+          - metavariable-regex:
+              metavariable: $PARSE
+              regex: ^(Parse|MustParse|FromString|FromStringOrNil|ParseBytes)$
+      - pattern: len(...)
+      - patterns:
+          - pattern: $CHECK(..., $X, ...)
+          - metavariable-regex:
+              metavariable: $CHECK
+              regex: (?i)^(?:\w+\.)*(?:\w*(?:valid|allow|permit|whitelist|safe|trusted|relative|local)\w*|(?:(?!black|deny|block)\w)*filter\w*)$
+          - focus-metavariable: $X
+        by-side-effect: true
+      # The same check as part of a longer condition (a || b, a && b): the value is known inside
+      # the if and after it.
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  if <... $CHECK(..., $X, ...) ...> { ... }
+              - pattern-inside: |
+                  if <... $CHECK(..., $X, ...) ...> { ... }
+                  ...
+          - pattern: $X
+          - metavariable-regex:
+              metavariable: $CHECK
+              regex: (?i)^(?:\w+\.)*(?:\w*(?:valid|allow|permit|whitelist|safe|trusted|relative|local)\w*|(?:(?!black|deny|block)\w)*filter\w*)$
+      # A value looked up in the app's own map before it is used (if !allowed[x] { return }).
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  if <... $LIST[$X] ...> { ... }
+              - pattern-inside: |
+                  if <... $LIST[$X] ...> { ... }
+                  ...
+              - pattern-inside: |
+                  if $V, $OK := $LIST[$X]; <... $OK ...> { ... }
+              - pattern-inside: |
+                  if $V, $OK := $LIST[$X]; <... $OK ...> { ... }
+                  ...
+          - pattern: $X
+      # Quoting made for SQL, and a query built by a library from its parts with placeholders.
+      - pattern: pq.QuoteIdentifier(...)
+      - pattern: pq.QuoteLiteral(...)
+      - pattern: sqlx.In(...)
+      - pattern: $Q.ToSql()
+      - pattern: $Q.ToSQL()
+      # Text a query builder renders from its own parts (e.buildCondition()): the values it was
+      # given are kept apart as arguments.
+      - patterns:
+          - pattern: $BUILDER.$RENDER(...)
+          - metavariable-regex:
+              metavariable: $RENDER
+              regex: ^(?:build|Build|render|Render)\w*$
+    pattern-sinks:
+      # database/sql, sqlx and pgx: the SQL text, the first argument (the values after it go in
+      # as parameters). A prepared statement's Exec and Query take only the values.
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.Query($SQL, ...)
+              - pattern: $DB.QueryRow($SQL, ...)
+              - pattern: $DB.Exec($SQL, ...)
+              - pattern: $DB.Prepare($SQL, ...)
+              - pattern: $DB.Queryx($SQL, ...)
+              - pattern: $DB.QueryRowx($SQL, ...)
+              - pattern: $DB.MustExec($SQL, ...)
+              - pattern: $DB.NamedQuery($SQL, ...)
+              - pattern: $DB.NamedExec($SQL, ...)
+              - pattern: $DB.Preparex($SQL, ...)
+              - pattern: $DB.PrepareNamed($SQL, ...)
+              - pattern: $DB.Raw($SQL, ...)
+              - pattern: $DB.SQL($SQL, ...)
+          - metavariable-regex:
+              metavariable: $DB
+              regex: ^(?!(?:c|ctx|r|req|request|context|q|u|url|query|params|values|v|e|cmd|.*[Ss]tmt.*|st|ps|prepared)$)
+          - pattern-not-inside: |
+              $DB, $ERR := $CONN.Prepare(...)
+              ...
+          - pattern-not-inside: |
+              $DB, $ERR = $CONN.Prepare(...)
+              ...
+          - focus-metavariable: $SQL
+      # The *Context forms and pgx: a context first, then the SQL text.
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.QueryContext($CTX, $SQL, ...)
+              - pattern: $DB.QueryRowContext($CTX, $SQL, ...)
+              - pattern: $DB.ExecContext($CTX, $SQL, ...)
+              - pattern: $DB.PrepareContext($CTX, $SQL, ...)
+              - pattern: $DB.QueryxContext($CTX, $SQL, ...)
+              - pattern: $DB.QueryRowxContext($CTX, $SQL, ...)
+              - pattern: $DB.MustExecContext($CTX, $SQL, ...)
+              - pattern: $DB.NamedQueryContext($CTX, $SQL, ...)
+              - pattern: $DB.NamedExecContext($CTX, $SQL, ...)
+              - pattern: $DB.PreparexContext($CTX, $SQL, ...)
+              - pattern: $DB.Query($CTX, $SQL, ...)
+              - pattern: $DB.QueryRow($CTX, $SQL, ...)
+              - pattern: $DB.Exec($CTX, $SQL, ...)
+          - metavariable-regex:
+              metavariable: $CTX
+              regex: (?i)^(?:ctx|c|context\.(?:Background|TODO)\(\)|\w+\.Context\(\)|\w*ctx)$
+          - focus-metavariable: $SQL
+      # sqlx: the rows are scanned into the first argument, the SQL text is next.
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.Select(&$DEST, $SQL, ...)
+              - pattern: $DB.Get(&$DEST, $SQL, ...)
+              - pattern: $DB.SelectContext($CTX, &$DEST, $SQL, ...)
+              - pattern: $DB.GetContext($CTX, &$DEST, $SQL, ...)
+          - focus-metavariable: $SQL
+      # gorm, xorm, beego's orm and squirrel: a condition or clause given as text, when the text is
+      # put together here (a struct or a map of column values is bound).
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.Where($SQL, ...)
+              - pattern: $DB.Or($SQL, ...)
+              - pattern: $DB.Not($SQL, ...)
+              - pattern: $DB.Having($SQL, ...)
+              - pattern: $DB.Joins($SQL, ...)
+              - pattern: $DB.Select($SQL, ...)
+              - pattern: $DB.Distinct($SQL, ...)
+              - pattern: $DB.And($SQL, ...)
+              - pattern: $DB.Expr($SQL, ...)
+          - metavariable-pattern:
+              metavariable: $SQL
+              pattern-either:
+                - pattern: $A + $B
+                - pattern: fmt.Sprintf(...)
+                - pattern: strings.Join(...)
+          # beego's orm reads field__operator ("name__icontains") as a column and a test.
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^(?![\s\S]*\+\s*"__\w*"\s*$)
+          - focus-metavariable: $SQL
+      # ORDER BY and GROUP BY text: a column name from the request is the hole.
+      - patterns:
+          - pattern-either:
+              - pattern: $DB.Order($SQL)
+              - pattern: $DB.OrderBy($SQL)
+              - pattern: $DB.Group($SQL)
+              - pattern: $DB.GroupBy($SQL)
+              - pattern: $DB.Asc($SQL)
+              - pattern: $DB.Desc($SQL)
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^[^&{]*$
+          - focus-metavariable: $SQL
+      - patterns:
+          - pattern: sq.Expr($SQL, ...)
+          - focus-metavariable: $SQL

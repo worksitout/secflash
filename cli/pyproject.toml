@@ -1,0 +1,30 @@
+# secflash (also installed as secflash-cli): runs a SecFlash report from CI over SecFlash's MCP
+# endpoint, and checks packages before they are installed (secflash safe, setup, hook, login).
+# Uses: httpx (BSD-3-Clause) and keyring (MIT, the password store for `secflash login`). Its lint,
+# typecheck and test settings live in the root pyproject.toml. Used by: action.yml (pip install),
+# cli/Dockerfile.
+[project]
+name = "secflash-cli"
+version = "0.2.0"
+description = "Run a SecFlash report from CI, and check packages before they are installed"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["httpx>=0.27,<1", "keyring>=25"]
+
+[project.urls]
+Homepage = "https://secflash.dev"
+Documentation = "https://secflash.dev/docs"
+Source = "https://github.com/worksitout/secflash"
+Issues = "https://github.com/worksitout/secflash/issues"
+
+[project.scripts]
+secflash-cli = "secflash_cli.main:main"
+secflash = "secflash_cli.main:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["secflash_cli"]

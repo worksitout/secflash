@@ -1,0 +1,46 @@
+# Images Diun watches for newer releases (the diun compose profile). One entry per image SecFlash
+# pins in docker-compose.yml and infra/docker/*.Dockerfile; include_tags keeps each to the line
+# the pin follows, so you hear about patch releases, not every tag. Diun only tells you: bumping
+# a pin (tag and digest together) stays your call.
+# Uses: nothing. Used by: docker-compose.yml (diun service).
+- name: docker.io/library/postgres:16.15-alpine
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^16\.\d+-alpine$']
+- name: docker.io/library/caddy:2.11.7-alpine
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^2\.\d+\.\d+-alpine$']
+- name: docker.io/library/python:3.12.15-slim
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^3\.12\.\d+-slim$']
+- name: docker.io/library/debian:bookworm-slim
+- name: docker.io/twinproduction/gatus:v5.37.0
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^v5\.\d+\.\d+$']
+- name: docker.io/zaproxy/zap-stable:2.16.1
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^\d+\.\d+\.\d+$']
+- name: mcr.microsoft.com/playwright/python:v1.56.0-noble
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^v1\.\d+\.\d+-noble$']
+- name: docker.io/crowdsecurity/crowdsec:v1.8.2
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^v1\.\d+\.\d+$']
+- name: docker.io/crazymax/diun:4.33.1
+  watch_repo: true
+  sort_tags: semver
+  max_tags: 5
+  include_tags: ['^4\.\d+\.\d+$']

@@ -1,0 +1,247 @@
+# SecFlash's own Opengrep rule for Kotlin servers (Spring MVC and Spring Boot, WebFlux, Ktor,
+# servlets, JAX-RS): request data followed to an HTML response.
+# SPDX-License-Identifier: MIT. Written from Kotlin's, Spring's, Ktor's and Jakarta EE's own docs
+# and our own samples in tests/fixtures/code_patterns/opengrep; nothing here comes from any other
+# rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-kt-xss
+    languages: [kotlin]
+    severity: ERROR
+    message: Request data is sent as HTML without escaping.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Ktor: what a route's handler reads off its call.
+      - patterns:
+          - pattern-either:
+              - pattern: $CALL.parameters
+              - pattern: $CALL.request.queryParameters
+              - pattern: $CALL.request.headers
+              - pattern: $CALL.request.cookies
+              - pattern: $CALL.request.uri
+              - pattern: $CALL.request.path()
+              - pattern: $CALL.request.queryString()
+              - pattern: $CALL.request.header(...)
+              - pattern: $CALL.receiveText()
+              - pattern: $CALL.receiveParameters()
+              - pattern: $CALL.receiveMultipart()
+              - pattern: $CALL.receiveChannel()
+              - pattern: $CALL.receiveStream()
+              - pattern: $CALL.receive<$T>()
+              - pattern: $CALL.receiveNullable<$T>()
+              - pattern: $CALL.receiveOrNull<$T>()
+          - metavariable-regex:
+              metavariable: $CALL
+              regex: ^(?:call|applicationCall|this\.call|context\.call|ctx\.call)$
+      # The servlet API, Spring's WebRequest and WebFlux's requests: what is read off the
+      # request by its usual getters (in Kotlin also as properties: request.queryString).
+      - patterns:
+          - pattern-either:
+              - pattern: $R.$GET(...)
+              - pattern: $R.$GET
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(?:this\.)?(?:request|req|httpRequest|servletRequest|httpServletRequest|webRequest|nativeWebRequest|serverRequest|httpReq|hreq)$
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(?:getParameter|getParameterValues|getParameterMap|getParameterNames|getHeader|getHeaders|getHeaderNames|getCookies|getQueryString|getInputStream|getReader|getRequestURI|getPathInfo|getPart|getParts|getQueryParams|queryParam|queryParams|pathVariable|pathVariables|bodyToMono|bodyToFlux|formData|multipartData|parameterMap|parameterNames|headerNames|cookies|queryString|inputStream|reader|requestURI|pathInfo|parts|queryParams|awaitBody|awaitBodyOrNull|awaitFormData)$
+      # Spring MVC, JAX-RS and Micronaut: a parameter that says where in the request it comes
+      # from. Numbers, ids, dates and the framework's own objects are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...): $RET { ... }
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...) { ... }
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  fun $M(..., @$ANN $P: $T, ...) = $BODY
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...): $RET { ... }
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...) { ... }
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  fun $M(..., @$ANN(...) $P: $T, ...) = $BODY
+          - metavariable-regex:
+              metavariable: $ANN
+              regex: ^(?:RequestParam|PathVariable|RequestBody|RequestHeader|CookieValue|ModelAttribute|MatrixVariable|RequestPart|QueryParam|PathParam|FormParam|HeaderParam|CookieParam|MatrixParam|BeanParam|QueryValue|Body|Header)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:Int|Long|Short|Byte|Double|Float|Boolean|Char|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date)\b)
+          - focus-metavariable: $P
+      # A handler method's other parameters: Spring binds a plain one from the query or the form
+      # (a text, or an object whose fields it fills), JAX-RS hands the body to the one without
+      # an annotation. The framework's own objects, numbers and dates are left out.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...): $RET { ... }
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...) { ... }
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  @$MAP(...)
+                  fun $M(..., $P: $T, ...) = $BODY
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...): $RET { ... }
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...) { ... }
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...): $RET = $BODY
+              - pattern: |
+                  @$MAP
+                  fun $M(..., $P: $T, ...) = $BODY
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(?:GetMapping|PostMapping|PutMapping|DeleteMapping|PatchMapping|RequestMapping|GET|POST|PUT|DELETE|PATCH)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(?:Int|Long|Short|Byte|Double|Float|Boolean|Char|BigDecimal|BigInteger|UUID|LocalDate|LocalDateTime|LocalTime|Instant|OffsetDateTime|ZonedDateTime|Date|Model|ModelMap|ModelAndView|BindingResult|Errors|RedirectAttributes|SessionStatus|HttpSession|HttpServletRequest|HttpServletResponse|ServletRequest|ServletResponse|WebRequest|NativeWebRequest|ServerWebExchange|ServerHttpRequest|ServerHttpResponse|ServerRequest|Principal|Authentication|Locale|TimeZone|ZoneId|Pageable|Sort|UriComponentsBuilder|UriInfo|HttpHeaders|SecurityContext|Request|Response|AsyncResponse|OAuth2User|OidcUser|UserDetails|Jwt|CsrfToken|Continuation)\b)
+          - focus-metavariable: $P
+    pattern-propagators:
+      # A StringBuilder or a mutable list holds what was put in it.
+      - pattern: $SB.append($X)
+        from: $X
+        to: $SB
+      - pattern: $L.add($X)
+        from: $X
+        to: $L
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - patterns:
+          - pattern-either:
+              - pattern: $X.$TO()
+              - pattern: $X.$TO(...)
+              - pattern: $X?.$TO()
+              - pattern: $X?.$TO(...)
+          - metavariable-regex:
+              metavariable: $TO
+              regex: ^(?:toInt|toLong|toShort|toDouble|toFloat|toBoolean|toIntOrNull|toLongOrNull|toDoubleOrNull|toBigDecimal|toBigDecimalOrNull)$
+      - pattern: Integer.parseInt(...)
+      - pattern: java.lang.Long.parseLong(...)
+      - pattern: UUID.fromString(...)
+      # A record looked up in the app's database by a value: what it holds is stored data.
+      - patterns:
+          - pattern: $REPO.$FIND(...)
+          - metavariable-regex:
+              metavariable: $REPO
+              regex: (?i)^(?:.*\.)?\w*(?:repository|repo|dao|mapper)$
+          - metavariable-regex:
+              metavariable: $FIND
+              regex: ^(?:(?:find|get|load|fetch|count|exists)(?:All|One|First|Top\d*)?By\w+|findById|getById|getReferenceById|findAllById|selectByPrimaryKey|selectByExample)$
+      # An allow-list check on a variable, the way that turns other values away (if it is not in
+      # the list, stop): after it the value is one of the app's own. A positive check is left
+      # alone: "if it is a common header, skip it" lets every other value through.
+      - patterns:
+          - pattern-either:
+              - pattern: '!$LIST.contains($X)'
+              - pattern: '!$LIST.containsKey($X)'
+              - pattern: $X !in $LIST
+          - focus-metavariable: $X
+        by-side-effect: true
+
+      # Escaped for HTML: Spring's HtmlUtils, the OWASP Java Encoder, Commons Text, kotlinx.html's
+      # own escaping, Jsoup's and the OWASP sanitizer's cleaning.
+      - patterns:
+          - pattern-either:
+              - pattern: HtmlUtils.$ESC(...)
+              - pattern: Encode.$ESC(...)
+              - pattern: StringEscapeUtils.$ESC(...)
+              - pattern: $X.$ESC()
+          - metavariable-regex:
+              metavariable: $ESC
+              regex: ^(?:htmlEscape\w*|forHtml\w*|forXml\w*|forJavaScript\w*|forUri\w*|escapeHtml\w*|escapeXml\w*|escapeHTML|encodeForHTML\w*)$
+      - pattern: Jsoup.clean(...)
+      - pattern: $POLICY.sanitize(...)
+      - pattern: URLEncoder.encode(...)
+      # A file opened by a name from the request: what it holds is the file's, not the visitor's
+      # (the name itself is the path rule's).
+      - pattern: File(...).readText(...)
+      - pattern: File(...).readBytes()
+      - pattern: File(...).readLines(...)
+      - pattern: FileInputStream(...)
+      - pattern: Files.readAllBytes(...)
+      - pattern: Files.readString(...)
+    pattern-sinks:
+      # The servlet API: text written into the response, unless the handler says JSON or plain
+      # text.
+      - patterns:
+          - pattern-either:
+              - pattern: $RESP.getWriter().$PRINT($TEXT, ...)
+              - pattern: $RESP.writer.$PRINT($TEXT, ...)
+              - pattern: $RESP.outputStream.$PRINT($TEXT, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern-inside: |
+                          val $W = $RESP.writer
+                          ...
+                      - pattern-inside: |
+                          val $W = $RESP.getWriter()
+                          ...
+                  - pattern: $W.$PRINT($TEXT, ...)
+          - metavariable-regex:
+              metavariable: $PRINT
+              regex: ^(?:print|println|write|printf|format|append)$
+          - pattern-not-inside: |
+              $RESP.contentType = "=~/(?i).*(json|plain|csv|xml|octet-stream).*/"
+              ...
+          - pattern-not-inside: |
+              $RESP.setContentType("=~/(?i).*(json|plain|csv|xml|octet-stream).*/")
+              ...
+          - focus-metavariable: $TEXT
+      # Ktor: text answered as HTML, or put into kotlinx.html's unsafe block.
+      - patterns:
+          - pattern-either:
+              - pattern: $CALL.respondText($TEXT, ContentType.Text.Html, ...)
+              - pattern: $CALL.respondText($TEXT, contentType = ContentType.Text.Html, ...)
+              - pattern: $CALL.respondText(contentType = ContentType.Text.Html, text = $TEXT, ...)
+              - patterns:
+                  - pattern-inside: |
+                      unsafe { ... }
+                  - pattern: +$TEXT
+          - focus-metavariable: $TEXT
+      # Spring and JAX-RS: HTML built from the request and returned as the response body.
+      - patterns:
+          - pattern-either:
+              # (Kotlin's class pattern matches with an annotation only when it has no body.)
+              - pattern-inside: |
+                  @RestController
+                  class $C
+              - pattern-inside: |
+                  @ResponseBody
+                  class $C
+              - pattern-inside: |
+                  @ResponseBody
+                  fun $M(...) { ... }
+              - pattern-inside: |
+                  @ResponseBody
+                  fun $M(...): $R { ... }
+              - pattern-inside: |
+                  @ResponseBody
+                  fun $M(...) = $E
+              - pattern-inside: |
+                  @ResponseBody
+                  fun $M(...): $R = $E
+          - pattern-either:
+              - pattern-inside: return $HTML
+              - pattern-inside: fun $F(...) = $HTML
+              - pattern-inside: 'fun $F(...): $R = $HTML'
+              - pattern-inside: ResponseEntity.ok($HTML)
+              - pattern-inside: $B.body($HTML)
+          - pattern: $HTML
+          - metavariable-regex:
+              metavariable: $HTML
+              regex: (?s).*"[^"\n]*<[a-zA-Z!/][^"\n]*"

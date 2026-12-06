@@ -1,0 +1,141 @@
+{
+ "version": "1.33.1",
+ "results": [
+  {
+   "check_id": "sf-py-sql",
+   "path": "app\\db.py",
+   "start": {
+    "line": 5,
+    "col": 17,
+    "offset": 59
+   },
+   "end": {
+    "line": 5,
+    "col": 87,
+    "offset": 129
+   },
+   "extra": {
+    "metavars": {
+     "$1": {
+      "start": {
+       "line": 1,
+       "col": 1,
+       "offset": 0
+      },
+      "end": {
+       "line": 1,
+       "col": 8,
+       "offset": 7
+      },
+      "abstract_content": "request"
+     },
+     "$C": {
+      "start": {
+       "line": 5,
+       "col": 5,
+       "offset": 47
+      },
+      "end": {
+       "line": 5,
+       "col": 8,
+       "offset": 50
+      },
+      "abstract_content": "cur"
+     },
+     "$SQL": {
+      "start": {
+       "line": 5,
+       "col": 17,
+       "offset": 59
+      },
+      "end": {
+       "line": 5,
+       "col": 87,
+       "offset": 129
+      },
+      "abstract_content": "\"SELECT 'hunter2-secret' FROM t WHERE a = '\"+request.args[\"q\"]+\"'\""
+     },
+     "$R": {
+      "start": {
+       "line": 5,
+       "col": 64,
+       "offset": 106
+      },
+      "end": {
+       "line": 5,
+       "col": 71,
+       "offset": 113
+      },
+      "abstract_content": "request"
+     }
+    },
+    "message": "Request data reaches SQL text.",
+    "metadata": {},
+    "severity": "ERROR",
+    "fingerprint": "508cb5cf0aaab8c9bca966c1dce92e35bfd550b379079ee8024ce96e7faeb08ee15e83ce3660db423fd5b33e38fd1e641b188f90e13925ee4dda83a8cc1ad301_0",
+    "lines": "    cur.execute(\"SELECT 'hunter2-secret' FROM t WHERE a = '\" + request.args[\"q\"] + \"'\")",
+    "is_ignored": false,
+    "validation_state": "NO_VALIDATOR",
+    "dataflow_trace": {
+     "taint_source": [
+      "CliLoc",
+      [
+       {
+        "path": "app\\db.py",
+        "start": {
+         "line": 5,
+         "col": 64,
+         "offset": 106
+        },
+        "end": {
+         "line": 5,
+         "col": 76,
+         "offset": 118
+        }
+       },
+       "request.args"
+      ]
+     ],
+     "intermediate_vars": [],
+     "taint_sink": [
+      "CliLoc",
+      [
+       {
+        "path": "app\\db.py",
+        "start": {
+         "line": 5,
+         "col": 17,
+         "offset": 59
+        },
+        "end": {
+         "line": 5,
+         "col": 87,
+         "offset": 129
+        }
+       },
+       "\"SELECT 'hunter2-secret' FROM t WHERE a = '\" + request.args[\"q\"] + \"'\""
+      ]
+     ]
+    },
+    "engine_kind": "OSS"
+   }
+  }
+ ],
+ "errors": [
+  {
+   "code": 2,
+   "level": "warn",
+   "type": "Timeout",
+   "rule_id": "sf-py-sql",
+   "message": "Timeout when running sf-py-sql on app\\big.py:\n ",
+   "path": "app\\big.py"
+  }
+ ],
+ "paths": {
+  "scanned": [
+   "app\\db.py"
+  ]
+ },
+ "interfile_languages_used": [],
+ "skipped_rules": []
+}

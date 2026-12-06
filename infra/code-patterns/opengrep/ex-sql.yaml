@@ -1,0 +1,95 @@
+# SecFlash's own Opengrep rule for Elixir (Phoenix, Ecto, Plug):
+# request data followed to the text of a SQL query.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-ex-sql
+    languages: [elixir]
+    severity: ERROR
+    message: Request data reaches SQL text.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Phoenix: the params a controller action is handed. A plug's call(conn, opts) is not one.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(conn, $P) do
+                    ...
+                  end
+              - pattern: |
+                  def $F(conn, $P) when $G do
+                    ...
+                  end
+          - metavariable-regex:
+              metavariable: $F
+              regex: '^(?!call$|init$)'
+          - metavariable-regex:
+              metavariable: $P
+              regex: '^(?!_?opts$|_?options$|_$)'
+          - focus-metavariable: $P
+      # LiveView and channels: what the browser sends.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def handle_event($E, $P, $S) do
+                    ...
+                  end
+              - pattern: |
+                  def handle_in($E, $P, $S) do
+                    ...
+                  end
+              - pattern: |
+                  def handle_params($P, $U, $S) do
+                    ...
+                  end
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: conn.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_params|body_params|path_params|req_headers|req_cookies|cookies|query_string)$'
+      - pattern-either:
+          - pattern: get_req_header(...)
+          - pattern: Plug.Conn.get_req_header(...)
+          - pattern: read_body(...)
+          - pattern: Plug.Conn.read_body(...)
+    pattern-sanitizers:
+      - pattern: String.to_integer(...)
+      - pattern: String.to_float(...)
+      - pattern: Integer.parse(...)
+      - pattern: Float.parse(...)
+      - pattern: Ecto.UUID.cast!(...)
+      # An allow-list check on a variable: after it the value is known.
+      - patterns:
+          - pattern: $X in $LIST
+          - focus-metavariable: $X
+        by-side-effect: true
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - patterns:
+                  - pattern-either:
+                      - pattern: $R.query($SQL, ...)
+                      - pattern: $R.query!($SQL, ...)
+                      - pattern: $R.query_many($SQL, ...)
+                      - pattern: $R.query_many!($SQL, ...)
+                  - metavariable-regex:
+                      metavariable: $R
+                      regex: '.*Repo$'
+              - pattern: Ecto.Adapters.SQL.query($R, $SQL, ...)
+              - pattern: Ecto.Adapters.SQL.query!($R, $SQL, ...)
+              - pattern: Ecto.Adapters.SQL.query_many($R, $SQL, ...)
+              - pattern: Ecto.Adapters.SQL.query_many!($R, $SQL, ...)
+              - pattern: Ecto.Adapters.SQL.stream($R, $SQL, ...)
+              - pattern: SQL.query($R, $SQL, ...)
+              - pattern: SQL.query!($R, $SQL, ...)
+              - pattern: SQL.stream($R, $SQL, ...)
+              - pattern: Postgrex.query($C, $SQL, ...)
+              - pattern: Postgrex.query!($C, $SQL, ...)
+              - pattern: MyXQL.query($C, $SQL, ...)
+              - pattern: MyXQL.query!($C, $SQL, ...)
+          - focus-metavariable: $SQL

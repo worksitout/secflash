@@ -1,0 +1,175 @@
+{
+  "_note": "Recorded from a real Opengrep 2.0.0 run in the worker container on 2026-11-19: the two-file Flask sample of scripts/check_opengrep.sh, our sf-py-shell rule, the worker's arguments with --project-root ., app/shell.py as the only target. Only this _note key was added. opengrep_flow_v2.json beside it is NOT recorded: it is written from the schema.",
+  "version": "2.0.0",
+  "results": [
+    {
+      "check_id": "sf-py-shell",
+      "path": "app/shell.py",
+      "start": {
+        "line": 5,
+        "col": 22,
+        "offset": 53
+      },
+      "end": {
+        "line": 5,
+        "col": 41,
+        "offset": 72
+      },
+      "extra": {
+        "metavars": {
+          "$1": {
+            "start": {
+              "line": 1,
+              "col": 1,
+              "offset": 0
+            },
+            "end": {
+              "line": 1,
+              "col": 8,
+              "offset": 7
+            },
+            "abstract_content": "request"
+          },
+          "$CMD": {
+            "start": {
+              "line": 5,
+              "col": 22,
+              "offset": 53
+            },
+            "end": {
+              "line": 5,
+              "col": 41,
+              "offset": 72
+            },
+            "abstract_content": "\"ping -c 1 \"+host"
+          },
+          "$R": {
+            "start": {
+              "line": 10,
+              "col": 12,
+              "offset": 151
+            },
+            "end": {
+              "line": 10,
+              "col": 19,
+              "offset": 158
+            },
+            "abstract_content": "request"
+          }
+        },
+        "message": "Request data reaches a shell command.",
+        "metadata": {},
+        "severity": "ERROR",
+        "fingerprint": "67efca08e486f0c00981c56218be94fa4cef2861d7e41374be64a5dc49ef3e7fc06e87c5700f062d645ce1da91e56f6d5e378a510f60f634bbde9765dd5e54b0_0",
+        "lines": "    return os.system(\"ping -c 1 \" + host)",
+        "is_ignored": false,
+        "validation_state": "NO_VALIDATOR",
+        "dataflow_trace": [
+          {
+            "kind": "source",
+            "location": {
+              "path": "app/views.py",
+              "start": {
+                "line": 10,
+                "col": 12,
+                "offset": 151
+              },
+              "end": {
+                "line": 10,
+                "col": 24,
+                "offset": 163
+              }
+            },
+            "content": "request.form",
+            "children": []
+          },
+          {
+            "kind": "through",
+            "location": {
+              "path": "app/views.py",
+              "start": {
+                "line": 10,
+                "col": 5,
+                "offset": 144
+              },
+              "end": {
+                "line": 10,
+                "col": 9,
+                "offset": 148
+              }
+            },
+            "content": "host",
+            "children": []
+          },
+          {
+            "kind": "sink_in_call",
+            "location": {
+              "path": "app/views.py",
+              "start": {
+                "line": 11,
+                "col": 16,
+                "offset": 187
+              },
+              "end": {
+                "line": 11,
+                "col": 24,
+                "offset": 195
+              }
+            },
+            "content": "run_tool",
+            "children": [
+              {
+                "kind": "parameter",
+                "location": {
+                  "path": "app/shell.py",
+                  "start": {
+                    "line": 4,
+                    "col": 14,
+                    "offset": 25
+                  },
+                  "end": {
+                    "line": 4,
+                    "col": 18,
+                    "offset": 29
+                  }
+                },
+                "content": "host",
+                "children": []
+              },
+              {
+                "kind": "sink",
+                "location": {
+                  "path": "app/shell.py",
+                  "start": {
+                    "line": 5,
+                    "col": 22,
+                    "offset": 53
+                  },
+                  "end": {
+                    "line": 5,
+                    "col": 41,
+                    "offset": 72
+                  }
+                },
+                "content": "\"ping -c 1 \" + host",
+                "children": []
+              }
+            ]
+          }
+        ],
+        "engine_kind": "Opengrep"
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {
+    "scanned": [
+      "app/shell.py",
+      "app/views.py"
+    ]
+  },
+  "interfile_languages_used": [
+    "Python"
+  ],
+  "skipped_rules": []
+}

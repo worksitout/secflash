@@ -1,0 +1,1082 @@
+{
+  "scan": {
+    "id": 1,
+    "app_id": 1,
+    "app_name": "Example Shop",
+    "kind": "custom",
+    "trigger": "manual",
+    "started_by": null,
+    "status": "done",
+    "progress": "",
+    "error": "",
+    "summary": {
+      "report_scores": {
+        "groups": {
+          "speed": 71
+        },
+        "overall": 71
+      },
+      "open_counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 2
+      }
+    },
+    "created_at": "2026-10-30T23:30:15.497203Z",
+    "started_at": "2026-10-30T23:30:15.497203Z",
+    "finished_at": "2026-10-30T23:31:07.735821Z",
+    "queue_position": null,
+    "eta_seconds": null
+  },
+  "app": {
+    "id": 1,
+    "name": "Example Shop",
+    "project_id": 1,
+    "url": "https://example.com",
+    "host": "example.com",
+    "status": "active",
+    "added_via": "dashboard",
+    "parent_id": null,
+    "expires_at": null,
+    "created_by": null,
+    "preview_patterns": [],
+    "preview_days": 7,
+    "allowed_ports": [],
+    "dkim_selectors": [],
+    "schedule_hours": 168,
+    "repo": null,
+    "repo_branch": null,
+    "openapi_path": null,
+    "graphql_url": null,
+    "test_login_url": null,
+    "test_login_user": null,
+    "test_login_type": "form",
+    "test_login_set": false,
+    "custom_header_name": null,
+    "custom_header_set": false,
+    "load_max_users": 100,
+    "load_seconds": 60,
+    "scope_include": "",
+    "scope_exclude": "",
+    "repo_include": "",
+    "repo_exclude": "node_modules\nvendor\ndist\nbuild\ntest\ntests\n__tests__\nfixtures\ntestdata",
+    "github_issues": false,
+    "github_issues_min_severity": "critical",
+    "github_issues_paused": "",
+    "github_issues_last": null,
+    "alerts_muted": false,
+    "alerts_muted_until": null,
+    "alerts_mute_down": false,
+    "alerts_mute_active": false,
+    "created_at": "2026-10-30T23:31:07.484138Z",
+    "last_scan_at": "2026-10-30T23:31:07.615345Z",
+    "pages": [
+      {
+        "id": 1,
+        "url": "https://example.com/",
+        "label": "Home"
+      }
+    ],
+    "open_issues": {
+      "critical": 0,
+      "medium": 2,
+      "info": 2
+    }
+  },
+  "scores": {
+    "speed": 71,
+    "security": 100,
+    "email": null,
+    "uptime": null,
+    "re_exposure": null,
+    "overall": 86
+  },
+  "checks": {},
+  "fix_first": [
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 1,
+      "source": "speed",
+      "check_id": "speed.lcp",
+      "category": "speed",
+      "severity": "medium",
+      "title": "Largest Contentful Paint is 3.1 s (lab, mobile)",
+      "location": "https://example.com/",
+      "summary": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+      "evidence": {
+        "value": 3100,
+        "good": 2500,
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:07.504814+00:00",
+      "last_seen": "2026-10-30T23:31:07.504814Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-104",
+      "owasp": [],
+      "cwe": [],
+      "key": "SF-SPD-104",
+      "code_name": "Largest content appears slowly",
+      "group": "speed",
+      "subgroup": 100,
+      "where": "https://example.com/",
+      "locations": [
+        "https://example.com/"
+      ],
+      "count": 1,
+      "finding_ids": [
+        1
+      ],
+      "source_label": "PageSpeed Insights · mobile",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": true,
+      "found": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+      "evidence_text": "value: 3100\ngood: 2500",
+      "text": "preset",
+      "preset": {
+        "why": "People leave pages that feel slow, and Google uses this number (Largest Contentful Paint) in search ranking. 2.5 s or less is good.",
+        "steps": [
+          "Find the largest element in the evidence (often a hero image or heading).",
+          "Serve images as WebP or AVIF, at most twice their display size.",
+          "Mark the main image as high priority and don't lazy-load it."
+        ],
+        "snippet": {
+          "lang": "HTML",
+          "code": "<img src=\"/hero.webp\" alt=\"\" fetchpriority=\"high\">"
+        },
+        "examples": [
+          {
+            "lang": "Next.js",
+            "code": "<Image src=\"/hero.jpg\" width={1200} height={600} alt=\"\" fetchPriority=\"high\" />"
+          }
+        ],
+        "false_alarm": "",
+        "refs": [
+          {
+            "label": "web.dev: Optimize Largest Contentful Paint",
+            "url": "https://web.dev/articles/optimize-lcp"
+          },
+          {
+            "label": "Next.js: Image component",
+            "url": "https://nextjs.org/docs/app/api-reference/components/image"
+          }
+        ]
+      },
+      "devices": [
+        "mobile"
+      ],
+      "points": 8,
+      "recheckable": true
+    },
+    {
+      "id": 2,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 1,
+      "source": "speed",
+      "check_id": "speed.a11y.button-name",
+      "category": "speed",
+      "severity": "medium",
+      "title": "Buttons do not have an accessible name",
+      "location": "https://example.com/",
+      "summary": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+      "evidence": {
+        "items": [
+          "<button class=\"nav-toggle\">",
+          "<button class=\"nav-close\">"
+        ],
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:07.504814+00:00",
+      "last_seen": "2026-10-30T23:31:07.504814Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-203",
+      "owasp": [],
+      "cwe": [],
+      "key": "SF-SPD-203",
+      "code_name": "Buttons without a name",
+      "group": "speed",
+      "subgroup": 200,
+      "where": "https://example.com/",
+      "locations": [
+        "https://example.com/"
+      ],
+      "count": 1,
+      "finding_ids": [
+        2
+      ],
+      "source_label": "PageSpeed Insights · mobile",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": true,
+      "found": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+      "evidence_text": "items:\n  <button class=\"nav-toggle\">\n  <button class=\"nav-close\">",
+      "text": "preset",
+      "preset": {
+        "why": "Icon-only buttons are announced as just 'button', so blind visitors can't tell what they do. EU accessibility rules (EAA, since June 2025) expect named controls.",
+        "steps": [
+          "Add an aria-label to each icon-only button, e.g. aria-label=\"Open menu\"."
+        ],
+        "snippet": {
+          "lang": "HTML",
+          "code": "<button aria-label=\"Open menu\">…</button>"
+        },
+        "examples": [],
+        "false_alarm": "",
+        "refs": []
+      },
+      "devices": [
+        "mobile"
+      ],
+      "points": 8,
+      "recheckable": true
+    }
+  ],
+  "open": [
+    {
+      "id": 2,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "speed",
+      "check_id": "speed.a11y.button-name",
+      "category": "speed",
+      "severity": "medium",
+      "title": "Buttons do not have an accessible name",
+      "location": "https://example.com/",
+      "summary": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+      "evidence": {
+        "items": [
+          "<button class=\"nav-toggle\">",
+          "<button class=\"nav-close\">"
+        ],
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:07.504814Z",
+      "last_seen": "2026-10-30T23:31:07.504814Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-203",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "speed",
+      "check_id": "speed.lcp",
+      "category": "speed",
+      "severity": "medium",
+      "title": "Largest Contentful Paint is 3.1 s (lab, mobile)",
+      "location": "https://example.com/",
+      "summary": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+      "evidence": {
+        "value": 3100,
+        "good": 2500,
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:07.504814Z",
+      "last_seen": "2026-10-30T23:31:07.504814Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-104",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 3,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "speed",
+      "check_id": "speed.a11y.color-contrast",
+      "category": "speed",
+      "severity": "info",
+      "title": "Background and foreground colors do not have a sufficient contrast ratio",
+      "location": "https://example.com/",
+      "summary": "Footer text is #8a8a8a on white: 3.4:1, under the 4.5:1 small text needs.",
+      "evidence": {
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:07.504814Z",
+      "last_seen": "2026-10-30T23:31:07.504814Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-207",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 4,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "speed",
+      "check_id": "speed.bp.errors-in-console",
+      "category": "speed",
+      "severity": "info",
+      "title": "Browser errors were logged to the console",
+      "location": "https://example.com/",
+      "summary": "The page logs one error while loading.",
+      "evidence": {
+        "items": [
+          "Failed to load resource: /api/flags 404"
+        ],
+        "devices": [
+          "mobile"
+        ]
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:07.504814Z",
+      "last_seen": "2026-10-30T23:31:07.504814Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Measured by PageSpeed Insights.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SPD-305",
+      "owasp": [],
+      "cwe": []
+    }
+  ],
+  "fixed_in_scan": [],
+  "owasp": {
+    "title": "OWASP Top 10:2025",
+    "categories": []
+  },
+  "is_latest": true,
+  "report": {
+    "id": "SF-R-0001",
+    "title": "Report",
+    "mode": "full",
+    "kind_label": "Custom report",
+    "started_at": "2026-10-30T23:30:15.497203+00:00",
+    "finished_at": "2026-10-30T23:31:07.735821+00:00",
+    "duration_s": 52,
+    "checks_count": 1,
+    "started_by": "You",
+    "attack": false,
+    "generated_at": "2026-10-30T23:31:07.834002+00:00",
+    "version": "0.9"
+  },
+  "previous": null,
+  "overall": {
+    "score": 71,
+    "delta": null,
+    "groups_counted": 1,
+    "groups_total": 4
+  },
+  "severity": {
+    "critical": 0,
+    "medium": 2,
+    "info": 2
+  },
+  "severity_confidence": {
+    "critical": {},
+    "medium": {
+      "proven": 2
+    },
+    "info": {
+      "proven": 2
+    }
+  },
+  "host_block": null,
+  "groups": [
+    {
+      "key": "speed",
+      "code": "SPD",
+      "name": "Speed",
+      "blurb": "PageSpeed Insights (Lighthouse) per device, real-visitor numbers from Chrome, and how much traffic the site takes. The score is mobile performance, which Google ranks on.",
+      "how": "Google PageSpeed Insights' own performance score for mobile. Accessibility and best practices show their own Lighthouse scores per section; SEO is not part of SecFlash.",
+      "not_checked": [
+        {
+          "name": "Capacity (load test)",
+          "reason": "not picked in this report"
+        }
+      ],
+      "devices": [
+        {
+          "key": "mobile",
+          "label": "Mobile",
+          "score": 71,
+          "subgroups": [
+            {
+              "number": 100,
+              "name": "Performance",
+              "range": "SF-SPD-100–199",
+              "lighthouse": 71,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [
+                {
+                  "id": 1,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 1,
+                  "source": "speed",
+                  "check_id": "speed.lcp",
+                  "category": "speed",
+                  "severity": "medium",
+                  "title": "Largest Contentful Paint is 3.1 s (lab, mobile)",
+                  "location": "https://example.com/",
+                  "summary": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+                  "evidence": {
+                    "value": 3100,
+                    "good": 2500,
+                    "devices": [
+                      "mobile"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-30T23:31:07.504814+00:00",
+                  "last_seen": "2026-10-30T23:31:07.504814Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-104",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-104",
+                  "code_name": "Largest content appears slowly",
+                  "group": "speed",
+                  "subgroup": 100,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    1
+                  ],
+                  "source_label": "PageSpeed Insights · mobile",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": true,
+                  "found": "On a mid-range phone, the biggest element (the hero image) appears after 3.1 s. Google calls 2.5 s or less good.",
+                  "evidence_text": "value: 3100\ngood: 2500",
+                  "text": "preset",
+                  "preset": {
+                    "why": "People leave pages that feel slow, and Google uses this number (Largest Contentful Paint) in search ranking. 2.5 s or less is good.",
+                    "steps": [
+                      "Find the largest element in the evidence (often a hero image or heading).",
+                      "Serve images as WebP or AVIF, at most twice their display size.",
+                      "Mark the main image as high priority and don't lazy-load it."
+                    ],
+                    "snippet": {
+                      "lang": "HTML",
+                      "code": "<img src=\"/hero.webp\" alt=\"\" fetchpriority=\"high\">"
+                    },
+                    "examples": [
+                      {
+                        "lang": "Next.js",
+                        "code": "<Image src=\"/hero.jpg\" width={1200} height={600} alt=\"\" fetchPriority=\"high\" />"
+                      }
+                    ],
+                    "false_alarm": "",
+                    "refs": [
+                      {
+                        "label": "web.dev: Optimize Largest Contentful Paint",
+                        "url": "https://web.dev/articles/optimize-lcp"
+                      },
+                      {
+                        "label": "Next.js: Image component",
+                        "url": "https://nextjs.org/docs/app/api-reference/components/image"
+                      }
+                    ]
+                  },
+                  "devices": [
+                    "mobile"
+                  ],
+                  "points": 8,
+                  "recheckable": true
+                }
+              ],
+              "passed": [
+                "Total blocking time 90 ms",
+                "Cumulative layout shift 0.02",
+                "Avoids enormous network payloads",
+                "Minimizes main-thread work"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 200,
+              "name": "Accessibility",
+              "range": "SF-SPD-200–299",
+              "lighthouse": 88,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [
+                {
+                  "id": 2,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 1,
+                  "source": "speed",
+                  "check_id": "speed.a11y.button-name",
+                  "category": "speed",
+                  "severity": "medium",
+                  "title": "Buttons do not have an accessible name",
+                  "location": "https://example.com/",
+                  "summary": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+                  "evidence": {
+                    "items": [
+                      "<button class=\"nav-toggle\">",
+                      "<button class=\"nav-close\">"
+                    ],
+                    "devices": [
+                      "mobile"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-30T23:31:07.504814+00:00",
+                  "last_seen": "2026-10-30T23:31:07.504814Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-203",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-203",
+                  "code_name": "Buttons without a name",
+                  "group": "speed",
+                  "subgroup": 200,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    2
+                  ],
+                  "source_label": "PageSpeed Insights · mobile",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": true,
+                  "found": "Two icon-only buttons (menu and close) have no text or aria-label, so screen readers announce them as just “button”.",
+                  "evidence_text": "items:\n  <button class=\"nav-toggle\">\n  <button class=\"nav-close\">",
+                  "text": "preset",
+                  "preset": {
+                    "why": "Icon-only buttons are announced as just 'button', so blind visitors can't tell what they do. EU accessibility rules (EAA, since June 2025) expect named controls.",
+                    "steps": [
+                      "Add an aria-label to each icon-only button, e.g. aria-label=\"Open menu\"."
+                    ],
+                    "snippet": {
+                      "lang": "HTML",
+                      "code": "<button aria-label=\"Open menu\">…</button>"
+                    },
+                    "examples": [],
+                    "false_alarm": "",
+                    "refs": []
+                  },
+                  "devices": [
+                    "mobile"
+                  ],
+                  "points": 8,
+                  "recheckable": true
+                },
+                {
+                  "id": 3,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 1,
+                  "source": "speed",
+                  "check_id": "speed.a11y.color-contrast",
+                  "category": "speed",
+                  "severity": "info",
+                  "title": "Background and foreground colors do not have a sufficient contrast ratio",
+                  "location": "https://example.com/",
+                  "summary": "Footer text is #8a8a8a on white: 3.4:1, under the 4.5:1 small text needs.",
+                  "evidence": {
+                    "devices": [
+                      "mobile"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-30T23:31:07.504814+00:00",
+                  "last_seen": "2026-10-30T23:31:07.504814Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-207",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-207",
+                  "code_name": "Text with too little contrast",
+                  "group": "speed",
+                  "subgroup": 200,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    3
+                  ],
+                  "source_label": "PageSpeed Insights · mobile",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": true,
+                  "found": "Footer text is #8a8a8a on white: 3.4:1, under the 4.5:1 small text needs.",
+                  "evidence_text": "",
+                  "text": "preset",
+                  "preset": {
+                    "why": "Low-contrast text is hard to read on phones outdoors and for people with weaker eyesight. Small text needs a contrast of at least 4.5:1.",
+                    "steps": [
+                      "Darken (or lighten) the text named in the evidence until it reaches 4.5:1 against its background."
+                    ],
+                    "snippet": null,
+                    "examples": [],
+                    "false_alarm": "",
+                    "refs": []
+                  },
+                  "devices": [
+                    "mobile"
+                  ],
+                  "points": 1,
+                  "recheckable": true
+                }
+              ],
+              "passed": [
+                "Image elements have [alt] attributes",
+                "<html> element has a [lang] attribute",
+                "Heading elements appear in a sequentially-descending order"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 300,
+              "name": "Best practices",
+              "range": "SF-SPD-300–399",
+              "lighthouse": 96,
+              "note": null,
+              "ran": true,
+              "outcome": null,
+              "rows": [
+                {
+                  "id": 4,
+                  "app_id": 1,
+                  "app_name": "",
+                  "scan_id": 1,
+                  "source": "speed",
+                  "check_id": "speed.bp.errors-in-console",
+                  "category": "speed",
+                  "severity": "info",
+                  "title": "Browser errors were logged to the console",
+                  "location": "https://example.com/",
+                  "summary": "The page logs one error while loading.",
+                  "evidence": {
+                    "items": [
+                      "Failed to load resource: /api/flags 404"
+                    ],
+                    "devices": [
+                      "mobile"
+                    ]
+                  },
+                  "fix": "",
+                  "status": "open",
+                  "ignored_reason": "",
+                  "first_seen": "2026-10-30T23:31:07.504814+00:00",
+                  "last_seen": "2026-10-30T23:31:07.504814Z",
+                  "fixed_at": null,
+                  "manual_fixed": false,
+                  "confidence": "proven",
+                  "confidence_reason": "Measured by PageSpeed Insights.",
+                  "confidence_hint": "",
+                  "github_issue": null,
+                  "code": "SF-SPD-305",
+                  "owasp": [],
+                  "cwe": [],
+                  "key": "SF-SPD-305",
+                  "code_name": "Errors in the browser console",
+                  "group": "speed",
+                  "subgroup": 300,
+                  "where": "https://example.com/",
+                  "locations": [
+                    "https://example.com/"
+                  ],
+                  "count": 1,
+                  "finding_ids": [
+                    4
+                  ],
+                  "source_label": "PageSpeed Insights · mobile",
+                  "zap_confidence": null,
+                  "possible": false,
+                  "also_found_by": [],
+                  "is_new": true,
+                  "found": "The page logs one error while loading.",
+                  "evidence_text": "items: Failed to load resource: /api/flags 404",
+                  "text": "preset",
+                  "preset": {
+                    "why": "A failing request or script error can mean a feature doesn't load for some visitors, and console noise makes real problems harder to spot.",
+                    "steps": [
+                      "Open the page with the browser's developer tools and read the console.",
+                      "Fix or remove what fails (often a missing file or an API call that 404s)."
+                    ],
+                    "snippet": null,
+                    "examples": [],
+                    "false_alarm": "",
+                    "refs": []
+                  },
+                  "devices": [
+                    "mobile"
+                  ],
+                  "points": 1,
+                  "recheckable": true
+                }
+              ],
+              "passed": [
+                "Uses HTTPS",
+                "Avoids deprecated APIs",
+                "Displays images with correct aspect ratio"
+              ],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 400,
+              "name": "Real visitors (Chrome)",
+              "range": "SF-SPD-400–499",
+              "lighthouse": null,
+              "note": null,
+              "ran": true,
+              "outcome": {
+                "kind": "partial",
+                "label": "Partial",
+                "note": "Real-visitor data (Chrome UX Report) isn't turned on for your Google key. Optional: turn it on in Google Cloud and the next report adds real-visitor numbers.",
+                "action": {
+                  "label": "Turn it on in Google Cloud",
+                  "href": "https://console.cloud.google.com/apis/library/chromeuxreport.googleapis.com"
+                },
+                "progress": ""
+              },
+              "rows": [],
+              "passed": [],
+              "facts": [],
+              "sbom": null,
+              "empty": "Not enough Chrome visitors on mobile yet. Google needs a few hundred visits a month before it shares real-visitor numbers."
+            }
+          ]
+        }
+      ],
+      "shared": [],
+      "pages": [
+        {
+          "url": "https://example.com/",
+          "scores": {
+            "mobile": 71
+          }
+        }
+      ],
+      "score": 71,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 2
+      },
+      "passed_count": 10,
+      "clean": false,
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Real-visitor data (Chrome UX Report) isn't turned on for your Google key. Optional: turn it on in Google Cloud and the next report adds real-visitor numbers.",
+        "action": {
+          "label": "Turn it on in Google Cloud",
+          "href": "https://console.cloud.google.com/apis/library/chromeuxreport.googleapis.com"
+        },
+        "progress": ""
+      }
+    }
+  ],
+  "not_checked": [
+    {
+      "key": "security",
+      "name": "Security",
+      "kinds": [
+        "headers",
+        "cors",
+        "tls",
+        "waf_present",
+        "attack_surface",
+        "exposed",
+        "admin_panels",
+        "page_visit",
+        "zap_baseline"
+      ]
+    },
+    {
+      "key": "exposure",
+      "name": "Exposure",
+      "kinds": [
+        "exposed",
+        "re_probe",
+        "page_visit"
+      ]
+    },
+    {
+      "key": "email",
+      "name": "Email and domain",
+      "kinds": [
+        "email_dns",
+        "dns_hygiene",
+        "tls",
+        "lookalike"
+      ]
+    }
+  ],
+  "compact_rows": [],
+  "changes": null,
+  "parent_compare": null,
+  "ran": [
+    {
+      "kind": "speed",
+      "label": "Speed (PageSpeed Insights and CrUX)",
+      "attack": false,
+      "duration_s": 52,
+      "note": "Real-visitor data (Chrome UX Report) isn't turned on for your Google key. Optional: turn it on in Google Cloud and the next report adds real-visitor numbers.",
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Real-visitor data (Chrome UX Report) isn't turned on for your Google key. Optional: turn it on in Google Cloud and the next report adds real-visitor numbers.",
+        "action": {
+          "label": "Turn it on in Google Cloud",
+          "href": "https://console.cloud.google.com/apis/library/chromeuxreport.googleapis.com"
+        },
+        "progress": ""
+      }
+    }
+  ],
+  "codes_help": [
+    {
+      "name": "Security",
+      "code": "SEC",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers"
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)"
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting"
+        },
+        {
+          "number": 400,
+          "name": "Third-party scripts"
+        },
+        {
+          "number": 500,
+          "name": "Privacy and cookies"
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)"
+        },
+        {
+          "number": 700,
+          "name": "Code"
+        }
+      ]
+    },
+    {
+      "name": "Exposure",
+      "code": "EXP",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Source and bundles"
+        },
+        {
+          "number": 200,
+          "name": "Routes and endpoints"
+        },
+        {
+          "number": 300,
+          "name": "Keys and tokens"
+        },
+        {
+          "number": 400,
+          "name": "Leftovers in pages"
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "code": "SPD",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Performance"
+        },
+        {
+          "number": 200,
+          "name": "Accessibility"
+        },
+        {
+          "number": 300,
+          "name": "Best practices"
+        },
+        {
+          "number": 400,
+          "name": "Real visitors (Chrome)"
+        },
+        {
+          "number": 500,
+          "name": "Capacity (load test)"
+        }
+      ]
+    },
+    {
+      "name": "Email and domain",
+      "code": "EML",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection"
+        },
+        {
+          "number": 200,
+          "name": "Domain"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "summary": "Speed scored 71 out of 100. Nothing needs fixing now; 2 issues need fixing soon, both in Speed. Start with Buttons do not have an accessible name (SF-SPD-203).",
+    "points": [
+      {
+        "label": "Scores",
+        "text": "Speed 71"
+      },
+      {
+        "label": "To fix",
+        "text": "Nothing needs fixing now · 2 issues need fixing soon, both in Speed"
+      },
+      {
+        "label": "Start with",
+        "text": "Buttons do not have an accessible name (SF-SPD-203)"
+      }
+    ],
+    "next_steps": [
+      {
+        "key": "SF-SPD-203",
+        "code": "SF-SPD-203",
+        "title": "Buttons do not have an accessible name",
+        "severity": "medium",
+        "group": "speed",
+        "group_name": "Speed",
+        "finding_id": 2,
+        "finding_ids": [
+          2
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      },
+      {
+        "key": "SF-SPD-104",
+        "code": "SF-SPD-104",
+        "title": "Largest Contentful Paint is 3.1 s (lab, mobile)",
+        "severity": "medium",
+        "group": "speed",
+        "group_name": "Speed",
+        "finding_id": 1,
+        "finding_ids": [
+          1
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      }
+    ],
+    "not_checked": "Not checked in this report: Security, Exposure, and Email and domain. Speed (PageSpeed Insights and CrUX): Real-visitor data (Chrome UX Report) isn't turned on for your Google key. Optional: turn it on in Google Cloud and the next report adds real-visitor numbers.",
+    "source": "built-in"
+  }
+}

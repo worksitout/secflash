@@ -1,0 +1,13 @@
+<?jelly escape-by-default='true'?>
+<!-- The plugin's page done carefully: every ${...} is escaped, and the description goes through
+     the configured markup formatter. -->
+<j:jelly xmlns:j="jelly:core" xmlns:l="/lib/layout">
+  <l:layout title="${it.displayName}">
+    <l:main-panel>
+      <h1>${it.displayName}</h1>
+      <p>Results for ${request2.getParameter('q')}</p>
+      <j:out value="${app.markupFormatter.translate(it.description)}"/>
+      <j:out value="${h.escape(it.note)}"/>
+    </l:main-panel>
+  </l:layout>
+</j:jelly>

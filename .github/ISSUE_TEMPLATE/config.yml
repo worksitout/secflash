@@ -1,0 +1,7 @@
+# Issue chooser for the public repo: blank issues off, security reports sent to private reporting.
+# Uses: GitHub's issue template config. Used by: GitHub's New issue page.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security hole
+    url: https://github.com/worksitout/secflash/security/advisories/new
+    about: Please report vulnerabilities privately, never in a public issue. See SECURITY.md.

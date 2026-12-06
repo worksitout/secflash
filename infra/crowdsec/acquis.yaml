@@ -1,0 +1,7 @@
+# What CrowdSec reads (the crowdsec compose profile): the host's SSH log, mounted read-only at
+# /var/log/host. Debian 12 logs to journald only: `apt install rsyslog` creates auth.log.
+# Uses: nothing. Used by: docker-compose.yml (crowdsec service).
+filenames:
+  - /var/log/host/auth.log
+labels:
+  type: syslog

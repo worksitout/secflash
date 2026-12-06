@@ -1,0 +1,37 @@
+# SecFlash's own Opengrep rule for Ruby (Rails, Sinatra):
+# request data written to a model with every field allowed (permit!).
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-rb-massassign
+    languages: [ruby]
+    severity: ERROR
+    message: Request data is written to a model with every field allowed.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Rails and Sinatra: what the request carries, by its usual names.
+      - pattern: params
+      - pattern: cookies[...]
+      - patterns:
+          - pattern: request.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_parameters|request_parameters|headers|body|raw_post|query_string|GET|POST|cookies)$'
+    pattern-sinks:
+      # permit! lets the visitor set any column (admin, role, owner id).
+      - patterns:
+          - pattern-either:
+              - pattern: $M.new(..., $X.permit!, ...)
+              - pattern: $M.create(..., $X.permit!, ...)
+              - pattern: $M.create!(..., $X.permit!, ...)
+              - pattern: $M.update(..., $X.permit!, ...)
+              - pattern: $M.update!(..., $X.permit!, ...)
+              - pattern: $M.assign_attributes(..., $X.permit!, ...)
+              - pattern: $M.update_attributes(..., $X.permit!, ...)
+              - pattern: $M.insert(..., $X.permit!, ...)
+              - pattern: $M.upsert(..., $X.permit!, ...)
+          - focus-metavariable: $X

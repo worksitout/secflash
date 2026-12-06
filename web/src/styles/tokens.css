@@ -1,0 +1,305 @@
+/* Design tokens: every colour, font, radius and spacing value of the dashboard lives here.
+   Dark is the default; light comes from [data-theme="light"] on <html> (set by src/lib/theme.ts).
+   Surfaces step up in clear grey levels: page, sidebar, card, raised (inputs, chips), hover. Cards
+   also get a faint top sheen and a 1px top highlight (--surface-*) so they read as a separate layer.
+   Form fields have their own fill (--field) and chip tabs their own (--chip), so the two never
+   look alike. The "on" state of every nav item, tab, chip and segmented control is one calm
+   raised fill (--active-*, the state-on utility in index.css), not brand yellow.
+   Uses: nothing. Used by: src/index.css (mapped to Tailwind), every component through classes. */
+
+:root {
+  --bg: #0a0a0a;
+  --sidebar: #121212;
+  --card: #191919;
+  --raised: #252525;
+  /* Secondary buttons: their own fill and a firmer edge, so they read as buttons on any surface. */
+  --button: #252525;
+  --button-line: #3d3d3d;
+  --hover: #2d2d2d;
+  --line: #2f2f2f;
+  --muted: #9a9a9a;
+  --surface-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.04) 0%, rgb(255 255 255 / 0) 60%);
+  --surface-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --text: #f5f5f5;
+  --brand: #ffe600;
+  --brand-ink: #0a0a0a;
+  --focus: #ffe600;
+  --link: #f5f5f5;
+
+  --qr-bg: #ffffff;
+  --qr-fg: #000000;
+  /* The white of a printed page, in both themes (the preview of the PDF's logo). */
+  --paper: #ffffff;
+  --overlay: rgb(0 0 0 / 0.7);
+  /* Shadow under small pop-overs (the report's severity list). */
+  --pop-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.45);
+  /* Floating lists and menus (select lists, dropdown and right-click menus): a step lighter than a
+     card with a firmer edge, since a shadow barely shows on a dark page. --pop-hover is the
+     highlighted row. In light they keep the card white, the hairline and the raised grey. */
+  --pop: #262626;
+  --pop-line: #4a4a4a;
+  --pop-hover: #323232;
+  /* The shadow under them: dark enough to show on the near-black page, no glow. */
+  --pop-edge: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 10px 28px -8px rgb(0 0 0 / 0.75);
+  /* The empty part of a progress bar (machine health, a report's score bars, uploads): visible on
+     the dark card, the raised grey in light. */
+  --track: #444444;
+  /* The soft shadow under a box of a drawing (Visuals: data paths, folder blocks), as a CSS
+     filter, so it reads as a layer above its card. */
+  --viz-node-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35))
+    drop-shadow(0 6px 10px rgb(0 0 0 / 0.3));
+
+  --critical: #f04438;
+  --medium: #f79009;
+  --info: #2e90fa;
+  --ok: #12b76a;
+  /* Green for small text on a good state (Fixed, Verified, Up): the ok green where it keeps 4.5:1,
+     a darker one on the light page. */
+  --ok-text: #12b76a;
+  /* Red for small text (Clear filters, a failed state's words): a lighter tint of the severity red
+     on dark, like --info-text and --medium-text (6.3:1 on the card, 5.5:1 on a raised row), a
+     darker one on the light page. */
+  --critical-text: #f97066;
+
+  /* State colour map (EmptyState / StateNote in components/EmptyState.tsx). One meaning per colour:
+       good       "All checks passed", "No critical issues": --ok icon on --ok-surface, --ok-line.
+       neutral    "No scans yet", "No apps": --muted icon and words, no tint.
+       attention  partial, couldn't check everything: --medium icon.
+       error      failed, couldn't load: --critical icon, --critical-text words.
+       info       a hint or a next step: --info icon.
+     Brand yellow is never a state: it stays the fill of primary actions, with black text. */
+  --ok-surface: rgb(18 183 106 / 0.07);
+  --ok-line: rgb(18 183 106 / 0.32);
+  /* The same tint, line and small-text trio for info, attention and error (docs notes, numbered
+     steps). -text keeps 4.5:1 on its own surface and on the card. */
+  --info-surface: rgb(46 144 250 / 0.08);
+  --info-line: rgb(46 144 250 / 0.34);
+  --info-text: #6aaffc;
+  --medium-surface: rgb(247 144 9 / 0.08);
+  --medium-line: rgb(247 144 9 / 0.34);
+  --medium-text: #fbb24a;
+  --critical-surface: rgb(240 68 56 / 0.08);
+  --critical-line: rgb(240 68 56 / 0.34);
+
+  /* Solid status labels (SolidLabel: Active, Fixed, Failed, Running): a square label filled in the
+     status colour, the same in both themes. The fills are a step darker than the dot colours so
+     their 12px semibold words keep WCAG AA: white on ok 5.7:1, on critical 4.8:1, on info 4.6:1;
+     near-black on medium 8.4:1. Neutral states (Paused, Ignored) use --raised with a --line edge. */
+  --ok-fill: #067647;
+  --critical-fill: #d92d20;
+  --info-fill: #1570ef;
+  --medium-fill: #f79009;
+  --on-fill: #ffffff;
+  --on-medium-fill: #0a0a0a;
+
+  /* Issue-row tags (Also on the live site, Dev only, Imported in 2 files, New, Possible): the
+     hairline and muted words a step stronger than --line and --muted, so they read on any row. */
+  --tag-line: #3d3d3d;
+  --tag-text: #b0b0b0;
+
+  /* Docs reading: body copy a step brighter than --muted so long text is easy on the eye, and the
+     violet of a definition's term (a key in a key/value list), clear of severity and of teal. */
+  --prose: #c9c9c9;
+  --term: #aaa1f2;
+
+  /* Secondary accent (teal, leaning a touch green): utility affordances like search fields. Never
+     marks severity, and stays clear of info-blue and of ok-green (lighter and bluer than --ok).
+     --accent is the solid line/icon; -surface is the faint tint fill, -line the border. */
+  --accent: #2ed3ad;
+  --accent-surface: rgb(46 211 173 / 0.08);
+  --accent-line: rgb(46 211 173 / 0.4);
+
+  /* Chart series that aren't severity (attempts by type, changes by type): a fixed order, passed
+     through the dataviz validator on the card surface in both themes. A series keeps its colour
+     when a filter removes the others. Severity charts use --critical, --medium and --info. */
+  --chart-1: #3987e5;
+  --chart-2: #d95926;
+  --chart-3: #199e70;
+  --chart-4: #c98500;
+  --chart-5: #d55181;
+  --chart-6: #9085e9;
+
+  /* The six colours a project can have (its mark on Home and in Project settings): the chart
+     colours under the names the API stores. Never a state; severity keeps its own. */
+  --project-blue: var(--chart-1);
+  --project-orange: var(--chart-2);
+  --project-green: var(--chart-3);
+  --project-amber: var(--chart-4);
+  --project-pink: var(--chart-5);
+  --project-violet: var(--chart-6);
+
+  /* The ATT&CK map's cells (Monitoring > Coverage): a tint, a line and the words on it. */
+  --map-watching: rgb(46 211 173 / 0.14);
+  --map-watching-line: rgb(46 211 173 / 0.4);
+  --map-watching-text: #c9f5ea;
+  --map-partly: rgb(247 144 9 / 0.12);
+  --map-partly-line: rgb(247 144 9 / 0.36);
+  --map-partly-text: #fbd9a8;
+  --map-hit: rgb(240 68 56 / 0.26);
+  --map-hit-text: #ffffff;
+
+  /* Active ("you are here" / picked) state for nav items, tabs, chip tabs, segmented controls and
+     the current menu row: a raised neutral fill, a crisp 1px inner edge and semibold text. A small
+     brand-yellow dot (--active-mark, a fill) sits on nav items; in light it gets an ink ring
+     (--active-mark-ring) so it stays visible on white. Off items hover with --active-hover and
+     press with --active-press, both quieter than the on fill. Text on --active is --active-text
+     (13:1 dark, 19.8:1 light). */
+  --active: #2b2b2b;
+  --active-text: #f5f5f5;
+  --active-line: rgb(255 255 255 / 0.1);
+  --active-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --active-mark: #ffe600;
+  --active-mark-ring: transparent;
+  --active-hover: rgb(255 255 255 / 0.05);
+  --active-press: rgb(255 255 255 / 0.08);
+
+  /* Header band of a block (a report subgroup's name, code range and counts): a step off the card
+     so the head reads apart from the rows under it. Greyer in dark, a faint warm grey in light. */
+  --subhead: #202020;
+  /* The open body of a report finding: a plain tinted well (not a card) that its bordered blocks
+     (card surface) sit in. A step below the card in dark, a quiet grey in light. */
+  --well: #121212;
+
+  /* Form fields (inputs, dropdown filters): their own fill, a step lighter than a card, and a
+     firmer border, so a picker never reads like a chip or a tab. */
+  --field: #262626;
+  --field-line: #3d3d3d;
+
+  /* Chip tabs (a row of mutually exclusive filters with counts, like All / Critical / Medium /
+     Info): pill-shaped, a quiet see-through fill when off, the shared active fill when on. */
+  --chip: rgb(255 255 255 / 0.04);
+  --chip-hover: rgb(255 255 255 / 0.08);
+
+  --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+  --font-code: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Corner rounding, four levels. 4: tags and code chips. 6: buttons, fields, menu rows. 10: cards,
+     lists, tooltips. 16: pop-ups and large panels. Fully round is only for pills, dots and avatars.
+     A box inside a box takes the level below its parent. 3 (--radius-label) is the solid status
+     label's own, a touch squarer than a tag. */
+  --radius-label: 3px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+
+  /* Text sizes, in rem so Settings > Appearance scales them. meta: captions, tags, table headers.
+     table: dense tables. body: the interface default. title: module and panel titles.
+     heading: section headings. display: the page title. cell: the Coverage map's technique
+     cells, half a pixel under body. */
+  --text-meta: 0.75rem;
+  --text-table: 0.8125rem;
+  --text-cell: 0.84375rem;
+  --text-body: 0.875rem;
+  --text-title: 1rem;
+  --text-heading: 1.25rem;
+  --text-display: 1.75rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --sidebar-width: 248px;
+  --sidebar-rail: 64px;
+  /* The bar across the top of the page (the demo notice, "can't reach the server") and how much of
+     the top it takes right now: index.css sets --top-bars while one shows, so the sidebar and the
+     sticky bars start under it instead of behind it. */
+  --top-bar: 2.625rem;
+  --top-bars: 0px;
+  /* The header band: the top of every sidebar and the strip across the main area (breadcrumb and
+     the page's action) share this height, so their hairlines line up. --sticky-top is where a
+     bar that sticks inside a page starts: under the top bars and the strip. */
+  --header-band: 4rem;
+  --sticky-top: calc(var(--top-bars) + var(--header-band));
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #f2f2f0;
+  --sidebar: #fbfbfa;
+  --card: #ffffff;
+  --raised: #f0f0ee;
+  --button: #ffffff;
+  --button-line: #cfcfcb;
+  --hover: #e8e8e5;
+  --line: #e0e0dd;
+  --surface-sheen: none;
+  --surface-edge: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px -4px rgb(0 0 0 / 0.06);
+  --pop-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.18);
+  --pop: #ffffff;
+  --pop-line: #e0e0dd;
+  --pop-hover: #f0f0ee;
+  --pop-edge: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px -4px rgb(0 0 0 / 0.06);
+  --track: #f0f0ee;
+  --viz-node-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.06))
+    drop-shadow(0 6px 10px rgb(0 0 0 / 0.07));
+  --muted: #5c5c5c;
+  --text: #0a0a0a;
+  --focus: #0a0a0a;
+  --link: #0a0a0a;
+  /* Darker teal so it keeps contrast on the light page (4.9:1 on white, 4.4:1 on the page). */
+  --accent: #0b7f6b;
+  --accent-surface: rgb(11 127 107 / 0.07);
+  --accent-line: rgb(11 127 107 / 0.4);
+  --chart-1: #2a78d6;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #eda100;
+  --chart-5: #e87ba4;
+  --chart-6: #6250d6;
+  --map-watching: rgb(11 127 107 / 0.1);
+  --map-watching-line: rgb(11 127 107 / 0.45);
+  --map-watching-text: #075e50;
+  --map-partly: rgb(247 144 9 / 0.12);
+  --map-partly-line: rgb(181 99 0 / 0.5);
+  --map-partly-text: #7a4a00;
+  --map-hit: rgb(240 68 56 / 0.16);
+  --map-hit-text: #8f1d14;
+  --critical-text: #b42318;
+  /* A deeper green on white: 3.9:1 for dots, bars and big score numbers; --ok-text 5.7:1. */
+  --ok: #079455;
+  --ok-text: #067647;
+  --ok-surface: rgb(7 148 85 / 0.08);
+  --ok-line: rgb(7 148 85 / 0.4);
+  --info-surface: rgb(23 92 211 / 0.07);
+  --info-line: rgb(23 92 211 / 0.32);
+  --info-text: #175cd3;
+  --medium-surface: rgb(220 104 3 / 0.08);
+  --medium-line: rgb(181 71 8 / 0.34);
+  --medium-text: #b54708;
+  --critical-surface: rgb(217 45 32 / 0.07);
+  --critical-line: rgb(180 35 24 / 0.3);
+  --tag-line: #cfcfcb;
+  --tag-text: #4a4a4a;
+  --prose: #2e2e2e;
+  --term: #5541cf;
+  /* Light active: a white raised fill with a hairline ring and a soft shadow. */
+  --active: #ffffff;
+  --active-text: #0a0a0a;
+  --active-line: rgb(0 0 0 / 0.14);
+  --active-edge: 0 1px 2px rgb(0 0 0 / 0.06);
+  --active-mark-ring: #0a0a0a;
+  --active-hover: rgb(0 0 0 / 0.04);
+  --active-press: rgb(0 0 0 / 0.07);
+  --subhead: #f6f5f1;
+  --well: #f4f4f2;
+  --field: #ebebe8;
+  --field-line: #cfcfcb;
+  --chip: rgb(0 0 0 / 0.04);
+  --chip-hover: rgb(0 0 0 / 0.08);
+  color-scheme: light;
+}
+
+/* Text size (Settings > Appearance, src/lib/theme.ts): the root size every rem in the app follows.
+   Default is the browser's 16px; data-text-size on <html> picks another step. */
+:root[data-text-size='small'] {
+  font-size: 93.75%;
+}
+:root[data-text-size='large'] {
+  font-size: 112.5%;
+}

@@ -1,0 +1,94 @@
+# SecFlash's own Opengrep rule for Clojure on the web (Ring, Compojure, reitit):
+# request data followed to a command that is run.
+# SPDX-License-Identifier: MIT. Written from the Ring, Compojure, clojure.java.jdbc, next.jdbc,
+# clojure.java.shell and Hiccup docs and our own samples; nothing here comes from any other rule
+# set. Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-clj-shell
+    languages: [clojure]
+    severity: ERROR
+    message: Request data reaches a command that is run.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # A Ring request map's parameters, headers and body, read by keyword.
+      - pattern: (:params $REQ)
+      - pattern: (:query-params $REQ)
+      - pattern: (:form-params $REQ)
+      - pattern: (:body-params $REQ)
+      - pattern: (:route-params $REQ)
+      - pattern: (:path-params $REQ)
+      - pattern: (:multipart-params $REQ)
+      - pattern: (:parameters $REQ)
+      - pattern: (:headers $REQ)
+      - pattern: (:body $REQ)
+      - pattern: (get-in $REQ [:params ...])
+      - pattern: (-> $REQ :params ...)
+      - pattern: (get-in $REQ [:query-params ...])
+      - pattern: (-> $REQ :query-params ...)
+      - pattern: (get-in $REQ [:form-params ...])
+      - pattern: (-> $REQ :form-params ...)
+      - pattern: (get-in $REQ [:body-params ...])
+      - pattern: (-> $REQ :body-params ...)
+      - pattern: (get-in $REQ [:parameters ...])
+      - pattern: (-> $REQ :parameters ...)
+      - pattern: (get-in $REQ [:headers ...])
+      - pattern: (-> $REQ :headers ...)
+      # A handler that takes the parameters apart in its argument list.
+      - patterns:
+          - pattern-inside: (defn $F [{:keys [..., $X, ...]}] ...)
+          - pattern: $X
+          - metavariable-regex:
+              metavariable: $X
+              regex: ^(params|query-params|form-params|body-params|route-params|path-params|parameters|headers|body)$
+      # Compojure: the names a route binds from the path and the parameters.
+      - patterns:
+          - pattern-inside: (GET $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (POST $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (PUT $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (DELETE $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (PATCH $PATH [..., $X, ...] ...)
+          - pattern: $X
+      - patterns:
+          - pattern-inside: (ANY $PATH [..., $X, ...] ...)
+          - pattern: $X
+    pattern-sanitizers:
+      # A number or an id read out of the text.
+      - pattern: (parse-long ...)
+      - pattern: (parse-double ...)
+      - pattern: (parse-uuid ...)
+      - pattern: (Integer/parseInt ...)
+      - pattern: (Long/parseLong ...)
+      - pattern: (UUID/fromString ...)
+    pattern-sinks:
+      # clojure.java.shell/sh: the program that is started.
+      - patterns:
+          - pattern-either:
+              - pattern: (sh $X ...)
+              - pattern: (shell/sh $X ...)
+              - pattern: (clojure.java.shell/sh $X ...)
+          - focus-metavariable: $X
+      # The text a shell is asked to run: (sh "sh" "-c" text).
+      - patterns:
+          - pattern-either:
+              - pattern: (sh $SHELL $FLAG $X ...)
+              - pattern: (shell/sh $SHELL $FLAG $X ...)
+              - pattern: (clojure.java.shell/sh $SHELL $FLAG $X ...)
+          - metavariable-regex:
+              metavariable: $SHELL
+              regex: ^"(/bin/|/usr/bin/)?(sh|bash|zsh|dash|cmd|cmd\.exe|powershell|pwsh)"$
+          - focus-metavariable: $X
+      # The JVM's own Runtime.exec, which splits one text into a command line.
+      - patterns:
+          - pattern: (.exec (Runtime/getRuntime) $X ...)
+          - focus-metavariable: $X

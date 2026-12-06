@@ -1,0 +1,8 @@
+{# Careful version: Twig escapes what it prints; |raw is only on the app's own HTML or on
+   text that went through a filter first. #}
+<h1>{{ app.request.query.get('title') }}</h1>
+{% set term = app.request.get('q') %}
+<p>Results for {{ term }}</p>
+<div>{{ page.body|raw }}</div>
+<p>{{ app.request.query.get('note')|striptags|raw }}</p>
+<p>{{ 'search.none_html'|trans|raw }}</p>

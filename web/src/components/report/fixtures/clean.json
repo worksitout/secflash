@@ -1,0 +1,494 @@
+{
+  "scan": {
+    "id": 1,
+    "app_id": 1,
+    "app_name": "Example Shop",
+    "kind": "custom",
+    "trigger": "manual",
+    "started_by": null,
+    "status": "done",
+    "progress": "",
+    "error": "",
+    "summary": {
+      "report_scores": {
+        "groups": {
+          "security": 100,
+          "email": 100
+        },
+        "overall": 100
+      },
+      "open_counts": {
+        "critical": 0,
+        "medium": 0,
+        "info": 0
+      }
+    },
+    "created_at": "2026-10-30T23:30:44.820306Z",
+    "started_at": "2026-10-30T23:30:44.820306Z",
+    "finished_at": "2026-10-30T23:31:16.990933Z",
+    "queue_position": null,
+    "eta_seconds": null
+  },
+  "app": {
+    "id": 1,
+    "name": "Example Shop",
+    "project_id": 1,
+    "url": "https://example.com",
+    "host": "example.com",
+    "status": "active",
+    "added_via": "dashboard",
+    "parent_id": null,
+    "expires_at": null,
+    "created_by": null,
+    "preview_patterns": [],
+    "preview_days": 7,
+    "allowed_ports": [],
+    "dkim_selectors": [],
+    "schedule_hours": 168,
+    "repo": null,
+    "repo_branch": null,
+    "openapi_path": null,
+    "graphql_url": null,
+    "test_login_url": null,
+    "test_login_user": null,
+    "test_login_type": "form",
+    "test_login_set": false,
+    "custom_header_name": null,
+    "custom_header_set": false,
+    "load_max_users": 100,
+    "load_seconds": 60,
+    "scope_include": "",
+    "scope_exclude": "",
+    "repo_include": "",
+    "repo_exclude": "node_modules\nvendor\ndist\nbuild\ntest\ntests\n__tests__\nfixtures\ntestdata",
+    "github_issues": false,
+    "github_issues_min_severity": "critical",
+    "github_issues_paused": "",
+    "github_issues_last": null,
+    "alerts_muted": false,
+    "alerts_muted_until": null,
+    "alerts_mute_down": false,
+    "alerts_mute_active": false,
+    "created_at": "2026-10-30T23:31:16.809498Z",
+    "last_scan_at": "2026-10-30T23:31:16.893050Z",
+    "pages": [
+      {
+        "id": 1,
+        "url": "https://example.com/",
+        "label": "Home"
+      }
+    ],
+    "open_issues": {
+      "critical": 0,
+      "medium": 0,
+      "info": 0
+    }
+  },
+  "scores": {
+    "speed": null,
+    "security": 100,
+    "email": 100,
+    "uptime": null,
+    "re_exposure": null,
+    "overall": 100
+  },
+  "checks": {},
+  "fix_first": [],
+  "open": [],
+  "fixed_in_scan": [],
+  "owasp": {
+    "title": "OWASP Top 10:2025",
+    "categories": []
+  },
+  "is_latest": true,
+  "report": {
+    "id": "SF-R-0001",
+    "title": "Report",
+    "mode": "full",
+    "kind_label": "Custom report",
+    "started_at": "2026-10-30T23:30:44.820306+00:00",
+    "finished_at": "2026-10-30T23:31:16.990933+00:00",
+    "duration_s": 32,
+    "checks_count": 4,
+    "started_by": "You",
+    "attack": false,
+    "generated_at": "2026-10-30T23:31:17.072444+00:00",
+    "version": "0.9"
+  },
+  "previous": null,
+  "overall": {
+    "score": 100,
+    "delta": null,
+    "groups_counted": 2,
+    "groups_total": 4
+  },
+  "severity": {
+    "critical": 0,
+    "medium": 0,
+    "info": 0
+  },
+  "severity_confidence": {
+    "critical": {},
+    "medium": {},
+    "info": {}
+  },
+  "host_block": null,
+  "groups": [
+    {
+      "key": "security",
+      "code": "SEC",
+      "name": "Security",
+      "blurb": "Headers, encryption, the firewall in front of the site, third-party scripts, privacy, and ZAP's attack tests.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [
+        {
+          "name": "Third-party scripts",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Privacy and cookies",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Attack tests (ZAP)",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Code",
+          "reason": "no repo connected",
+          "action": {
+            "label": "Connect a repo",
+            "to": "/apps/1/settings"
+          }
+        }
+      ],
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers",
+          "range": "SF-SEC-100–199",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "Mozilla Observatory grade: A+",
+            "Strict-Transport-Security set",
+            "HSTS lasts long enough",
+            "Content security policy set",
+            "Content security policy blocks inline and unknown scripts",
+            "Clickjacking protection (frame-ancestors)",
+            "X-Content-Type-Options: nosniff",
+            "Referrer-Policy",
+            "No server versions in headers",
+            "Permissions-Policy"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)",
+          "range": "SF-SEC-200–299",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "SSL Labs grade A+",
+            "Pages served over HTTPS",
+            "HTTP redirects to HTTPS",
+            "Certificate valid",
+            "Certificate not close to expiry"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting",
+          "range": "SF-SEC-300–399",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "Web firewall in front (Cloudflare)"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 100,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 0,
+        "info": 0
+      },
+      "passed_count": 16,
+      "clean": true,
+      "outcome": null
+    },
+    {
+      "key": "email",
+      "code": "EML",
+      "name": "Email and domain",
+      "blurb": "Whether mail can be sent as your domain, and look-alike domains that could be used for phishing.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [],
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection",
+          "range": "SF-EML-100–199",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "SPF record found",
+            "DMARC record found",
+            "DMARC enforced (quarantine or reject)",
+            "SPF doesn't allow every server",
+            "SPF ends in -all or ~all",
+            "One SPF record",
+            "SPF within 10 DNS lookups",
+            "DKIM key found",
+            "DMARC reports go to an address",
+            "MTA-STS set up"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 200,
+          "name": "Domain",
+          "range": "SF-EML-200–299",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "Domain not close to expiry"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 100,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 0,
+        "info": 0
+      },
+      "passed_count": 11,
+      "clean": true,
+      "outcome": null
+    }
+  ],
+  "not_checked": [
+    {
+      "key": "exposure",
+      "name": "Exposure",
+      "kinds": [
+        "exposed",
+        "re_probe",
+        "page_visit"
+      ]
+    },
+    {
+      "key": "speed",
+      "name": "Speed",
+      "kinds": [
+        "speed"
+      ]
+    }
+  ],
+  "compact_rows": [],
+  "changes": null,
+  "parent_compare": null,
+  "ran": [
+    {
+      "kind": "headers",
+      "label": "Security headers",
+      "attack": false,
+      "duration_s": 6,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "tls",
+      "label": "Certificate and domain expiry",
+      "attack": false,
+      "duration_s": 9,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "email_dns",
+      "label": "Email domain (SPF, DKIM, DMARC)",
+      "attack": false,
+      "duration_s": 13,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "waf_present",
+      "label": "Web firewall in front?",
+      "attack": false,
+      "duration_s": 4,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    }
+  ],
+  "codes_help": [
+    {
+      "name": "Security",
+      "code": "SEC",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers"
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)"
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting"
+        },
+        {
+          "number": 400,
+          "name": "Third-party scripts"
+        },
+        {
+          "number": 500,
+          "name": "Privacy and cookies"
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)"
+        },
+        {
+          "number": 700,
+          "name": "Code"
+        }
+      ]
+    },
+    {
+      "name": "Exposure",
+      "code": "EXP",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Source and bundles"
+        },
+        {
+          "number": 200,
+          "name": "Routes and endpoints"
+        },
+        {
+          "number": 300,
+          "name": "Keys and tokens"
+        },
+        {
+          "number": 400,
+          "name": "Leftovers in pages"
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "code": "SPD",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Performance"
+        },
+        {
+          "number": 200,
+          "name": "Accessibility"
+        },
+        {
+          "number": 300,
+          "name": "Best practices"
+        },
+        {
+          "number": 400,
+          "name": "Real visitors (Chrome)"
+        },
+        {
+          "number": 500,
+          "name": "Capacity (load test)"
+        }
+      ]
+    },
+    {
+      "name": "Email and domain",
+      "code": "EML",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection"
+        },
+        {
+          "number": 200,
+          "name": "Domain"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "summary": "Overall 100 out of 100: Security 100, Email and domain 100. Nothing needs fixing: everything this report checked passed.",
+    "points": [
+      {
+        "label": "Scores",
+        "text": "Overall 100 out of 100 · Security 100 · Email and domain 100"
+      },
+      {
+        "label": "To fix",
+        "text": "Nothing needs fixing: everything this report checked passed"
+      }
+    ],
+    "next_steps": [],
+    "not_checked": "Not checked in this report: Exposure and Speed.",
+    "source": "built-in"
+  }
+}

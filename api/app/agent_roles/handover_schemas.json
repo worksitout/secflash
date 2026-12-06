@@ -1,0 +1,1741 @@
+{
+  "$comment": "The hand-over of each agent prompt in api/app/agent_roles: one JSON object per step, the subset of JSON Schema that handover.py checks (type, enum, const, properties, required, additionalProperties, items, maxItems, maxLength, $ref). reads: the keys a step takes from each earlier step's hand-over. Used by: app.agent_roles.handover, scripts/check_prompt.py, tests/test_agent_roles.py.",
+  "$defs": {
+    "severity": {"enum": ["critical", "medium", "info", null]},
+    "scope": {
+      "type": "object",
+      "properties": {
+        "app": {
+          "type": "object",
+          "properties": {"id": {"type": "integer"}, "name": {"type": "string"}, "status": {"enum": ["active"]}},
+          "required": ["id", "name", "status"],
+          "additionalProperties": false
+        },
+        "confirmed": {
+          "type": "object",
+          "properties": {"owner_or_authorised": {"type": "boolean"}, "at": {"type": ["string", "null"]}},
+          "required": ["owner_or_authorised", "at"],
+          "additionalProperties": false
+        },
+        "in": {"type": "array", "items": {"type": "string"}},
+        "out": {"type": "array", "items": {"type": "string"}},
+        "third_parties": {"type": "array", "items": {"type": "string"}},
+        "never": {"type": "array", "items": {"type": "string"}},
+        "tools": {
+          "type": "object",
+          "properties": {
+            "run_scan": {"type": "boolean"},
+            "run_attack_check": {"type": "boolean"},
+            "get_approvals": {"type": "boolean"}
+          },
+          "required": ["run_scan", "run_attack_check", "get_approvals"],
+          "additionalProperties": false
+        },
+        "logged_in_visit": {"type": "boolean"},
+        "admin_slot": {"enum": ["a", "b", null]},
+        "direct_requests": {
+          "type": "object",
+          "properties": {"allowed": {"type": "boolean"}, "max": {"type": ["integer", "null"]}},
+          "required": ["allowed", "max"],
+          "additionalProperties": false
+        },
+        "marker": {"type": ["string", "null"]},
+        "boundaries": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+        "window": {
+          "type": "object",
+          "properties": {"from": {"type": ["string", "null"]}, "to": {"type": ["string", "null"]}},
+          "required": ["from", "to"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "app",
+        "confirmed",
+        "in",
+        "out",
+        "third_parties",
+        "never",
+        "tools",
+        "logged_in_visit",
+        "admin_slot",
+        "direct_requests",
+        "marker",
+        "boundaries",
+        "window"
+      ],
+      "additionalProperties": false
+    },
+    "filters": {
+      "type": "object",
+      "properties": {
+        "target": {"enum": ["web", "api", "mobile", "server", "code", "cloud"]},
+        "access": {"type": "array", "items": {"enum": ["user1", "user2", "admin", "source", "serverlogin"]}},
+        "push": {"enum": ["look", "marker", "attack"]},
+        "features": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "signin",
+              "payments",
+              "uploads",
+              "ugc",
+              "ai",
+              "webhooks",
+              "adminpanel",
+              "teams",
+              "publicapi",
+              "email"
+            ]
+          }
+        },
+        "stack": {"type": "array", "items": {"type": "string"}, "maxItems": 2},
+        "compliance": {"type": "array", "items": {"enum": ["gdpr", "pci", "hipaa", "coppa"]}}
+      },
+      "required": ["target", "access", "push", "features", "stack", "compliance"],
+      "additionalProperties": false
+    },
+    "not_tested": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"what": {"type": "string"}, "why": {"type": "string"}},
+        "required": ["what", "why"],
+        "additionalProperties": false
+      }
+    },
+    "evidence_ids": {
+      "type": "object",
+      "properties": {
+        "issue_ids": {"type": "array", "items": {"type": "integer"}},
+        "scan_ids": {"type": "array", "items": {"type": "integer"}}
+      },
+      "required": ["issue_ids", "scan_ids"],
+      "additionalProperties": false
+    },
+    "specialists": {
+      "type": "object",
+      "properties": {
+        "4a": {
+          "type": "object",
+          "properties": {
+            "run": {"type": "boolean"},
+            "items": {"type": "array", "items": {"type": "string"}},
+            "why": {"type": ["string", "null"]}
+          },
+          "required": ["run", "items", "why"],
+          "additionalProperties": false
+        },
+        "4b": {
+          "type": "object",
+          "properties": {
+            "run": {"type": "boolean"},
+            "items": {"type": "array", "items": {"type": "string"}},
+            "why": {"type": ["string", "null"]}
+          },
+          "required": ["run", "items", "why"],
+          "additionalProperties": false
+        },
+        "4c": {
+          "type": "object",
+          "properties": {
+            "run": {"type": "boolean"},
+            "items": {"type": "array", "items": {"type": "string"}},
+            "why": {"type": ["string", "null"]}
+          },
+          "required": ["run", "items", "why"],
+          "additionalProperties": false
+        },
+        "4d": {
+          "type": "object",
+          "properties": {
+            "run": {"type": "boolean"},
+            "items": {"type": "array", "items": {"type": "string"}},
+            "why": {"type": ["string", "null"]}
+          },
+          "required": ["run", "items", "why"],
+          "additionalProperties": false
+        },
+        "4e": {
+          "type": "object",
+          "properties": {
+            "run": {"type": "boolean"},
+            "items": {"type": "array", "items": {"type": "string"}},
+            "why": {"type": ["string", "null"]}
+          },
+          "required": ["run", "items", "why"],
+          "additionalProperties": false
+        },
+        "4f": {
+          "type": "object",
+          "properties": {
+            "run": {"type": "boolean"},
+            "items": {"type": "array", "items": {"type": "string"}},
+            "why": {"type": ["string", "null"]}
+          },
+          "required": ["run", "items", "why"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["4a", "4b", "4c", "4d", "4e", "4f"],
+      "additionalProperties": false
+    },
+    "specialist": {
+      "type": "object",
+      "properties": {
+        "step": {"enum": ["4a", "4b", "4c", "4d", "4e", "4f"]},
+        "scope": {"$ref": "#/$defs/scope"},
+        "filters": {"$ref": "#/$defs/filters"},
+        "input_from_step_3": {
+          "type": "object",
+          "properties": {
+            "covered": {"type": "array", "items": {"type": "string"}},
+            "not_reached": {"type": "array", "items": {"type": "string"}}
+          },
+          "required": ["covered", "not_reached"],
+          "additionalProperties": false
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {"type": "string"},
+              "claim": {"type": "string"},
+              "location": {"type": "string"},
+              "sent": {"type": "string"},
+              "came_back": {"type": "string", "maxLength": 300},
+              "clean_checks": {"type": "array", "items": {"type": "string"}},
+              "would_disprove": {"type": "string"},
+              "severity": {"$ref": "#/$defs/severity"},
+              "evidence_ids": {"$ref": "#/$defs/evidence_ids"}
+            },
+            "required": [
+              "id",
+              "claim",
+              "location",
+              "sent",
+              "came_back",
+              "clean_checks",
+              "would_disprove",
+              "severity",
+              "evidence_ids"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 9
+        },
+        "not_tested": {"$ref": "#/$defs/not_tested"},
+        "seen_out_of_scope": {"type": "array", "items": {"type": "string"}},
+        "scans_started": {"type": "array", "items": {"type": "integer"}}
+      },
+      "required": [
+        "step",
+        "scope",
+        "filters",
+        "input_from_step_3",
+        "candidates",
+        "not_tested",
+        "seen_out_of_scope",
+        "scans_started"
+      ],
+      "additionalProperties": false
+    },
+    "issue_ref": {
+      "type": "object",
+      "properties": {
+        "id": {"type": ["integer", "null"]},
+        "code": {"type": ["string", "null"]},
+        "location": {"type": "string"}
+      },
+      "required": ["id", "code", "location"],
+      "additionalProperties": false
+    },
+    "real_here": {
+      "type": "object",
+      "properties": {
+        "evidence": {"type": "string", "maxLength": 300},
+        "verdict": {"enum": ["real", "not_real", "unsure"]},
+        "why": {"type": "string"}
+      },
+      "required": ["evidence", "verdict", "why"],
+      "additionalProperties": false
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"file": {"type": "string"}, "lines": {"type": "string"}, "what": {"type": "string"}},
+        "required": ["file", "lines", "what"],
+        "additionalProperties": false
+      }
+    },
+    "tests": {
+      "type": "object",
+      "properties": {
+        "added": {"type": "array", "items": {"type": "string"}},
+        "failed_before_fix": {"type": ["boolean", "null"]},
+        "ran": {"type": "array", "items": {"type": "string"}},
+        "passed": {"type": ["boolean", "null"]}
+      },
+      "required": ["added", "failed_before_fix", "ran", "passed"],
+      "additionalProperties": false
+    },
+    "file_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"file": {"type": "string"}, "findings": {"type": "integer"}},
+        "required": ["file", "findings"],
+        "additionalProperties": false
+      }
+    },
+    "variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "place": {"type": "string"},
+          "result": {"enum": ["fixed", "already_safe", "left"]}
+        },
+        "required": ["place", "result"],
+        "additionalProperties": false
+      }
+    },
+    "re_check": {
+      "type": "object",
+      "properties": {
+        "how": {"enum": ["run_scan", "preview", "after_deploy", "not_needed"]},
+        "scan_id": {"type": ["integer", "null"]},
+        "issue_status": {"enum": ["fixed", "open", "not_run"]}
+      },
+      "required": ["how", "scan_id", "issue_status"],
+      "additionalProperties": false
+    },
+    "app_ref": {
+      "type": "object",
+      "properties": {"id": {"type": "integer"}, "name": {"type": "string"}},
+      "required": ["id", "name"],
+      "additionalProperties": false
+    },
+    "issue_lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "integer"},
+          "code": {"type": ["string", "null"]},
+          "severity": {"$ref": "#/$defs/severity"},
+          "title": {"type": "string"}
+        },
+        "required": ["id", "code", "severity", "title"],
+        "additionalProperties": false
+      },
+      "maxItems": 30
+    }
+  },
+  "steps": {
+    "1": {
+      "title": "Scope",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "1"},
+          "scope": {"$ref": "#/$defs/scope"},
+          "filters": {"$ref": "#/$defs/filters"}
+        },
+        "required": ["step", "scope", "filters"],
+        "additionalProperties": false
+      }
+    },
+    "2": {
+      "title": "Map",
+      "reads": {"1": ["scope.app", "scope.in", "scope.out", "scope.never", "filters"]},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "2"},
+          "scope": {"$ref": "#/$defs/scope"},
+          "filters": {"$ref": "#/$defs/filters"},
+          "stack": {
+            "type": "object",
+            "properties": {
+              "framework": {"type": ["string", "null"]},
+              "backend": {"type": ["string", "null"]},
+              "hosting": {"type": ["string", "null"]}
+            },
+            "required": ["framework", "backend", "hosting"],
+            "additionalProperties": false
+          },
+          "last_scan": {
+            "type": "object",
+            "properties": {
+              "scan_id": {"type": ["integer", "null"]},
+              "date": {"type": ["string", "null"]},
+              "stale": {"type": "boolean"}
+            },
+            "required": ["scan_id", "date", "stale"],
+            "additionalProperties": false
+          },
+          "entry_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {"type": "string"},
+                "address": {"type": "string"},
+                "inputs": {"type": "array", "items": {"type": "string"}},
+                "who": {"enum": ["signed_out", "user", "admin"]},
+                "source": {"type": "string"}
+              },
+              "required": ["method", "address", "inputs", "who", "source"],
+              "additionalProperties": false
+            },
+            "maxItems": 40
+          },
+          "sign_in": {
+            "type": "object",
+            "properties": {
+              "how": {"type": ["string", "null"]},
+              "roles": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["how", "roles"],
+            "additionalProperties": false
+          },
+          "protections": {
+            "type": "object",
+            "properties": {
+              "firewall": {"type": ["boolean", "null"]},
+              "headers": {"type": ["string", "null"]},
+              "csp": {"type": ["string", "null"]},
+              "cors": {"type": ["string", "null"]},
+              "rate_limits": {"type": ["string", "null"]}
+            },
+            "required": ["firewall", "headers", "csp", "cors", "rate_limits"],
+            "additionalProperties": false
+          },
+          "open_issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "integer"},
+                "code": {"type": "string"},
+                "severity": {"$ref": "#/$defs/severity"},
+                "confidence": {"enum": ["proven", "strong", "plausible", "weak"]},
+                "title": {"type": "string"}
+              },
+              "required": ["id", "code", "severity", "confidence", "title"],
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          },
+          "seen_out_of_scope": {"type": "array", "items": {"type": "string"}},
+          "not_mapped": {"$ref": "#/$defs/not_tested"},
+          "threat_model": {
+            "type": "object",
+            "properties": {
+              "who_can_reach": {"type": "array", "items": {"type": "string"}},
+              "worth_taking": {"type": "array", "items": {"type": "string"}},
+              "attack_paths": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+              "corrected_by_person": {"type": "boolean"}
+            },
+            "required": ["who_can_reach", "worth_taking", "attack_paths", "corrected_by_person"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "step",
+          "scope",
+          "filters",
+          "stack",
+          "last_scan",
+          "entry_points",
+          "sign_in",
+          "protections",
+          "open_issues",
+          "seen_out_of_scope",
+          "not_mapped",
+          "threat_model"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "3": {
+      "title": "Plan",
+      "reads": {"2": ["scope", "filters", "entry_points", "open_issues", "threat_model"]},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "3"},
+          "scope": {"$ref": "#/$defs/scope"},
+          "filters": {"$ref": "#/$defs/filters"},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "specialist": {"enum": ["4a", "4b", "4c", "4d", "4e", "4f"]},
+                "entry_point": {"type": "string"},
+                "suspicion": {"type": "string"},
+                "method": {
+                  "type": "object",
+                  "properties": {"kind": {"enum": ["a", "b", "c", "d", "e", "f"]}, "detail": {"type": "string"}},
+                  "required": ["kind", "detail"],
+                  "additionalProperties": false
+                },
+                "who": {"enum": ["agent", "person"]},
+                "shows_it_if": {"type": "string"}
+              },
+              "required": ["id", "specialist", "entry_point", "suspicion", "method", "who", "shows_it_if"],
+              "additionalProperties": false
+            },
+            "maxItems": 36
+          },
+          "specialists": {"$ref": "#/$defs/specialists"},
+          "not_tested": {"$ref": "#/$defs/not_tested"},
+          "approved": {
+            "type": "object",
+            "properties": {
+              "item_ids": {"type": "array", "items": {"type": "string"}},
+              "at": {"type": ["string", "null"]}
+            },
+            "required": ["item_ids", "at"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["step", "scope", "filters", "items", "specialists", "not_tested", "approved"],
+        "additionalProperties": false
+      }
+    },
+    "4a": {
+      "title": "Specialist",
+      "reads": {"3": ["scope", "filters", "items[].specialist", "approved"]},
+      "schema": {"$ref": "#/$defs/specialist"}
+    },
+    "4b": {
+      "title": "Specialist",
+      "reads": {"3": ["scope", "filters", "items[].specialist", "approved"]},
+      "schema": {"$ref": "#/$defs/specialist"}
+    },
+    "4c": {
+      "title": "Specialist",
+      "reads": {"3": ["scope", "filters", "items[].specialist", "approved"]},
+      "schema": {"$ref": "#/$defs/specialist"}
+    },
+    "4d": {
+      "title": "Specialist",
+      "reads": {"3": ["scope", "filters", "items[].specialist", "approved"]},
+      "schema": {"$ref": "#/$defs/specialist"}
+    },
+    "4e": {
+      "title": "Specialist",
+      "reads": {"3": ["scope", "filters", "items[].specialist", "approved"]},
+      "schema": {"$ref": "#/$defs/specialist"}
+    },
+    "4f": {
+      "title": "Specialist",
+      "reads": {"3": ["scope", "filters", "items[].specialist", "approved"]},
+      "schema": {"$ref": "#/$defs/specialist"}
+    },
+    "5": {
+      "title": "Verify",
+      "reads": {
+        "4a": [
+          "scope",
+          "filters",
+          "candidates[].claim",
+          "candidates[].location",
+          "candidates[].sent",
+          "candidates[].came_back",
+          "candidates[].clean_checks",
+          "candidates[].would_disprove",
+          "candidates[].severity",
+          "candidates[].evidence_ids",
+          "not_tested"
+        ],
+        "4b": [
+          "scope",
+          "filters",
+          "candidates[].claim",
+          "candidates[].location",
+          "candidates[].sent",
+          "candidates[].came_back",
+          "candidates[].clean_checks",
+          "candidates[].would_disprove",
+          "candidates[].severity",
+          "candidates[].evidence_ids",
+          "not_tested"
+        ],
+        "4c": [
+          "scope",
+          "filters",
+          "candidates[].claim",
+          "candidates[].location",
+          "candidates[].sent",
+          "candidates[].came_back",
+          "candidates[].clean_checks",
+          "candidates[].would_disprove",
+          "candidates[].severity",
+          "candidates[].evidence_ids",
+          "not_tested"
+        ],
+        "4d": [
+          "scope",
+          "filters",
+          "candidates[].claim",
+          "candidates[].location",
+          "candidates[].sent",
+          "candidates[].came_back",
+          "candidates[].clean_checks",
+          "candidates[].would_disprove",
+          "candidates[].severity",
+          "candidates[].evidence_ids",
+          "not_tested"
+        ],
+        "4e": [
+          "scope",
+          "filters",
+          "candidates[].claim",
+          "candidates[].location",
+          "candidates[].sent",
+          "candidates[].came_back",
+          "candidates[].clean_checks",
+          "candidates[].would_disprove",
+          "candidates[].severity",
+          "candidates[].evidence_ids",
+          "not_tested"
+        ],
+        "4f": [
+          "scope",
+          "filters",
+          "candidates[].claim",
+          "candidates[].location",
+          "candidates[].sent",
+          "candidates[].came_back",
+          "candidates[].clean_checks",
+          "candidates[].would_disprove",
+          "candidates[].severity",
+          "candidates[].evidence_ids",
+          "not_tested"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "5"},
+          "scope": {"$ref": "#/$defs/scope"},
+          "filters": {"$ref": "#/$defs/filters"},
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "claim": {"type": "string"},
+                "location": {"type": "string"},
+                "evidence_ids": {"$ref": "#/$defs/evidence_ids"},
+                "severity": {"$ref": "#/$defs/severity"},
+                "checks": {
+                  "type": "object",
+                  "properties": {
+                    "same_result": {"type": "string"},
+                    "harmless": {"type": "string"},
+                    "proof_items": {"type": "string"},
+                    "second_identity": {"type": "string"}
+                  },
+                  "required": ["same_result", "harmless", "proof_items", "second_identity"],
+                  "additionalProperties": false
+                },
+                "first_failing_item": {"enum": ["same_result", "harmless", "proof_items", "second_identity", null]},
+                "why": {"type": "string"},
+                "verdict": {"enum": ["confirmed", "unconfirmed", "dropped"]}
+              },
+              "required": [
+                "id",
+                "claim",
+                "location",
+                "evidence_ids",
+                "severity",
+                "checks",
+                "first_failing_item",
+                "why",
+                "verdict"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 3
+          },
+          "re_checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue_id": {"type": ["integer", "null"]},
+                "scan_id": {"type": ["integer", "null"]},
+                "result": {"type": "string"}
+              },
+              "required": ["issue_id", "scan_id", "result"],
+              "additionalProperties": false
+            }
+          },
+          "run_audit": {
+            "type": "object",
+            "properties": {
+              "scan_ids": {"type": "array", "items": {"type": "integer"}},
+              "all_on_this_app": {"type": "boolean"}
+            },
+            "required": ["scan_ids", "all_on_this_app"],
+            "additionalProperties": false
+          },
+          "not_tested": {"$ref": "#/$defs/not_tested"}
+        },
+        "required": ["step", "scope", "filters", "candidates", "re_checks", "run_audit", "not_tested"],
+        "additionalProperties": false
+      }
+    },
+    "6": {
+      "title": "Report",
+      "reads": {
+        "5": [
+          "scope",
+          "candidates[].claim",
+          "candidates[].evidence_ids",
+          "candidates[].verdict",
+          "run_audit",
+          "not_tested"
+        ],
+        "3": ["specialists"]
+      },
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "6"},
+          "scope": {"$ref": "#/$defs/scope"},
+          "summary": {"type": "string"},
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "title": {"type": "string"},
+                "severity": {"$ref": "#/$defs/severity"},
+                "location": {"type": "string"},
+                "code": {"type": ["string", "null"]},
+                "issue_id": {"type": ["integer", "null"]},
+                "sent": {"type": "string"},
+                "came_back": {"type": "string"},
+                "why_it_shows": {"type": "string"},
+                "fix": {"type": "string"},
+                "re_check": {"type": "string"}
+              },
+              "required": [
+                "id",
+                "title",
+                "severity",
+                "location",
+                "code",
+                "issue_id",
+                "sent",
+                "came_back",
+                "why_it_shows",
+                "fix",
+                "re_check"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "attack_paths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "finding_ids": {"type": "array", "items": {"type": "string"}},
+                "lets_someone": {"type": "string"}
+              },
+              "required": ["finding_ids", "lets_someone"],
+              "additionalProperties": false
+            }
+          },
+          "unconfirmed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {"id": {"type": "string"}, "missing": {"type": "string"}},
+              "required": ["id", "missing"],
+              "additionalProperties": false
+            }
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "specialists": {"$ref": "#/$defs/specialists"},
+              "tested": {"type": "array", "items": {"type": "string"}},
+              "not_tested": {"$ref": "#/$defs/not_tested"},
+              "did_not_run": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["specialists", "tested", "not_tested", "did_not_run"],
+            "additionalProperties": false
+          },
+          "clean_up": {
+            "type": "object",
+            "properties": {
+              "scans_started": {"type": "array", "items": {"type": "integer"}},
+              "left_by_person": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["scans_started", "left_by_person"],
+            "additionalProperties": false
+          },
+          "fix_lines": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": [
+          "step",
+          "scope",
+          "summary",
+          "findings",
+          "attack_paths",
+          "unconfirmed",
+          "coverage",
+          "clean_up",
+          "fix_lines"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "write": {
+      "title": "Check as you write",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "write"},
+          "fixed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {"type": "string"},
+                "file": {"type": "string"},
+                "line": {"type": ["integer", "null"]}
+              },
+              "required": ["code", "file", "line"],
+              "additionalProperties": false
+            }
+          },
+          "updated": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {"package": {"type": "string"}, "version": {"type": "string"}},
+              "required": ["package", "version"],
+              "additionalProperties": false
+            }
+          },
+          "left": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {"type": "string"},
+                "file": {"type": "string"},
+                "line": {"type": ["integer", "null"]},
+                "why": {"type": "string"}
+              },
+              "required": ["code", "file", "line", "why"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["step", "fixed", "updated", "left"],
+        "additionalProperties": false
+      }
+    },
+    "fix": {
+      "title": "Library: fix one finding",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "fix"},
+          "prompt": {"type": "string"},
+          "issue": {"$ref": "#/$defs/issue_ref"},
+          "real_here": {"$ref": "#/$defs/real_here"},
+          "branch": {"type": ["string", "null"]},
+          "changed": {"$ref": "#/$defs/changed"},
+          "tests": {"$ref": "#/$defs/tests"},
+          "file_checks": {"$ref": "#/$defs/file_checks"},
+          "variants": {"$ref": "#/$defs/variants"},
+          "re_check": {"$ref": "#/$defs/re_check"},
+          "left": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": [
+          "step",
+          "prompt",
+          "issue",
+          "real_here",
+          "branch",
+          "changed",
+          "tests",
+          "file_checks",
+          "variants",
+          "re_check",
+          "left",
+          "for_the_person"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "fix_secret": {
+      "title": "Library: fix a leaked key, rotation first",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "fix_secret"},
+          "prompt": {"type": "string"},
+          "issue": {"$ref": "#/$defs/issue_ref"},
+          "real_here": {"$ref": "#/$defs/real_here"},
+          "key": {
+            "type": "object",
+            "properties": {
+              "kind": {"type": "string"},
+              "masked": {"type": "string", "maxLength": 20},
+              "where": {"type": "array", "items": {"type": "string"}},
+              "in_history": {"type": ["boolean", "null"]},
+              "public_by_design": {"type": "boolean"}
+            },
+            "required": ["kind", "masked", "where", "in_history", "public_by_design"],
+            "additionalProperties": false
+          },
+          "rotation": {
+            "type": "object",
+            "properties": {
+              "done_by_person": {"type": "boolean"},
+              "at": {"type": ["string", "null"]},
+              "old_key_revoked": {"type": ["boolean", "null"]}
+            },
+            "required": ["done_by_person", "at", "old_key_revoked"],
+            "additionalProperties": false
+          },
+          "branch": {"type": ["string", "null"]},
+          "changed": {"$ref": "#/$defs/changed"},
+          "tests": {"$ref": "#/$defs/tests"},
+          "file_checks": {"$ref": "#/$defs/file_checks"},
+          "re_check": {"$ref": "#/$defs/re_check"},
+          "left": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": [
+          "step",
+          "prompt",
+          "issue",
+          "real_here",
+          "key",
+          "rotation",
+          "branch",
+          "changed",
+          "tests",
+          "file_checks",
+          "re_check",
+          "left",
+          "for_the_person"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "packages": {
+      "title": "Library: packages",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "packages"},
+          "prompt": {"type": "string"},
+          "packages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "registry": {"type": "string"},
+                "from": {"type": ["string", "null"]},
+                "to": {"type": ["string", "null"]},
+                "advisories": {"type": "integer"},
+                "advisories_left": {"type": "integer"},
+                "malicious": {"type": "boolean"},
+                "licence": {"type": ["string", "null"]},
+                "used_in": {"type": "array", "items": {"type": "string"}},
+                "reached": {"enum": ["yes", "no", "unknown"]},
+                "risks": {"type": "array", "items": {"type": "string"}},
+                "verdict": {"enum": ["take", "hold", "reject"]},
+                "why": {"type": "string"}
+              },
+              "required": [
+                "name",
+                "registry",
+                "from",
+                "to",
+                "advisories",
+                "advisories_left",
+                "malicious",
+                "licence",
+                "used_in",
+                "reached",
+                "risks",
+                "verdict",
+                "why"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "branch": {"type": ["string", "null"]},
+          "tests": {"$ref": "#/$defs/tests"},
+          "commands": {"type": "array", "items": {"type": "string"}},
+          "not_checked": {"$ref": "#/$defs/not_tested"}
+        },
+        "required": ["step", "prompt", "packages", "branch", "tests", "commands", "not_checked"],
+        "additionalProperties": false
+      }
+    },
+    "triage": {
+      "title": "Library: triage one alert",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "triage"},
+          "alert": {
+            "type": "object",
+            "properties": {
+              "id": {"type": ["integer", "null"]},
+              "kind": {"type": "string"},
+              "app_id": {"type": ["integer", "null"]},
+              "at": {"type": ["string", "null"]}
+            },
+            "required": ["id", "kind", "app_id", "at"],
+            "additionalProperties": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue_id": {"type": ["integer", "null"]},
+                "code": {"type": ["string", "null"]},
+                "severity": {"$ref": "#/$defs/severity"},
+                "confidence": {"enum": ["proven", "strong", "plausible", "weak", null]},
+                "evidence": {"type": "string", "maxLength": 300},
+                "cause": {"type": "string"},
+                "verdict": {"enum": ["act_now", "this_week", "expected", "false_alarm", "unsure"]},
+                "next": {"type": "string"}
+              },
+              "required": ["issue_id", "code", "severity", "confidence", "evidence", "cause", "verdict", "next"],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          },
+          "proposed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue_id": {"type": "integer"},
+                "status": {"enum": ["ignored", "expected", "snoozed"]},
+                "reason": {"type": "string"},
+                "person_said_yes": {"type": "boolean"}
+              },
+              "required": ["issue_id", "status", "reason", "person_said_yes"],
+              "additionalProperties": false
+            }
+          },
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "alert", "items", "proposed", "for_the_person"],
+        "additionalProperties": false
+      }
+    },
+    "changes": {
+      "title": "Library: what changed since the last scan",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "changes"},
+          "app": {"$ref": "#/$defs/app_ref"},
+          "compared": {
+            "type": "object",
+            "properties": {"before": {"type": ["integer", "null"]}, "after": {"type": ["integer", "null"]}},
+            "required": ["before", "after"],
+            "additionalProperties": false
+          },
+          "new": {"$ref": "#/$defs/issue_lines"},
+          "fixed": {"$ref": "#/$defs/issue_lines"},
+          "came_back": {"$ref": "#/$defs/issue_lines"},
+          "scores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "group": {"type": "string"},
+                "before": {"type": ["integer", "null"]},
+                "after": {"type": ["integer", "null"]}
+              },
+              "required": ["group", "before", "after"],
+              "additionalProperties": false
+            }
+          },
+          "causes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "change": {"type": "string"},
+                "evidence": {"type": "string"},
+                "issue_ids": {"type": "array", "items": {"type": "integer"}},
+                "sure": {"enum": ["shown", "likely", "guess"]}
+              },
+              "required": ["change", "evidence", "issue_ids", "sure"],
+              "additionalProperties": false
+            },
+            "maxItems": 5
+          },
+          "not_compared": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "app", "compared", "new", "fixed", "came_back", "scores", "causes", "not_compared"],
+        "additionalProperties": false
+      }
+    },
+    "weekly": {
+      "title": "Library: weekly security summary",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "weekly"},
+          "period": {
+            "type": "object",
+            "properties": {"from": {"type": "string"}, "to": {"type": "string"}},
+            "required": ["from", "to"],
+            "additionalProperties": false
+          },
+          "apps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "integer"},
+                "name": {"type": "string"},
+                "scans": {"type": "integer"},
+                "new": {"type": "integer"},
+                "fixed": {"type": "integer"},
+                "open_critical": {"type": "integer"},
+                "open_medium": {"type": "integer"},
+                "score_change": {"type": ["string", "null"]}
+              },
+              "required": ["id", "name", "scans", "new", "fixed", "open_critical", "open_medium", "score_change"],
+              "additionalProperties": false
+            }
+          },
+          "alerts": {
+            "type": "object",
+            "properties": {
+              "total": {"type": "integer"},
+              "not_looked_at": {"type": "integer"},
+              "delivery_errors": {"type": "integer"}
+            },
+            "required": ["total", "not_looked_at", "delivery_errors"],
+            "additionalProperties": false
+          },
+          "packages_to_update": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "to": {"type": ["string", "null"]},
+                "exploited": {"type": "boolean"}
+              },
+              "required": ["name", "to", "exploited"],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          },
+          "expiring": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {"what": {"type": "string"}, "days": {"type": "integer"}},
+              "required": ["what", "days"],
+              "additionalProperties": false
+            }
+          },
+          "first_actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue_id": {"type": ["integer", "null"]},
+                "what": {"type": "string"},
+                "why": {"type": "string"}
+              },
+              "required": ["issue_id", "what", "why"],
+              "additionalProperties": false
+            },
+            "maxItems": 5
+          },
+          "not_covered": {"$ref": "#/$defs/not_tested"}
+        },
+        "required": ["step", "period", "apps", "alerts", "packages_to_update", "expiring", "first_actions", "not_covered"],
+        "additionalProperties": false
+      }
+    },
+    "compliance": {
+      "title": "Library: code and settings that conflict with a rule",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "compliance"},
+          "prompt": {"type": "string"},
+          "rule": {"enum": ["gdpr", "pci", "hipaa", "coppa"]},
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "what": {"type": "string"},
+                "location": {"type": "string"},
+                "evidence": {"type": "string", "maxLength": 300},
+                "source": {"enum": ["code", "setting", "secflash"]},
+                "issue_ids": {"type": "array", "items": {"type": "integer"}},
+                "fix": {"type": "string"}
+              },
+              "required": ["id", "what", "location", "evidence", "source", "issue_ids", "fix"],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "looked_at": {"type": "array", "items": {"type": "string"}},
+          "not_checked": {"$ref": "#/$defs/not_tested"}
+        },
+        "required": ["step", "prompt", "rule", "conflicts", "looked_at", "not_checked"],
+        "additionalProperties": false
+      }
+    },
+    "review": {
+      "title": "Library: second reviewer for a change",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "review"},
+          "prompt": {"type": "string"},
+          "change": {
+            "type": "object",
+            "properties": {
+              "base": {"type": "string"},
+              "head": {"type": "string"},
+              "files": {"type": "integer"},
+              "ticket": {"type": ["string", "null"]},
+              "fixes_issue": {"type": ["integer", "null"]}
+            },
+            "required": ["base", "head", "files", "ticket", "fixes_issue"],
+            "additionalProperties": false
+          },
+          "rules_read": {"type": "array", "items": {"type": "string"}},
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "kind": {"enum": ["security", "shape", "rule", "ticket"]},
+                "file": {"type": "string"},
+                "lines": {"type": "string"},
+                "evidence": {"type": "string", "maxLength": 300},
+                "rule": {"type": ["string", "null"]},
+                "code": {"type": ["string", "null"]},
+                "severity": {"$ref": "#/$defs/severity"},
+                "verdict": {"enum": ["confirmed", "unsure"]}
+              },
+              "required": ["id", "kind", "file", "lines", "evidence", "rule", "code", "severity", "verdict"],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          },
+          "file_checks": {"$ref": "#/$defs/file_checks"},
+          "rounds": {
+            "type": "object",
+            "properties": {"done": {"type": "integer"}, "cap": {"type": "integer"}},
+            "required": ["done", "cap"],
+            "additionalProperties": false
+          },
+          "verdict": {"enum": ["approve", "changes_needed", "cannot_review"]},
+          "not_checked": {"$ref": "#/$defs/not_tested"}
+        },
+        "required": ["step", "prompt", "change", "rules_read", "findings", "file_checks", "rounds", "verdict", "not_checked"],
+        "additionalProperties": false
+      }
+    },
+    "gate": {
+      "title": "Library: merge gate",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "gate"},
+          "prompt": {"type": "string"},
+          "change": {
+            "type": "object",
+            "properties": {
+              "branch": {"type": "string"},
+              "pull_request": {"type": ["string", "null"]},
+              "commit": {"type": "string"}
+            },
+            "required": ["branch", "pull_request", "commit"],
+            "additionalProperties": false
+          },
+          "threshold": {"enum": ["critical", "medium"]},
+          "blocking": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue_id": {"type": ["integer", "null"]},
+                "code": {"type": ["string", "null"]},
+                "severity": {"$ref": "#/$defs/severity"},
+                "location": {"type": "string"},
+                "source": {"enum": ["preview_scan", "check_file", "ci_run", "review"]}
+              },
+              "required": ["issue_id", "code", "severity", "location", "source"],
+              "additionalProperties": false
+            }
+          },
+          "cleared": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issue_id": {"type": ["integer", "null"]},
+                "code": {"type": ["string", "null"]},
+                "how": {"enum": ["rescan", "check_file"]},
+                "scan_id": {"type": ["integer", "null"]},
+                "commit": {"type": "string"}
+              },
+              "required": ["issue_id", "code", "how", "scan_id", "commit"],
+              "additionalProperties": false
+            }
+          },
+          "status": {"enum": ["blocked", "clear", "not_run"]},
+          "draft": {
+            "type": "object",
+            "properties": {"url": {"type": ["string", "null"]}, "opened": {"type": "boolean"}},
+            "required": ["url", "opened"],
+            "additionalProperties": false
+          },
+          "scans_started": {"type": "array", "items": {"type": "integer"}},
+          "not_checked": {"$ref": "#/$defs/not_tested"}
+        },
+        "required": ["step", "prompt", "change", "threshold", "blocking", "cleared", "status", "draft", "scans_started", "not_checked"],
+        "additionalProperties": false
+      }
+    },
+    "design": {
+      "title": "Library: security review of a plan or design",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "design"},
+          "prompt": {"type": "string"},
+          "document": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "kind": {"enum": ["plan", "design"]},
+              "sections": {"type": "integer"}
+            },
+            "required": ["name", "kind", "sections"],
+            "additionalProperties": false
+          },
+          "touches": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "signin",
+                "access",
+                "payments",
+                "personal_data",
+                "uploads",
+                "webhooks",
+                "ai",
+                "secrets",
+                "outside_requests",
+                "admin"
+              ]
+            }
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "section": {"type": "string"},
+                "gap": {"type": "string"},
+                "control": {"type": "string"},
+                "source": {"enum": ["project_rule", "secflash_issue", "secflash_code", "stack"]},
+                "ref": {"type": ["string", "null"]},
+                "must": {"type": "boolean"}
+              },
+              "required": ["id", "section", "gap", "control", "source", "ref", "must"],
+              "additionalProperties": false
+            },
+            "maxItems": 15
+          },
+          "related_issues": {"type": "array", "items": {"type": "integer"}},
+          "questions": {"type": "array", "items": {"type": "string"}, "maxItems": 5},
+          "not_checked": {"$ref": "#/$defs/not_tested"}
+        },
+        "required": ["step", "prompt", "document", "touches", "requirements", "related_issues", "questions", "not_checked"],
+        "additionalProperties": false
+      }
+    },
+    "agent_setup": {
+      "title": "Library: the coding agent's own setup",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "agent_setup"},
+          "prompt": {"type": "string"},
+          "clients": {"type": "array", "items": {"type": "string"}},
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {"type": "string"},
+                "kind": {"enum": ["instructions", "settings", "mcp", "skill", "hook", "rules", "agent", "command"]},
+                "scope": {"enum": ["project", "user"]},
+                "action": {"enum": ["read", "added", "updated", "unchanged"]}
+              },
+              "required": ["path", "kind", "scope", "action"],
+              "additionalProperties": false
+            }
+          },
+          "servers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {"type": "string"},
+                "source": {"type": "string"},
+                "transport": {"enum": ["stdio", "http", "unknown"]},
+                "tools": {"type": ["integer", "null"]},
+                "fingerprint": {"type": ["string", "null"], "maxLength": 40},
+                "status": {"enum": ["new", "same", "changed", "not_connected"]},
+                "approved": {"type": ["boolean", "null"]}
+              },
+              "required": ["name", "source", "transport", "tools", "fingerprint", "status", "approved"],
+              "additionalProperties": false
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "file": {"type": "string"},
+                "position": {"type": "string"},
+                "kind": {
+                  "enum": [
+                    "hidden_characters",
+                    "fetch_and_run",
+                    "widens_permissions",
+                    "instruction_to_model",
+                    "description_changed",
+                    "unreviewed",
+                    "secret_in_config",
+                    "guard_gap"
+                  ]
+                },
+                "evidence": {"type": "string", "maxLength": 300},
+                "fix": {"type": "string"}
+              },
+              "required": ["id", "file", "position", "kind", "evidence", "fix"],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "case": {"type": "string"},
+                "expected": {"enum": ["blocked", "asked", "allowed"]},
+                "got": {"enum": ["blocked", "asked", "allowed", "not_run"]}
+              },
+              "required": ["case", "expected", "got"],
+              "additionalProperties": false
+            }
+          },
+          "not_checked": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "prompt", "clients", "files", "servers", "findings", "tests", "not_checked", "for_the_person"],
+        "additionalProperties": false
+      }
+    },
+    "local_loop": {
+      "title": "Library: scan the local app, fix, scan again",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "local_loop"},
+          "prompt": {"type": "string"},
+          "local": {
+            "type": "object",
+            "properties": {
+              "address": {"type": "string"},
+              "build": {"enum": ["production", "development"]},
+              "started_by": {"enum": ["person", "agent", "already_running"]}
+            },
+            "required": ["address", "build", "started_by"],
+            "additionalProperties": false
+          },
+          "preview": {
+            "type": "object",
+            "properties": {
+              "url": {"type": ["string", "null"]},
+              "preview_app_id": {"type": ["integer", "null"]},
+              "preview_status": {"type": ["string", "null"]}
+            },
+            "required": ["url", "preview_app_id", "preview_status"],
+            "additionalProperties": false
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "source": {"enum": ["local_look", "check_file", "preview_scan"]},
+                "code": {"type": ["string", "null"]},
+                "issue_id": {"type": ["integer", "null"]},
+                "where": {"type": "string"},
+                "evidence": {"type": "string", "maxLength": 300},
+                "status": {"enum": ["fixed", "open", "left"]}
+              },
+              "required": ["id", "source", "code", "issue_id", "where", "evidence", "status"],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "changed": {"$ref": "#/$defs/changed"},
+          "file_checks": {"$ref": "#/$defs/file_checks"},
+          "rounds": {"type": "integer"},
+          "scans_started": {"type": "array", "items": {"type": "integer"}},
+          "not_checked": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "prompt", "local", "preview", "findings", "changed", "file_checks", "rounds", "scans_started", "not_checked", "for_the_person"],
+        "additionalProperties": false
+      }
+    },
+    "audit": {
+      "title": "Library: files, settings and records checked against known faults",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "audit"},
+          "prompt": {"type": "string"},
+          "app_id": {"type": ["integer", "null"]},
+          "looked_at": {"type": "array", "items": {"type": "string"}},
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "what": {"type": "string"},
+                "location": {"type": "string"},
+                "evidence": {"type": "string", "maxLength": 300},
+                "severity": {"$ref": "#/$defs/severity"},
+                "source": {"enum": ["secflash", "file", "setting", "record", "log"]},
+                "issue_ids": {"type": "array", "items": {"type": "integer"}},
+                "verdict": {"enum": ["confirmed", "not_deployed", "drifted", "false_alarm", "unsure"]},
+                "fix": {"type": "string"}
+              },
+              "required": ["id", "what", "location", "evidence", "severity", "source", "issue_ids", "verdict", "fix"],
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          },
+          "branch": {"type": ["string", "null"]},
+          "changed": {"$ref": "#/$defs/changed"},
+          "not_checked": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "prompt", "app_id", "looked_at", "findings", "branch", "changed", "not_checked", "for_the_person"],
+        "additionalProperties": false
+      }
+    },
+    "change": {
+      "title": "Library: a change to a live system, shown, approved, tested first and verified",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "change"},
+          "prompt": {"type": "string"},
+          "app_id": {"type": ["integer", "null"]},
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {"type": "string"},
+                "what": {"type": "string"},
+                "where": {"type": "string"},
+                "command": {"type": "string"},
+                "undo": {"type": "string"},
+                "tested_first": {"type": "string"},
+                "person_said_yes": {"type": "boolean"},
+                "applied_by": {"enum": ["agent", "person", "not_applied"]},
+                "took_effect": {"enum": ["verified", "not_verified", "failed", "not_applied"]},
+                "evidence": {"type": "string", "maxLength": 300}
+              },
+              "required": ["id", "what", "where", "command", "undo", "tested_first", "person_said_yes", "applied_by", "took_effect", "evidence"],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          },
+          "record": {
+            "type": "object",
+            "properties": {
+              "file": {"type": ["string", "null"]},
+              "approved_by_person": {"type": "boolean"}
+            },
+            "required": ["file", "approved_by_person"],
+            "additionalProperties": false
+          },
+          "left": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "prompt", "app_id", "changes", "record", "left", "for_the_person"],
+        "additionalProperties": false
+      }
+    },
+    "monitors": {
+      "title": "Library: uptime monitors and browser checks",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "monitors"},
+          "prompt": {"type": "string"},
+          "monitors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "app_id": {"type": ["integer", "null"]},
+                "name": {"type": "string"},
+                "address": {"type": ["string", "null"]},
+                "kind": {"enum": ["uptime", "browser"]},
+                "state": {"enum": ["up", "down", "pending", "failing", "not_run"]},
+                "added_now": {"type": "boolean"},
+                "last_30_days": {"type": ["string", "null"]},
+                "evidence": {"type": "string", "maxLength": 300}
+              },
+              "required": ["app_id", "name", "address", "kind", "state", "added_now", "last_30_days", "evidence"],
+              "additionalProperties": false
+            },
+            "maxItems": 20
+          },
+          "browser_check": {
+            "type": ["object", "null"],
+            "properties": {
+              "file": {"type": ["string", "null"]},
+              "steps": {"type": "array", "items": {"type": "string"}},
+              "schedule": {"type": ["string", "null"]},
+              "alert": {"type": ["string", "null"]},
+              "last_result": {"enum": ["ok", "failed", "error", "not_run"]}
+            },
+            "required": ["file", "steps", "schedule", "alert", "last_result"],
+            "additionalProperties": false
+          },
+          "not_checked": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "prompt", "monitors", "browser_check", "not_checked", "for_the_person"],
+        "additionalProperties": false
+      }
+    },
+    "campaign": {
+      "title": "Library: one fix for a group of related findings, and a rule that catches the pattern",
+      "reads": {},
+      "schema": {
+        "type": "object",
+        "properties": {
+          "step": {"const": "campaign"},
+          "prompt": {"type": "string"},
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {"type": "string"},
+                "why_together": {"type": "string"},
+                "issue_ids": {"type": "array", "items": {"type": "integer"}},
+                "fixed": {"type": "array", "items": {"type": "integer"}},
+                "skipped": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {"issue_id": {"type": "integer"}, "why": {"type": "string"}},
+                    "required": ["issue_id", "why"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["code", "why_together", "issue_ids", "fixed", "skipped"],
+              "additionalProperties": false
+            },
+            "maxItems": 10
+          },
+          "branch": {"type": ["string", "null"]},
+          "changed": {"$ref": "#/$defs/changed"},
+          "tests": {"$ref": "#/$defs/tests"},
+          "file_checks": {"$ref": "#/$defs/file_checks"},
+          "re_check": {"$ref": "#/$defs/re_check"},
+          "rule": {
+            "type": "object",
+            "properties": {
+              "file": {"type": ["string", "null"]},
+              "kind": {"enum": ["opengrep", "semgrep", "linter", "none"]},
+              "matches_before": {"type": ["boolean", "null"]},
+              "matches_after": {"type": ["boolean", "null"]}
+            },
+            "required": ["file", "kind", "matches_before", "matches_after"],
+            "additionalProperties": false
+          },
+          "left": {"$ref": "#/$defs/not_tested"},
+          "for_the_person": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["step", "prompt", "groups", "branch", "changed", "tests", "file_checks", "re_check", "rule", "left", "for_the_person"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

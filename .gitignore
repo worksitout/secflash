@@ -1,0 +1,25 @@
+# Local files that never go in git: secrets, envs, build output, caches.
+.env
+.env.dev
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+web/dist/
+web/dist-demo/
+web/dist-docs/
+# The VS Code add-on's build output, packed files and the test copy of VS Code
+editor/vscode/node_modules/
+editor/vscode/out/
+editor/vscode/.vscode-test/
+editor/vscode/*.vsix
+*.log
+/data/
+*.egg-info/
+infra/backup/backup.env
+infra/diun/diun.env
+# MITRE ATT&CK data file (55 MB), downloaded only to run core.codes.attack_check
+enterprise-attack*.json

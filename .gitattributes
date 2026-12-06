@@ -1,0 +1,15 @@
+# Line endings: shell scripts stay LF on every checkout, so install.sh and update.sh run in WSL
+# and on a Mac from a folder cloned with Git for Windows. Used by: git.
+*.sh text eol=lf
+# The retire.js data file is checked against a SHA-256 (tests/test_code_libs.py): no line-ending
+# changes, on any checkout.
+worker/data/retirejs/jsrepository.json -text
+# The library call lists are checked against SHA-256s (tests/test_model_data.py): same bytes on
+# every checkout.
+worker/data/models/* -text
+# The MCP tool text rules (Cisco MCP Scanner, Apache-2.0) are checked against SHA-256s
+# (tests/test_code_mcp_text.py): same bytes on every checkout.
+worker/data/mcp-yara/* -text
+# The malware watch rules (ReversingLabs, MIT) are checked against SHA-256s
+# (tests/test_malware_scan.py): same bytes on every checkout.
+worker/data/malware-yara/** -text

@@ -1,0 +1,4 @@
+# Tags for the manual, attack-style known-exploited check only (worker/jobs/security/kev_check.py).
+# The owner approved `kev` on 2026-11-07 under rule 15, for this path and no other: started by a
+# person in the dashboard, never on a schedule, never over MCP. See README.md.
+kev

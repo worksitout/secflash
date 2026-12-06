@@ -1,0 +1,65 @@
+# SecFlash's own Opengrep rule for Crystal on the web (Kemal, Lucky, Amber):
+# request data followed to the address of an outgoing request.
+# SPDX-License-Identifier: MIT. Written from the Crystal standard library docs (HTTP::Client) and
+# the Crest and Halite docs, and our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cr-ssrf
+    languages: [crystal]
+    severity: ERROR
+    message: Request data reaches the address of an outgoing request.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Kemal: what the request carries, read through the handler's context (env.params.query...).
+      - pattern: $ENV.params.query
+      - pattern: $ENV.params.body
+      - pattern: $ENV.params.json
+      - pattern: $ENV.params.url
+      - pattern: $ENV.request.headers
+      - pattern: $ENV.request.cookies
+      - pattern: $ENV.request.body
+      - pattern: $ENV.request.query
+      - pattern: $ENV.request.query_params
+      - pattern: $ENV.request.form_params
+      # Lucky and Amber actions: the params object and the request's own parts.
+      - pattern: params.get(...)
+      - pattern: params.get?(...)
+      - pattern: params.nested(...)
+      - pattern: params.nested?(...)
+      - pattern: params.from_json
+      - pattern: params[...]
+      - pattern: request.headers
+      - pattern: request.body
+      - pattern: request.query_params
+    pattern-sanitizers:
+      - pattern: $X.to_i
+      - pattern: $X.to_i64
+      - pattern: URI.encode_path(...)
+      - pattern: URI.encode_path_segment(...)
+      - pattern: URI.encode_www_form(...)
+    pattern-sinks:
+      # The address, the first argument (after the method for exec and Crest::Request).
+      - patterns:
+          - pattern-either:
+              - pattern: HTTP::Client.get($U, ...)
+              - pattern: HTTP::Client.post($U, ...)
+              - pattern: HTTP::Client.put($U, ...)
+              - pattern: HTTP::Client.patch($U, ...)
+              - pattern: HTTP::Client.delete($U, ...)
+              - pattern: HTTP::Client.head($U, ...)
+              - pattern: HTTP::Client.new($U, ...)
+              - pattern: HTTP::Client.exec($M, $U, ...)
+              - pattern: Crest.get($U, ...)
+              - pattern: Crest.post($U, ...)
+              - pattern: Crest.put($U, ...)
+              - pattern: Crest.patch($U, ...)
+              - pattern: Crest.delete($U, ...)
+              - pattern: 'Crest::Request.new($M, $U, ...)'
+              - pattern: Halite.get($U, ...)
+              - pattern: Halite.post($U, ...)
+              - pattern: Halite.put($U, ...)
+              - pattern: Halite.delete($U, ...)
+          - focus-metavariable: $U

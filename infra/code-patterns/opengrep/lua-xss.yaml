@@ -1,0 +1,78 @@
+# SecFlash's own Opengrep rule for Lua on the web (OpenResty, Lapis, Kong and APISIX plugins,
+# LuCI): request data followed to an HTML response.
+# SPDX-License-Identifier: MIT. Written from lua-nginx-module's README, the Lapis, Kong and APISIX
+# docs and our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-lua-xss
+    languages: [lua]
+    severity: ERROR
+    message: Request data reaches an HTML response.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # OpenResty (lua-nginx-module): the query, the form, the headers, the body and the
+      # request's own variables.
+      - pattern: ngx.req.get_uri_args(...)
+      - pattern: ngx.req.get_post_args(...)
+      - pattern: ngx.req.get_headers(...)
+      - pattern: ngx.req.get_body_data(...)
+      - pattern: ngx.req.raw_header(...)
+      - patterns:
+          - pattern: ngx.var.$NAME
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: ^(?:arg_\w+|args|query_string|request_uri|uri|document_uri|request_body|http_\w+|cookie_\w+)$
+      # Lapis: an action's self.params, the request's own tables and its cookies.
+      - pattern: self.params
+      - pattern: self.req.params_get
+      - pattern: self.req.params_post
+      - pattern: self.req.headers
+      - pattern: self.cookies
+      # Kong's plugin kit and Apache APISIX.
+      - patterns:
+          - pattern: kong.request.$GET(...)
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^get_(?:query|query_arg|body|raw_body|header|headers|path|raw_path|raw_query|path_with_query|uri_captures)$
+      - patterns:
+          - pattern: core.request.$GET(...)
+          - metavariable-regex:
+              metavariable: $GET
+              regex: ^(?:get_uri_args|get_post_args|get_body|header|headers|get_request_body_table)$
+      # LuCI (OpenWrt's web pages).
+      - pattern: luci.http.formvalue(...)
+      - pattern: luci.http.content(...)
+      - pattern: http.formvalue(...)
+    pattern-sanitizers:
+      # A number read out of the text.
+      - pattern: tonumber(...)
+      - pattern: math.floor(...)
+      # Escaped for HTML (ngx.escape_uri is for addresses, not pages, so it is not here).
+      - pattern: escape(...)
+      - pattern: html_escape(...)
+      - pattern: escape_html(...)
+      - pattern: $M.html_escape(...)
+      - pattern: $M.escape_html(...)
+    pattern-sinks:
+      # Text printed after the response was set to HTML.
+      - patterns:
+          - pattern-either:
+              - pattern: ngx.say(..., $B, ...)
+              - pattern: ngx.print(..., $B, ...)
+          - pattern-either:
+              - pattern-inside: |
+                  ngx.header.content_type = $CT
+                  ...
+              - pattern-inside: |
+                  ngx.header["Content-Type"] = $CT
+                  ...
+              - pattern-inside: |
+                  ngx.header["content-type"] = $CT
+                  ...
+          - metavariable-regex:
+              metavariable: $CT
+              regex: (?i).*html
+          - focus-metavariable: $B

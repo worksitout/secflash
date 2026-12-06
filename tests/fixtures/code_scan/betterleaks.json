@@ -1,0 +1,91 @@
+[
+ {
+  "RuleID": "github-pat",
+  "Description": "GitHub Personal Access Token, risking unauthorized repository access.",
+  "StartLine": 1,
+  "EndLine": 1,
+  "StartColumn": 16,
+  "EndColumn": 55,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "Attributes": {
+   "git.author_email": "test@example.com",
+   "git.author_name": "Test",
+   "git.date": "2026-10-07T23:19:41Z",
+   "git.message": "first",
+   "git.sha": "4c660e49fd3e1a7b920de767b47edf2eaed2799e",
+   "path": "config.js"
+  },
+  "Tags": [],
+  "ValidationStatus": "valid",
+  "ValidationMeta": {
+   "name": "Test Person",
+   "scopes": "repo, workflow",
+   "username": "test-person"
+  },
+  "Fingerprint": "4c660e49fd3e1a7b920de767b47edf2eaed2799e:config.js:github-pat:1",
+  "File": "config.js",
+  "SymlinkFile": "",
+  "Commit": "4c660e49fd3e1a7b920de767b47edf2eaed2799e",
+  "Entropy": 0,
+  "Author": "Test",
+  "Email": "test@example.com",
+  "Date": "2026-10-07T23:19:41Z",
+  "Message": "first"
+ },
+ {
+  "RuleID": "github-pat",
+  "Description": "GitHub Personal Access Token, risking unauthorized repository access.",
+  "StartLine": 4,
+  "EndLine": 4,
+  "StartColumn": 9,
+  "EndColumn": 48,
+  "Match": "REDACTED",
+  "Secret": "REDACTED",
+  "Attributes": {
+   "git.author_email": "test@example.com",
+   "git.author_name": "Test",
+   "git.date": "2026-10-08T08:02:10Z",
+   "git.message": "second",
+   "git.sha": "9d1f0c2ab37e4f5a6b7c8d9e0f1a2b3c4d5e6f70",
+   "path": "scripts/seed.js"
+  },
+  "Tags": [],
+  "ValidationStatus": "invalid",
+  "ValidationReason": "Unauthorized",
+  "Fingerprint": "9d1f0c2ab37e4f5a6b7c8d9e0f1a2b3c4d5e6f70:scripts/seed.js:github-pat:4",
+  "File": "scripts/seed.js",
+  "SymlinkFile": "",
+  "Commit": "9d1f0c2ab37e4f5a6b7c8d9e0f1a2b3c4d5e6f70",
+  "Entropy": 0,
+  "Author": "Test",
+  "Email": "test@example.com",
+  "Date": "2026-10-08T08:02:10Z",
+  "Message": "second"
+ },
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 7,
+  "EndLine": 7,
+  "StartColumn": 1,
+  "EndColumn": 40,
+  "Match": "API_KEY = \"REDACTED\"",
+  "Secret": "REDACTED",
+  "Attributes": {
+   "confidence": "low",
+   "git.sha": "9d1f0c2ab37e4f5a6b7c8d9e0f1a2b3c4d5e6f70",
+   "path": "settings.py"
+  },
+  "Tags": [],
+  "Fingerprint": "9d1f0c2ab37e4f5a6b7c8d9e0f1a2b3c4d5e6f70:settings.py:generic-api-key:7",
+  "File": "settings.py",
+  "SymlinkFile": "",
+  "Commit": "9d1f0c2ab37e4f5a6b7c8d9e0f1a2b3c4d5e6f70",
+  "Entropy": 0,
+  "Author": "Test",
+  "Email": "test@example.com",
+  "Date": "2026-10-08T08:02:10Z",
+  "Message": "second"
+ }
+]

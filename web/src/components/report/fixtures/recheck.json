@@ -1,0 +1,623 @@
+{
+  "scan": {
+    "id": 2,
+    "app_id": 1,
+    "app_name": "Example Shop",
+    "kind": "recheck",
+    "trigger": "recheck",
+    "started_by": null,
+    "status": "done",
+    "progress": "",
+    "error": "",
+    "summary": {
+      "finding_id": 1,
+      "check": "email_dns",
+      "report_scores": {
+        "groups": {
+          "email": 92
+        },
+        "overall": 92
+      },
+      "open_counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 0
+      }
+    },
+    "created_at": "2026-10-30T23:30:59.294838Z",
+    "started_at": "2026-10-30T23:30:59.294838Z",
+    "finished_at": "2026-10-30T23:31:12.420168Z",
+    "queue_position": null,
+    "eta_seconds": null
+  },
+  "app": {
+    "id": 1,
+    "name": "Example Shop",
+    "project_id": 1,
+    "url": "https://example.com",
+    "host": "example.com",
+    "status": "active",
+    "added_via": "dashboard",
+    "parent_id": null,
+    "expires_at": null,
+    "created_by": null,
+    "preview_patterns": [],
+    "preview_days": 7,
+    "allowed_ports": [],
+    "dkim_selectors": [],
+    "schedule_hours": 168,
+    "repo": null,
+    "repo_branch": null,
+    "openapi_path": null,
+    "graphql_url": null,
+    "test_login_url": null,
+    "test_login_user": null,
+    "test_login_type": "form",
+    "test_login_set": false,
+    "custom_header_name": null,
+    "custom_header_set": false,
+    "load_max_users": 100,
+    "load_seconds": 60,
+    "scope_include": "",
+    "scope_exclude": "",
+    "repo_include": "",
+    "repo_exclude": "node_modules\nvendor\ndist\nbuild\ntest\ntests\n__tests__\nfixtures\ntestdata",
+    "github_issues": false,
+    "github_issues_min_severity": "critical",
+    "github_issues_paused": "",
+    "github_issues_last": null,
+    "alerts_muted": false,
+    "alerts_muted_until": null,
+    "alerts_mute_down": false,
+    "alerts_mute_active": false,
+    "created_at": "2026-10-30T23:31:12.076987Z",
+    "last_scan_at": "2026-10-30T23:31:12.325130Z",
+    "pages": [
+      {
+        "id": 1,
+        "url": "https://example.com/",
+        "label": "Home"
+      }
+    ],
+    "open_issues": {
+      "critical": 0,
+      "medium": 1,
+      "info": 0
+    }
+  },
+  "scores": {
+    "speed": null,
+    "security": 100,
+    "email": 92,
+    "uptime": null,
+    "re_exposure": null,
+    "overall": 96
+  },
+  "checks": {},
+  "fix_first": [
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 2,
+      "source": "email_dns",
+      "check_id": "email.dmarc_none",
+      "category": "email",
+      "severity": "medium",
+      "title": "DMARC is in watch-only mode (p=none)",
+      "location": "_dmarc.example.com",
+      "summary": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence": {
+        "record": "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T21:31:12.093435+00:00",
+      "last_seen": "2026-10-30T23:31:12.298330Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the public DNS records.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EML-103",
+      "owasp": [],
+      "cwe": [],
+      "key": "SF-EML-103",
+      "code_name": "DMARC in watch-only mode (p=none)",
+      "group": "email",
+      "subgroup": 100,
+      "where": "_dmarc.example.com",
+      "locations": [
+        "_dmarc.example.com"
+      ],
+      "count": 1,
+      "finding_ids": [
+        1
+      ],
+      "source_label": "Email DNS check",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": false,
+      "found": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence_text": "record: v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+      "text": "preset",
+      "preset": {
+        "why": "With p=none receiving servers report spoofed mail but still deliver it, so anyone can send email that claims to come from your domain.",
+        "steps": [
+          "Read the DMARC reports for a week and make sure all your real senders pass.",
+          "Change p=none to p=quarantine, and later to p=reject."
+        ],
+        "snippet": {
+          "lang": "DNS TXT · _dmarc",
+          "code": "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@example.com"
+        },
+        "examples": [],
+        "false_alarm": "",
+        "refs": [
+          {
+            "label": "RFC 7489: DMARC",
+            "url": "https://www.rfc-editor.org/rfc/rfc7489"
+          }
+        ]
+      },
+      "devices": [],
+      "points": 8,
+      "recheckable": true
+    }
+  ],
+  "open": [
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 2,
+      "source": "email_dns",
+      "check_id": "email.dmarc_none",
+      "category": "email",
+      "severity": "medium",
+      "title": "DMARC is in watch-only mode (p=none)",
+      "location": "_dmarc.example.com",
+      "summary": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence": {
+        "record": "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T21:31:12.093435Z",
+      "last_seen": "2026-10-30T23:31:12.298330Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the public DNS records.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EML-103",
+      "owasp": [],
+      "cwe": []
+    }
+  ],
+  "fixed_in_scan": [],
+  "owasp": {
+    "title": "OWASP Top 10:2025",
+    "categories": []
+  },
+  "is_latest": true,
+  "report": {
+    "id": "SF-R-0002",
+    "title": "Re-check: still open",
+    "mode": "compact",
+    "kind_label": "Re-check",
+    "started_at": "2026-10-30T23:30:59.294838+00:00",
+    "finished_at": "2026-10-30T23:31:12.420168+00:00",
+    "duration_s": 13,
+    "checks_count": 1,
+    "started_by": "You",
+    "attack": false,
+    "generated_at": "2026-10-30T23:31:12.503363+00:00",
+    "version": "0.9"
+  },
+  "previous": {
+    "id": 1,
+    "finished_at": "2026-10-30T21:31:12.267147+00:00",
+    "overall": 92
+  },
+  "overall": {
+    "score": 92,
+    "delta": 0,
+    "groups_counted": 1,
+    "groups_total": 4
+  },
+  "severity": {
+    "critical": 0,
+    "medium": 1,
+    "info": 0
+  },
+  "severity_confidence": {
+    "critical": {},
+    "medium": {
+      "proven": 1
+    },
+    "info": {}
+  },
+  "host_block": null,
+  "groups": [
+    {
+      "key": "email",
+      "code": "EML",
+      "name": "Email and domain",
+      "blurb": "Whether mail can be sent as your domain, and look-alike domains that could be used for phishing.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [
+        {
+          "name": "Domain",
+          "reason": "not picked in this report"
+        }
+      ],
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection",
+          "range": "SF-EML-100–199",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 1,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 2,
+              "source": "email_dns",
+              "check_id": "email.dmarc_none",
+              "category": "email",
+              "severity": "medium",
+              "title": "DMARC is in watch-only mode (p=none)",
+              "location": "_dmarc.example.com",
+              "summary": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+              "evidence": {
+                "record": "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T21:31:12.093435+00:00",
+              "last_seen": "2026-10-30T23:31:12.298330Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Read from the public DNS records.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-EML-103",
+              "owasp": [],
+              "cwe": [],
+              "key": "SF-EML-103",
+              "code_name": "DMARC in watch-only mode (p=none)",
+              "group": "email",
+              "subgroup": 100,
+              "where": "_dmarc.example.com",
+              "locations": [
+                "_dmarc.example.com"
+              ],
+              "count": 1,
+              "finding_ids": [
+                1
+              ],
+              "source_label": "Email DNS check",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": false,
+              "found": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+              "evidence_text": "record: v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+              "text": "preset",
+              "preset": {
+                "why": "With p=none receiving servers report spoofed mail but still deliver it, so anyone can send email that claims to come from your domain.",
+                "steps": [
+                  "Read the DMARC reports for a week and make sure all your real senders pass.",
+                  "Change p=none to p=quarantine, and later to p=reject."
+                ],
+                "snippet": {
+                  "lang": "DNS TXT · _dmarc",
+                  "code": "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@example.com"
+                },
+                "examples": [],
+                "false_alarm": "",
+                "refs": [
+                  {
+                    "label": "RFC 7489: DMARC",
+                    "url": "https://www.rfc-editor.org/rfc/rfc7489"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 8,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "SPF record found",
+            "DMARC record found",
+            "SPF doesn't allow every server",
+            "SPF ends in -all or ~all",
+            "One SPF record",
+            "SPF within 10 DNS lookups",
+            "DKIM key found",
+            "DMARC reports go to an address",
+            "MTA-STS set up"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 92,
+      "delta": 0,
+      "counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 0
+      },
+      "passed_count": 9,
+      "clean": false,
+      "outcome": null
+    }
+  ],
+  "not_checked": [
+    {
+      "key": "security",
+      "name": "Security",
+      "kinds": [
+        "headers",
+        "cors",
+        "tls",
+        "waf_present",
+        "attack_surface",
+        "exposed",
+        "admin_panels",
+        "page_visit",
+        "zap_baseline"
+      ]
+    },
+    {
+      "key": "exposure",
+      "name": "Exposure",
+      "kinds": [
+        "exposed",
+        "re_probe",
+        "page_visit"
+      ]
+    },
+    {
+      "key": "speed",
+      "name": "Speed",
+      "kinds": [
+        "speed"
+      ]
+    }
+  ],
+  "compact_rows": [
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 2,
+      "source": "email_dns",
+      "check_id": "email.dmarc_none",
+      "category": "email",
+      "severity": "medium",
+      "title": "DMARC is in watch-only mode (p=none)",
+      "location": "_dmarc.example.com",
+      "summary": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence": {
+        "record": "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T21:31:12.093435+00:00",
+      "last_seen": "2026-10-30T23:31:12.298330Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the public DNS records.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EML-103",
+      "owasp": [],
+      "cwe": [],
+      "key": "SF-EML-103",
+      "code_name": "DMARC in watch-only mode (p=none)",
+      "group": "email",
+      "subgroup": 100,
+      "where": "_dmarc.example.com",
+      "locations": [
+        "_dmarc.example.com"
+      ],
+      "count": 1,
+      "finding_ids": [
+        1
+      ],
+      "source_label": "Email DNS check",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": false,
+      "found": "Your DMARC policy is p=none: receiving servers report spoofed mail but still deliver it.",
+      "evidence_text": "record: v=DMARC1; p=none; rua=mailto:dmarc@example.com",
+      "text": "preset",
+      "preset": {
+        "why": "With p=none receiving servers report spoofed mail but still deliver it, so anyone can send email that claims to come from your domain.",
+        "steps": [
+          "Read the DMARC reports for a week and make sure all your real senders pass.",
+          "Change p=none to p=quarantine, and later to p=reject."
+        ],
+        "snippet": {
+          "lang": "DNS TXT · _dmarc",
+          "code": "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@example.com"
+        },
+        "examples": [],
+        "false_alarm": "",
+        "refs": [
+          {
+            "label": "RFC 7489: DMARC",
+            "url": "https://www.rfc-editor.org/rfc/rfc7489"
+          }
+        ]
+      },
+      "devices": [],
+      "points": 8,
+      "recheckable": true
+    }
+  ],
+  "changes": {
+    "since_scan_id": 1,
+    "since": "2026-10-30T21:31:12.267147+00:00",
+    "fixed": [],
+    "new": [],
+    "came_back": []
+  },
+  "parent_compare": null,
+  "ran": [
+    {
+      "kind": "email_dns",
+      "label": "Email domain (SPF, DKIM, DMARC)",
+      "attack": false,
+      "duration_s": 13,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    }
+  ],
+  "codes_help": [
+    {
+      "name": "Security",
+      "code": "SEC",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers"
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)"
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting"
+        },
+        {
+          "number": 400,
+          "name": "Third-party scripts"
+        },
+        {
+          "number": 500,
+          "name": "Privacy and cookies"
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)"
+        },
+        {
+          "number": 700,
+          "name": "Code"
+        }
+      ]
+    },
+    {
+      "name": "Exposure",
+      "code": "EXP",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Source and bundles"
+        },
+        {
+          "number": 200,
+          "name": "Routes and endpoints"
+        },
+        {
+          "number": 300,
+          "name": "Keys and tokens"
+        },
+        {
+          "number": 400,
+          "name": "Leftovers in pages"
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "code": "SPD",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Performance"
+        },
+        {
+          "number": 200,
+          "name": "Accessibility"
+        },
+        {
+          "number": 300,
+          "name": "Best practices"
+        },
+        {
+          "number": 400,
+          "name": "Real visitors (Chrome)"
+        },
+        {
+          "number": 500,
+          "name": "Capacity (load test)"
+        }
+      ]
+    },
+    {
+      "name": "Email and domain",
+      "code": "EML",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection"
+        },
+        {
+          "number": 200,
+          "name": "Domain"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "summary": "The re-check found DMARC is in watch-only mode (p=none) (SF-EML-103) still open, so the fix hasn't taken effect yet.",
+    "next_steps": [
+      {
+        "key": "SF-EML-103",
+        "code": "SF-EML-103",
+        "title": "DMARC is in watch-only mode (p=none)",
+        "severity": "medium",
+        "group": "email",
+        "group_name": "Email and domain",
+        "finding_id": 1,
+        "finding_ids": [
+          1
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": false
+      }
+    ],
+    "not_checked": null,
+    "source": "built-in"
+  }
+}

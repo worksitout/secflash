@@ -1,0 +1,95 @@
+# SecFlash's own Opengrep rule for VB.NET (ASP.NET MVC and Web API, Web Forms, ASP.NET Core):
+# request data followed to a file path that is read, written or sent.
+# SPDX-License-Identifier: MIT. Written from Microsoft Learn and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-vb-path
+    languages: [vb]
+    severity: ERROR
+    message: Request data reaches a file path.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # The request object of classic ASP.NET and of ASP.NET Core, read by member or by key.
+      - patterns:
+          - pattern-either:
+              - pattern: Request.$PROP
+              - pattern: Request.$PROP(...)
+              - pattern: $CTX.Request.$PROP
+              - pattern: $CTX.Request.$PROP(...)
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(QueryString|Form|Params|Cookies|Headers|ServerVariables|Item|RawUrl|Url|UrlReferrer|UserAgent|PathInfo|InputStream|Files|Query|RouteValues|Body)$
+      - pattern: Request(...)
+      - pattern: RouteData.Values(...)
+      # Web Forms: what a visitor typed into a text box (txtName.Text, tbSearch.Text).
+      - patterns:
+          - pattern: $BOX.Text
+          - metavariable-regex:
+              metavariable: $BOX
+              regex: ^(txt|tb)[A-Z0-9_]\w*$
+      # MVC and Web API: the text parameters of an action (a function that returns a result).
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  Function $M(..., $P As String, ...) As $RESULT
+                    ...
+                  End Function
+              - pattern: |
+                  Public Function $M(..., ByVal $P As String, ...) As $RESULT
+                    ...
+                  End Function
+              - pattern: |
+                  Public Async Function $M(..., $P As String, ...) As $RESULT
+                    ...
+                  End Function
+          - metavariable-regex:
+              metavariable: $RESULT
+              regex: (ActionResult|IActionResult|JsonResult|ContentResult|ViewResult|FileResult|RedirectResult|IHttpActionResult|HttpResponseMessage)
+          - focus-metavariable: $P
+    pattern-sanitizers:
+      # A number, an id or a date read out of the text.
+      - pattern: CInt(...)
+      - pattern: CLng(...)
+      - pattern: CDbl(...)
+      - pattern: CDec(...)
+      - pattern: CBool(...)
+      - pattern: Integer.Parse(...)
+      - pattern: Long.Parse(...)
+      - pattern: Int32.Parse(...)
+      - pattern: Int64.Parse(...)
+      - pattern: Guid.Parse(...)
+      - pattern: Convert.ToInt32(...)
+      - pattern: Convert.ToInt64(...)
+      # Only the file's own name is kept.
+      - pattern: Path.GetFileName(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: File.ReadAllText($PATH, ...)
+              - pattern: File.ReadAllBytes($PATH, ...)
+              - pattern: File.ReadAllLines($PATH, ...)
+              - pattern: File.OpenRead($PATH)
+              - pattern: File.OpenText($PATH)
+              - pattern: File.Open($PATH, ...)
+              - pattern: File.WriteAllText($PATH, ...)
+              - pattern: File.WriteAllBytes($PATH, ...)
+              - pattern: File.AppendAllText($PATH, ...)
+              - pattern: File.Delete($PATH)
+              - pattern: File.Copy($PATH, ...)
+              - pattern: File.Move($PATH, ...)
+              - pattern: System.IO.File.ReadAllText($PATH, ...)
+              - pattern: System.IO.File.ReadAllBytes($PATH, ...)
+              - pattern: System.IO.File.Delete($PATH)
+              - pattern: New FileStream($PATH, ...)
+              - pattern: New StreamReader($PATH, ...)
+              - pattern: New StreamReader($PATH)
+              - pattern: New StreamWriter($PATH, ...)
+              - pattern: Response.WriteFile($PATH, ...)
+              - pattern: Response.TransmitFile($PATH, ...)
+              - pattern: File($PATH, ...)
+              - pattern: PhysicalFile($PATH, ...)
+          - focus-metavariable: $PATH

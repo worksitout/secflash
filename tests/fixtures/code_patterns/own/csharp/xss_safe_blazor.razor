@@ -1,0 +1,17 @@
+@* Careful version: plain @ output is escaped; MarkupString only for fixed text, HTML the
+   app made itself, or what a helper hands back. *@
+@page "/product"
+
+<h1>@Term</h1>
+<p>@Product.Description</p>
+<p>@((MarkupString)"<hr />")</p>
+<div>@((MarkupString)Product.DescriptionHtml)</div>
+<div>@(new MarkupString(Markdown.ToHtml(Product.Description)))</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")]
+    public string Term { get; set; }
+
+    [Parameter]
+    public ProductView Product { get; set; }
+}

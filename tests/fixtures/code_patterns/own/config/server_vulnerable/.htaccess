@@ -1,0 +1,2 @@
+# Sample for own-conf-listing (Apache): folders without an index page are listed.
+Options +Indexes +FollowSymLinks # expect: own-conf-listing

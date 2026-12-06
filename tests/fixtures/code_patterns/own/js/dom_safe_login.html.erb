@@ -1,0 +1,12 @@
+<%# Careful counterpart of dom_vulnerable_login.html.erb: the part of the address is put in as
+    text, and the whole address (sent percent-encoded) only goes into a link. %>
+<h1><%= t("login.title") %></h1>
+<div id="note"></div>
+<script>
+  var hashParam = location.hash.split("#")[1];
+  if (hashParam) {
+    document.getElementById("note").textContent = decodeURIComponent(hashParam);
+  }
+  document.write("<a href='" + window.location.href + "'>this page</a>");
+  document.getElementById("note").innerHTML = "<%= j @notice %>";
+</script>

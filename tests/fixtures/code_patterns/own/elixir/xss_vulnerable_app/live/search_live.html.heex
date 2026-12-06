@@ -1,0 +1,3 @@
+<%!-- Sample for own-ex-xss (LiveView): the query from the address, printed raw. --%>
+<form phx-submit="search"><input name="q" value={@query} /></form>
+<p>Results for {raw(@query)}</p> <%!-- expect: own-ex-xss --%>

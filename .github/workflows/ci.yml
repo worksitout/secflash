@@ -1,0 +1,190 @@
+# CI: lint, typecheck and tests for the Python backend and the web dashboard on each pull request.
+# Uses: uv, pnpm, a Postgres 16 service. Used by: GitHub Actions (Agent rule 9).
+# Minutes are limited on a private repo: no second run after merging (the PR already tested
+# the merged code), docs-only changes skip CI, and a new push cancels the older run.
+name: ci
+
+on:
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: secflash_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/secflash_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --extra worker
+      - run: uv run playwright install --with-deps chromium
+      - name: Install the code scanners (for the real code scan test), checksums checked
+        run: |
+          curl -fsSL -o /tmp/osv-scanner https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_linux_amd64
+          echo "ca69b3d3cd08f889a49dc0a383122f71cc528b83803671df5fd874d97485b108  /tmp/osv-scanner" | sha256sum -c -
+          sudo install -m 755 /tmp/osv-scanner /usr/local/bin/osv-scanner
+          curl -fsSL -o /tmp/gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/gitleaks.tgz -C /usr/local/bin gitleaks
+          curl -fsSL -o /tmp/trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.75.0/trivy_0.75.0_Linux-64bit.tar.gz
+          echo "c6e65abddb348e25f10549df887045629cf28cc72453cd1c63acb717316b3f3f  /tmp/trivy.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/trivy.tgz -C /usr/local/bin trivy
+          curl -fsSL -o /tmp/zizmor.tgz https://github.com/zizmorcore/zizmor/releases/download/v1.31.1/zizmor-x86_64-unknown-linux-gnu.tar.gz
+          echo "d185f726bdaf92df78273217dfdd24ebcd6b0ef48cf3ce776ff5762b6e138c99  /tmp/zizmor.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/zizmor.tgz -C /usr/local/bin zizmor
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install the code pattern scanners (Bandit, gosec + Go, ESLint), checksums checked
+        run: |
+          uv venv -q /tmp/bandit && uv pip install -q --python /tmp/bandit/bin/python --require-hashes -r infra/code-patterns/bandit-requirements.txt
+          sudo ln -sf /tmp/bandit/bin/bandit /usr/local/bin/bandit
+          curl -fsSL -o /tmp/go.tgz https://go.dev/dl/go1.26.9.linux-amd64.tar.gz
+          echo "42d158b4d8f7b61ac0a830567c940a86098fb7aac52e467a5ebec03ef5cc2f8d  /tmp/go.tgz" | sha256sum -c -
+          sudo rm -rf /usr/local/go && sudo tar -xzf /tmp/go.tgz -C /usr/local && sudo ln -sf /usr/local/go/bin/go /usr/local/bin/go
+          curl -fsSL -o /tmp/gosec.tgz https://github.com/securego/gosec/releases/download/v2.30.0/gosec_2.30.0_linux_amd64.tar.gz
+          echo "3fcce2c4e802ff4169217874602a7df355e9a37bcb6ffaa34b08f3d5f336cdfb  /tmp/gosec.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/gosec.tgz -C /usr/local/bin gosec
+          npm ci --prefix infra/code-patterns/eslint --ignore-scripts --no-audit --no-fund
+      - name: Install Opengrep (for the rule tests), checksum checked
+        run: |
+          curl -fsSL -o /tmp/opengrep https://github.com/opengrep/opengrep/releases/download/v2.0.0/opengrep_linux_x86
+          echo "37e93f4da5fd04a18c5c1febbdd12f7e98dfccd4d0c9cf2593bcb25eeb462da0  /tmp/opengrep" | sha256sum -c -
+          sudo install -m 755 /tmp/opengrep /usr/local/bin/opengrep
+      - name: Install nuclei (for the real Nuclei test)
+        run: |
+          curl -fsSL -o /tmp/nuclei.zip https://github.com/projectdiscovery/nuclei/releases/download/v3.4.10/nuclei_3.4.10_linux_amd64.zip
+          echo "234c12cc5288af071abdcd6f854245b6067345556e1235cf96b76725c1004357  /tmp/nuclei.zip" | sha256sum -c -
+          sudo unzip -o /tmp/nuclei.zip nuclei -d /usr/local/bin
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm build:demo
+
+  deploy-smoke:
+    # Builds the production images and starts docker-compose.yml the way install.sh does,
+    # then checks the dashboard, the /api proxy and the production guard.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write a throwaway .env
+        run: |
+          cat > .env <<ENV
+          POSTGRES_PASSWORD=ci-$(openssl rand -hex 12)
+          SECFLASH_SECRET_KEY=$(openssl rand -base64 32 | tr '+/' '-_')
+          SECFLASH_BASE_URL=http://localhost:8088
+          GATUS_WEBHOOK_TOKEN=ci-$(openssl rand -hex 12)
+          SITE_ADDRESS=:80
+          TRUSTED_PROXIES=private_ranges
+          HTTP_BIND=127.0.0.1:8088
+          HTTPS_BIND=127.0.0.1:8443
+          HOST_AUDIT_TOKEN=ci-$(openssl rand -hex 12)
+          ENV
+      - run: docker compose build
+      - run: docker compose up -d
+      - name: Dashboard and api answer through Caddy
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8088/api/health && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8088/api/auth/setup | grep -q '"needs_setup":true'
+          curl -fsS http://127.0.0.1:8088/apps | grep -q '<div id="root">'
+          curl -fsSI http://127.0.0.1:8088/ | grep -qi 'content-security-policy'
+      - name: A spoofed X-Forwarded-For can't dodge the per-IP login limit
+        run: |
+          # As if behind another proxy (TRUSTED_PROXIES=private_ranges): it appends the real
+          # visitor (198.51.100.7) after whatever the visitor forged. Five failed logins, each
+          # for a new email with a new forged address, still count as one visitor.
+          for i in 1 2 3 4 5; do
+            curl -s -o /dev/null -H 'X-SecFlash: 1' \
+              -H "X-Forwarded-For: 203.0.113.$i, 198.51.100.7" \
+              -H 'Content-Type: application/json' http://127.0.0.1:8088/api/auth/login \
+              -d "{\"email\":\"u$i@example.com\",\"password\":\"wrong\"}"
+          done
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'X-SecFlash: 1' \
+            -H 'X-Forwarded-For: 203.0.113.99, 198.51.100.7' -H 'Content-Type: application/json' \
+            http://127.0.0.1:8088/api/auth/login -d '{"email":"u6@example.com","password":"wrong"}')
+          test "$code" = 429
+      - name: Worker and Gatus are up
+        run: |
+          sleep 40
+          docker compose ps
+          test "$(docker compose ps --status running -q worker gatus | wc -l)" = 2
+          docker compose exec -T worker test -s /gatus-config/config.yaml
+          # Started after the api was healthy, so it never crashed on missing tables.
+          test "$(docker inspect -f '{{.RestartCount}}' "$(docker compose ps -q worker)")" = 0
+          docker compose exec -T worker test -w /opt/nuclei-templates
+      - name: host-audit runs Lynis and AIDE on the runner, read-only
+        run: |
+          # Called from the worker the way a server audit does. Lynis must score the host and
+          # AIDE must record its first fingerprint; a wrong token is refused.
+          docker compose exec -T worker python - <<'PY'
+          import httpx
+          from core.config import get_settings
+          s = get_settings()
+          bad = httpx.post(s.host_audit_url + "/run", headers={"Authorization": "Bearer x"})
+          assert bad.status_code == 401, bad.status_code
+          r = httpx.post(s.host_audit_url + "/run", timeout=1300,
+                         headers={"Authorization": f"Bearer {s.host_audit_token}"}).json()
+          assert "hardening_index=" in r["lynis"]["report"], r["lynis"].get("log", r)[-2000:]
+          assert r["aide"]["baseline"] is True and r["aide"]["exit"] == 0, r["aide"]
+          print("lynis exit", r["lynis"]["exit"], "aide exit", r["aide"]["exit"])
+          PY
+          # Nothing it can change on the host: the root mount is read-only all the way down
+          # (submounts like /proc/sys too), and the host's sockets in /run are hidden.
+          ha() { docker compose exec -T host-audit "$@"; }
+          if ha touch /host/etc/secflash-write-test; then echo "host / is writable" && exit 1; fi
+          if ha sh -c 'cat /host/proc/sys/vm/swappiness > /host/proc/sys/vm/swappiness'; then
+            echo "host /proc/sys is writable" && exit 1
+          fi
+          ha sh -c 'test ! -e /host/run/docker.sock && test ! -e /host/run/containerd'
+          test -S /run/docker.sock || test -S /var/run/docker.sock  # it is there on the runner
+      - name: Production refuses the dev SSRF switch
+        run: |
+          if docker compose run --rm -e SECFLASH_DEV_ALLOW_LOCAL=1 api \
+               python -c "from core.config import get_settings; get_settings()"; then
+            echo "expected a refusal" && exit 1
+          fi
+      - if: failure()
+        run: docker compose logs --tail 80

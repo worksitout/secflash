@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- SecFlash dashboard favicon, the brand yellow tile with
+       Lucide's "zap" bolt (ISC) in black. Uses: nothing. Used by: web/index.html. -->
+  <rect width="32" height="32" rx="7" fill="#ffe600"/>
+  <g transform="translate(4 4)" fill="#0a0a0a" stroke="#0a0a0a" stroke-width="1" stroke-linejoin="round">
+    <path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/>
+  </g>
+</svg>

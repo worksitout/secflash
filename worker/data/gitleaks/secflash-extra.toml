@@ -1,0 +1,86 @@
+# SecFlash supplemental secret rules, in the gitleaks config shape so the same loader and
+# scanner read them. These are the AI and payment vendors gitleaks' own config does not cover,
+# which SecFlash looks for in an app's frontend (pages, inline state, JS bundles and lazy
+# chunks). The vendored gitleaks.toml is auto-generated upstream, so new rules live here and are
+# merged in by worker/jobs/security/gitleaks.py rather than edited into that file.
+#
+# Each key format is taken from the vendor's own docs or a compatibly-licensed secret-scanning
+# rule set and cited per rule:
+#   - MongoDB Kingfisher rules (Apache-2.0): https://github.com/mongodb/kingfisher
+#     data/rules/{groq,replicate,elevenlabs,mistral,postmark}.yml
+#   - Google osv-scalibr Veles detectors (Apache-2.0): https://github.com/google/osv-scalibr
+#     veles/secrets/openrouter/detector.go
+# Publishable / browser keys (Stripe pk_, Google Maps AIza without the generativelanguage host)
+# are deliberately NOT matched here: they are meant to be in the browser.
+
+title = "secflash extra secret rules"
+
+[[rules]]
+# Groq. Kingfisher data/rules/groq.yml: gsk_ + 52 alphanumerics.
+id = "groq-api-key"
+description = "Groq API key (server key for Groq's LLM API)"
+regex = '''\b(gsk_[A-Za-z0-9]{52})\b'''
+entropy = 4
+keywords = ["gsk_"]
+
+[[rules]]
+# OpenRouter. osv-scalibr veles/secrets/openrouter/detector.go: sk-or-v<n>-<40+ url-safe>.
+id = "openrouter-api-key"
+description = "OpenRouter API key (routes to many LLM providers on your account)"
+regex = '''\b(sk-or-v[0-9]+-[A-Za-z0-9_-]{40,})'''
+entropy = 4
+keywords = ["sk-or-v"]
+
+[[rules]]
+# Replicate. Kingfisher data/rules/replicate.yml: r8_ + 37 alphanumerics.
+id = "replicate-api-token"
+description = "Replicate API token (runs and bills model inferences on your account)"
+regex = '''\b(r8_[A-Za-z0-9]{37})\b'''
+entropy = 3.5
+keywords = ["r8_"]
+
+[[rules]]
+# ElevenLabs. Kingfisher data/rules/elevenlabs.yml: sk_ + 48 hex. Hex-only keeps it clear of
+# Stripe's sk_live_/sk_test_ (which carry an underscore and base62 body).
+id = "elevenlabs-api-key"
+description = "ElevenLabs API key (text-to-speech, billed to your account)"
+regex = '''\b(sk_[0-9a-f]{48})\b'''
+entropy = 3.5
+keywords = ["sk_"]
+
+[[rules]]
+# Mistral. Kingfisher data/rules/mistral.yml: a 32-char token named next to "mistral".
+id = "mistral-api-key"
+description = "Mistral AI API key"
+regex = '''(?i)mistral[a-z0-9_]{0,24}.{0,12}\b([A-Za-z0-9]{32})\b'''
+entropy = 3
+secretGroup = 1
+keywords = ["mistral"]
+
+[[rules]]
+# Postmark. Kingfisher data/rules/postmark.yml: a server token (UUID) named next to "postmark".
+id = "postmark-server-token"
+description = "Postmark server token (sends email from your account)"
+regex = '''(?i)postmark[a-z0-9_-]{0,24}.{0,12}\b([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\b'''
+secretGroup = 1
+keywords = ["postmark"]
+
+[[rules]]
+# Resend. No published regex: Resend only documents the re_ prefix and is a GitHub secret-scanning
+# partner (https://resend.com/changelog/github-secret-scanner). Derived from observed keys
+# (re_<id>_<secret>); kept tight with an underscore body and entropy to avoid matching re_ locals.
+id = "resend-api-key"
+description = "Resend API key (sends email from your account)"
+regex = '''\b(re_[A-Za-z0-9]{8,}_[A-Za-z0-9]{20,})\b'''
+entropy = 3.5
+keywords = ["re_"]
+
+[[rules]]
+# Google Gemini / Generative Language. An AIza key is a browser Maps/Firebase key when it stands
+# alone (gitleaks gcp-api-key, public by design), but a secret when used against the Gemini API.
+# Only flag it as secret when the generativelanguage host is named nearby.
+id = "google-gemini-api-key"
+description = "Google AI (Gemini) API key used against the Generative Language API"
+regex = '''(?i)generativelanguage.{0,80}?\b(AIza[\w-]{35})\b|\b(AIza[\w-]{35})\b.{0,80}?generativelanguage'''
+entropy = 4
+keywords = ["generativelanguage"]

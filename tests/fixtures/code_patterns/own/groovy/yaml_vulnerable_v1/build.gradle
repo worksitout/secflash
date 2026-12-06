@@ -1,0 +1,4 @@
+// Sample build for own-groovy-yaml: SnakeYAML 1.x, whose new Yaml() builds any tagged class.
+dependencies {
+    implementation 'org.yaml:snakeyaml:1.33'
+}

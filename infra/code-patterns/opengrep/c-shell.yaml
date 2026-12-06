@@ -1,0 +1,159 @@
+# SecFlash's own Opengrep rule for C and C++ (CGI and FastCGI programs, cpp-httplib, Crow,
+# Drogon, mongoose, libmicrohttpd, the ESP32 web server): request data followed to a shell command.
+# SPDX-License-Identifier: MIT. Written from the man pages, the libraries' own docs and our own
+# samples in tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-c-shell
+    languages: [c, cpp]
+    severity: ERROR
+    message: Request data reaches a shell command.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # A CGI program: the variables the web server fills from the request (RFC 3875). FastCGI
+      # reads the same ones through its library.
+      - patterns:
+          - pattern-either:
+              - pattern: getenv($NAME)
+              - pattern: std::getenv($NAME)
+              - pattern: secure_getenv($NAME)
+              - pattern: FCGX_GetParam($NAME, ...)
+          - metavariable-regex:
+              metavariable: $NAME
+              regex: ^"(QUERY_STRING|REQUEST_URI|PATH_INFO|PATH_TRANSLATED|CONTENT_TYPE|HTTP_[A-Z0-9_]+)"$
+      # libmicrohttpd: a value of the request (argument, header, cookie, form field).
+      - pattern: MHD_lookup_connection_value(...)
+      # cpp-httplib and Crow: the request object, by its usual names.
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.get_param_value(...)
+              - pattern: $REQ.get_header_value(...)
+              - pattern: $REQ.get_file_value(...)
+              - pattern: $REQ.url_params.get(...)
+              - pattern: $REQ.body
+              - pattern: $REQ.path
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|r)$
+      # Drogon: the request pointer.
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ->getParameter(...)
+              - pattern: $REQ->getOptionalParameter(...)
+              - pattern: $REQ->getBody()
+              - pattern: $REQ->getHeader(...)
+              - pattern: $REQ->getCookie(...)
+              - pattern: $REQ->getPath()
+              - pattern: $REQ->getQuery()
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|r|httpReq)$
+      # mongoose: a query or form value copied into the program's own buffer.
+      - by-side-effect: true
+        patterns:
+          - pattern-either:
+              - pattern: mg_http_get_var($Q, $NAME, $BUF, $LEN)
+              - pattern: mg_get_http_var($Q, $NAME, $BUF, $LEN)
+          - focus-metavariable: $BUF
+      # The Arduino and ESP32 web servers.
+      - patterns:
+          - pattern: $SERVER.arg(...)
+          - metavariable-regex:
+              metavariable: $SERVER
+              regex: ^(server|webServer|httpServer|web)$
+      - pattern: $REQ->getParam(...)->value()
+      # Bytes a server reads from a network socket itself: what the other side sent.
+      - by-side-effect: true
+        patterns:
+          - pattern-either:
+              - pattern: recv($S, $BUF, ...)
+              - pattern: recv($S, ($T)($BUF + $O), ...)
+              - pattern: recv($S, $BUF + $O, ...)
+              - pattern: recvfrom($S, $BUF, ...)
+              - pattern: recvfrom($S, ($T)($BUF + $O), ...)
+              - pattern: SSL_read($S, $BUF, ...)
+          - focus-metavariable: $BUF
+      # Opengrep takes a write into one place of the buffer (buf[n] = 0, ending the text) for a
+      # new value of all of it: after such a read the buffer still holds what was received.
+      - by-side-effect: true
+        patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $R = recv($S, $BUF, ...);
+                  ...
+              - pattern-inside: |
+                  $TY $R = recv($S, $BUF, ...);
+                  ...
+              - pattern-inside: |
+                  $R = recv($S, ($T)($BUF + $O), ...);
+                  ...
+              - pattern-inside: |
+                  $R = recvfrom($S, $BUF, ...);
+                  ...
+              - pattern-inside: |
+                  $TY $R = recvfrom($S, $BUF, ...);
+                  ...
+          - pattern: $BUF[$E] = $Z
+          - focus-metavariable: $BUF
+    pattern-propagators:
+      # Text written into a buffer holds what was written.
+      - pattern: sprintf($BUF, ..., $X, ...)
+        from: $X
+        to: $BUF
+      - pattern: snprintf($BUF, $N, ..., $X, ...)
+        from: $X
+        to: $BUF
+      - pattern: strcpy($BUF, $X)
+        from: $X
+        to: $BUF
+      - pattern: strncpy($BUF, $X, $N)
+        from: $X
+        to: $BUF
+      - pattern: strcat($BUF, $X)
+        from: $X
+        to: $BUF
+      - pattern: strncat($BUF, $X, $N)
+        from: $X
+        to: $BUF
+      - pattern: memcpy($BUF, $X, $N)
+        from: $X
+        to: $BUF
+      - pattern: $S.append($X)
+        from: $X
+        to: $S
+      - pattern: $SS << $X
+        from: $X
+        to: $SS
+    pattern-sanitizers:
+      # A number read out of the text.
+      - pattern-either:
+          - pattern: atoi(...)
+          - pattern: atol(...)
+          - pattern: atoll(...)
+          - pattern: strtol(...)
+          - pattern: strtoul(...)
+          - pattern: strtoll(...)
+          - pattern: strtoull(...)
+          - pattern: std::stoi(...)
+          - pattern: std::stol(...)
+          - pattern: std::stoul(...)
+    pattern-sinks:
+      # system(3) and popen(3) hand the text to /bin/sh -c.
+      - patterns:
+          - pattern-either:
+              - pattern: system($X)
+              - pattern: std::system($X)
+              - pattern: popen($X, ...)
+              - pattern: _popen($X, ...)
+              - pattern: _wsystem($X)
+              - pattern: _wpopen($X, ...)
+              # The portability names a program defines for them (#define SYSTEM system).
+              - pattern: SYSTEM($X)
+              - pattern: POPEN($X, ...)
+              - pattern: execl("/bin/sh", $A, "-c", $X, ...)
+              - pattern: execl("/bin/bash", $A, "-c", $X, ...)
+              - pattern: execlp("sh", $A, "-c", $X, ...)
+          - focus-metavariable: $X

@@ -1,0 +1,7 @@
+/* Public docs frame sizes: the top bar is as tall as the app's sidebar header band, and with no
+   header strip under it, sticky parts (the "On this page" list) sit right under the top bar.
+   Uses: tokens.css. Used by: docs-site/main.tsx. */
+:root {
+  --top-bar: var(--header-band);
+  --sticky-top: var(--top-bars);
+}

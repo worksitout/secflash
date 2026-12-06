@@ -1,0 +1,20 @@
+-# Careful version: Haml escapes what `=` prints; only the app's own text, cleaned text,
+-# helpers' results and fields named for HTML the app made itself are printed as they are.
+%h1= params[:title]
+%p.query= @query
+%p= raw t('search.intro_html')
+%p= '<b>No results</b>'.html_safe
+%p= sanitize(params[:bio]).html_safe
+.pager!= pager.next_link(text: t('next'))
+.body!= comment.rendered_markdown
+%td= raw note.markeddown_note
+%input{ type: 'button', value: t('save').html_safe }
+-# != params[:old]
+/ != params[:older]
+  != params[:oldest]
+:javascript
+  window.total = #{@results.count};
+  window.module = "#{name.to_s.html_safe}";
+= link_to 'Next', members_path(page: params[:page].to_i + 1)
+- if params[:q] != 'all'
+  %p= t('filtered')

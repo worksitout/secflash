@@ -1,0 +1,90 @@
+# SecFlash's own Opengrep rule for VB.NET (ASP.NET MVC and Web API, Web Forms, ASP.NET Core):
+# request data followed to a page's HTML without escaping.
+# SPDX-License-Identifier: MIT. Written from Microsoft Learn and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-vb-xss
+    languages: [vb]
+    severity: ERROR
+    message: Request data reaches HTML output without escaping.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # The request object of classic ASP.NET and of ASP.NET Core, read by member or by key.
+      - patterns:
+          - pattern-either:
+              - pattern: Request.$PROP
+              - pattern: Request.$PROP(...)
+              - pattern: $CTX.Request.$PROP
+              - pattern: $CTX.Request.$PROP(...)
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(QueryString|Form|Params|Cookies|Headers|ServerVariables|Item|RawUrl|Url|UrlReferrer|UserAgent|PathInfo|InputStream|Files|Query|RouteValues|Body)$
+      - pattern: Request(...)
+      - pattern: RouteData.Values(...)
+      # Web Forms: what a visitor typed into a text box (txtName.Text, tbSearch.Text).
+      - patterns:
+          - pattern: $BOX.Text
+          - metavariable-regex:
+              metavariable: $BOX
+              regex: ^(txt|tb)[A-Z0-9_]\w*$
+      # MVC and Web API: the text parameters of an action (a function that returns a result).
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  Function $M(..., $P As String, ...) As $RESULT
+                    ...
+                  End Function
+              - pattern: |
+                  Public Function $M(..., ByVal $P As String, ...) As $RESULT
+                    ...
+                  End Function
+              - pattern: |
+                  Public Async Function $M(..., $P As String, ...) As $RESULT
+                    ...
+                  End Function
+          - metavariable-regex:
+              metavariable: $RESULT
+              regex: (ActionResult|IActionResult|JsonResult|ContentResult|ViewResult|FileResult|RedirectResult|IHttpActionResult|HttpResponseMessage)
+          - focus-metavariable: $P
+    pattern-sanitizers:
+      # A number, an id or a date read out of the text.
+      - pattern: CInt(...)
+      - pattern: CLng(...)
+      - pattern: CDbl(...)
+      - pattern: CDec(...)
+      - pattern: CBool(...)
+      - pattern: Integer.Parse(...)
+      - pattern: Long.Parse(...)
+      - pattern: Int32.Parse(...)
+      - pattern: Int64.Parse(...)
+      - pattern: Guid.Parse(...)
+      - pattern: Convert.ToInt32(...)
+      - pattern: Convert.ToInt64(...)
+      # HTML-escaped first.
+      - pattern: HttpUtility.HtmlEncode(...)
+      - pattern: Server.HtmlEncode(...)
+      - pattern: WebUtility.HtmlEncode(...)
+      - pattern: AntiXssEncoder.HtmlEncode(...)
+      - pattern: Encoder.HtmlEncode(...)
+    pattern-sinks:
+      # Written straight into the response, or put into a Web Forms label or literal, whose
+      # Text is sent as HTML.
+      - patterns:
+          - pattern-either:
+              - pattern: Response.Write($HTML)
+              - pattern: Response.Output.Write($HTML)
+              - pattern: New HtmlString($HTML)
+              - pattern: Content($HTML, "text/html", ...)
+          - focus-metavariable: $HTML
+      - patterns:
+          - pattern-either:
+              - pattern: $LABEL.Text = $HTML
+              - pattern: $LABEL.InnerHtml = $HTML
+          - metavariable-regex:
+              metavariable: $LABEL
+              regex: (?i)^(lbl|lit|label|literal|div|span)\w*$
+          - focus-metavariable: $HTML

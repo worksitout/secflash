@@ -1,0 +1,87 @@
+# SecFlash's own Opengrep rule for R on the web (Shiny, plumber):
+# request data followed to a command that is started.
+# SPDX-License-Identifier: MIT. Written from the Shiny, plumber, base R (system, system2, pipe), processx and sys docs and our own samples;
+# nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-r-shell
+    languages: [r]
+    severity: ERROR
+    message: Request data reaches a command that is started.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Shiny: a value the browser sends for an input (input$name, input[["name"]]), and the
+      # query string of the page's address.
+      - pattern: input$ $NAME
+      - pattern: input[[$NAME]]
+      - pattern: session$clientData$url_search
+      - pattern: getQueryString(...)
+      # plumber: the parts of the request object a handler is given.
+      - patterns:
+          - pattern: $REQ$ $PART
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request)$
+          - metavariable-regex:
+              metavariable: $PART
+              regex: ^(args|argsQuery|argsBody|argsPath|body|postBody|bodyRaw|QUERY_STRING|PATH_INFO|cookies|HEADERS|HTTP_\w+)$
+      # plumber: the parameters of a handler given to pr_get, pr_post and the others, with the
+      # router first or piped in.
+      - patterns:
+          - pattern-inside: $ROUTE($PR, $PATH, function(..., $P, ...) { ... }, ...)
+          - metavariable-regex:
+              metavariable: $ROUTE
+              regex: ^(pr_get|pr_post|pr_put|pr_delete|pr_patch|pr_head|pr_handle)$
+          - pattern: $P
+      - patterns:
+          - pattern-inside: $ROUTE($PATH, function(..., $P, ...) { ... }, ...)
+          - metavariable-regex:
+              metavariable: $ROUTE
+              regex: ^(pr_get|pr_post|pr_put|pr_delete|pr_patch|pr_head|pr_handle)$
+          - pattern: $P
+      # plumber: an endpoint under #* @get comments is a function written on its own, with no
+      # name and not handed to a call (an R6 method or a Shiny callback is); its parameters are
+      # what the request sends.
+      - patterns:
+          - pattern-inside: function(..., $P, ...) { ... }
+          - pattern-not-inside: $NAME <- function(...) { ... }
+          - pattern-not-inside: $NAME = function(...) { ... }
+          - pattern-not-inside: $CALL(..., function(...) { ... }, ...)
+          - pattern-not-inside: $CALL(..., $KEY = function(...) { ... }, ...)
+          - pattern: $P
+          - metavariable-regex:
+              metavariable: $P
+              regex: ^(?!(input|output|session|req|res|\.\.\.)$)
+    pattern-sanitizers:
+      - pattern: as.numeric(...)
+      - pattern: as.integer(...)
+      - pattern: as.double(...)
+      - pattern: as.logical(...)
+      - pattern: shQuote(...)
+    pattern-sinks:
+      # system, shell and pipe run their text through the shell.
+      - patterns:
+          - pattern-either:
+              - pattern: system($CMD, ...)
+              - pattern: shell($CMD, ...)
+              - pattern: pipe($CMD, ...)
+          - focus-metavariable: $CMD
+      # system2 pastes the program and its arguments into one shell line, unquoted.
+      - patterns:
+          - pattern-either:
+              - pattern: system2($CMD, ...)
+              - pattern: system2($PROG, ..., args = $CMD, ...)
+              - pattern: system2($PROG, $CMD, ...)
+          - focus-metavariable: $CMD
+      # processx and sys start the program with no shell: only the program itself.
+      - patterns:
+          - pattern-either:
+              - pattern: processx::run($CMD, ...)
+              - pattern: processx::process$new($CMD, ...)
+              - pattern: sys::exec_wait($CMD, ...)
+              - pattern: sys::exec_internal($CMD, ...)
+              - pattern: sys::exec_background($CMD, ...)
+          - focus-metavariable: $CMD

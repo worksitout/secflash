@@ -1,0 +1,8 @@
+@* Sample for own-scala-twirl-xss: must not be caught. Request data printed the normal way
+   (escaped), and markup the app made itself printed raw. *@
+@(post: Post)(implicit request: RequestHeader)
+
+@main(post.title) {
+  <p>You searched for @request.getQueryString("q").getOrElse("")</p>
+  <article>@Html(post.renderedHtml)</article>
+}

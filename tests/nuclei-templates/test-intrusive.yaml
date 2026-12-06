@@ -1,0 +1,15 @@
+# Test-only Nuclei template tagged intrusive: must never run. Used by tests/test_exposed.py.
+id: secflash-test-intrusive
+info:
+  name: Intrusive template that must be excluded
+  author: secflash
+  severity: critical
+  tags: exposure,intrusive
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: status
+        status:
+          - 200

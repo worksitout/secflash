@@ -1,0 +1,13 @@
+{
+  "name": "secflash-code-patterns-eslint",
+  "private": true,
+  "description": "Pinned ESLint, eslint-plugin-security and the TypeScript parser for the code scan's JS/TS pattern check (run-eslint.mjs). Installed with npm ci --ignore-scripts.",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@typescript-eslint/parser": "8.71.0",
+    "eslint": "10.12.0",
+    "eslint-plugin-security": "4.2.0",
+    "typescript": "6.0.3"
+  }
+}

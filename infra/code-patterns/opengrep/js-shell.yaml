@@ -1,0 +1,131 @@
+# SecFlash's own Opengrep rule for JavaScript and TypeScript (Express, Fastify, Next.js, NestJS):
+# request data followed to a command that goes through a shell.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-js-shell
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Request data reaches a shell command.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Express, Fastify and Next.js API routes: the request object, by its usual names.
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.files
+              - pattern: $REQ.file
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+              - pattern: $REQ.json(...)
+              - pattern: $REQ.text(...)
+              - pattern: $REQ.formData(...)
+              - pattern: $REQ.nextUrl.searchParams
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|_req|_request)$
+      # req.get() reads a header. Not request.get(): that name is also the HTTP client.
+      - pattern: req.get(...)
+      # A handler that takes the request apart in its signature: ({ params }: Request, res) => ...
+      - patterns:
+          - pattern-inside: |
+              ({ ..., $FIELD, ... }: $T, ...) => { ... }
+          - pattern: $FIELD
+          - metavariable-regex:
+              metavariable: $FIELD
+              regex: ^(query|body|params|headers|cookies)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(Request|NextRequest|FastifyRequest|express\.Request)
+      # Next.js route handlers and server code.
+      - pattern: new URL($REQ.url).searchParams
+      - patterns:
+          - pattern-either:
+              - pattern: $SP.get(...)
+              - pattern: $SP.getAll(...)
+          - metavariable-regex:
+              metavariable: $SP
+              regex: ^(formData|form|searchParams)$
+      # Next.js pages and route handlers: the params and searchParams they are handed.
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  function $F({ ..., params, ... }, ...) { ... }
+              - pattern-inside: |
+                  function $F({ ..., params, ... }: $T, ...) { ... }
+              - pattern-inside: |
+                  function $F($R, { ..., params, ... }, ...) { ... }
+              - pattern-inside: |
+                  function $F($R, { ..., params, ... }: $T, ...) { ... }
+              - pattern-inside: |
+                  function $F($R: $U, { ..., params, ... }: $T, ...) { ... }
+          - pattern: params
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  function $F({ ..., searchParams, ... }, ...) { ... }
+              - pattern-inside: |
+                  function $F({ ..., searchParams, ... }: $T, ...) { ... }
+          - pattern: searchParams
+      # NestJS: what a controller method's parameter decorators hand it. A pipe that turns the
+      # value into a number or a boolean leaves nothing to inject.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  function $M(..., @Query(...) $X, ...) { ... }
+              - pattern: |
+                  function $M(..., @Body(...) $X, ...) { ... }
+              - pattern: |
+                  function $M(..., @Param(...) $X, ...) { ... }
+              - pattern: |
+                  function $M(..., @Headers(...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseIntPipe, ...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseFloatPipe, ...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseBoolPipe, ...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseUUIDPipe, ...) $X, ...) { ... }
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      - pattern: parseInt(...)
+      - pattern: parseFloat(...)
+      - pattern: Number(...)
+      - pattern: shellEscape(...)
+      - pattern: shellescape(...)
+      - pattern: $Q.quote(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: exec($CMD, ...)
+              - pattern: execSync($CMD, ...)
+              - pattern: execaCommand($CMD, ...)
+              - pattern: execaCommandSync($CMD, ...)
+              # The program itself, with or without a shell: spawn(cmd, args) runs whatever cmd
+              # names, so a visitor who picks it picks the command.
+              - pattern: spawn($CMD, ...)
+              - pattern: spawnSync($CMD, ...)
+              - pattern: execFile($CMD, ...)
+              - pattern: execFileSync($CMD, ...)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $CP.exec($CMD, ...)
+                      - pattern: $CP.execSync($CMD, ...)
+                      - pattern: $CP.spawn($CMD, ...)
+                      - pattern: $CP.spawnSync($CMD, ...)
+                      - pattern: $CP.execFile($CMD, ...)
+                      - pattern: $CP.execFileSync($CMD, ...)
+                  - metavariable-regex:
+                      metavariable: $CP
+                      regex: ^(cp|child_process|childProcess|child|proc|shell|shelljs)$
+          - focus-metavariable: $CMD

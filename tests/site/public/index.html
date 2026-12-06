@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Fake test site home page. Used by tests/site/server.py; problems marked BAD. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fake shop</title>
+  <script src="/static/jquery-1.12.4.min.js"></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/obfuscated.js"></script>
+  <!--BAD--><script src="THIRD_PARTY_ORIGIN/static/tracker.js"></script>
+</head>
+<body>
+  <h1>Fake shop</h1>
+  <nav><a href="/shop">Shop</a> <a href="about">About</a> <a href="/blog?page=2">Blog</a> <a href="/static/app.js">JS</a> <a href="https://other.example/away">Away</a> <a href="#top">Top</a></nav>
+  <form action="/login" method="post"><input name="email"><input type="password" name="password"></form>
+  <!--BAD--><img src="http://insecure.invalid/pixel.gif" alt="">
+</body>
+</html>

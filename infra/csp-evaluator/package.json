@@ -1,0 +1,10 @@
+{
+  "name": "secflash-csp-evaluator",
+  "private": true,
+  "description": "Pinned Google CSP Evaluator for the headers check's policy grade (run-csp.mjs). Installed with npm ci --ignore-scripts.",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "csp_evaluator": "1.1.8"
+  }
+}

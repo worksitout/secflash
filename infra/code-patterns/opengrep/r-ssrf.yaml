@@ -1,0 +1,107 @@
+# SecFlash's own Opengrep rule for R on the web (Shiny, plumber):
+# request data followed to the address of an outgoing request.
+# SPDX-License-Identifier: MIT. Written from the Shiny, plumber, httr, httr2, curl, RCurl, xml2 and base R (download.file, url) docs and our own samples;
+# nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-r-ssrf
+    languages: [r]
+    severity: ERROR
+    message: Request data reaches the address of an outgoing request.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Shiny: a value the browser sends for an input (input$name, input[["name"]]), and the
+      # query string of the page's address.
+      - pattern: input$ $NAME
+      - pattern: input[[$NAME]]
+      - pattern: session$clientData$url_search
+      - pattern: getQueryString(...)
+      # plumber: the parts of the request object a handler is given.
+      - patterns:
+          - pattern: $REQ$ $PART
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request)$
+          - metavariable-regex:
+              metavariable: $PART
+              regex: ^(args|argsQuery|argsBody|argsPath|body|postBody|bodyRaw|QUERY_STRING|PATH_INFO|cookies|HEADERS|HTTP_\w+)$
+      # plumber: the parameters of a handler given to pr_get, pr_post and the others, with the
+      # router first or piped in.
+      - patterns:
+          - pattern-inside: $ROUTE($PR, $PATH, function(..., $P, ...) { ... }, ...)
+          - metavariable-regex:
+              metavariable: $ROUTE
+              regex: ^(pr_get|pr_post|pr_put|pr_delete|pr_patch|pr_head|pr_handle)$
+          - pattern: $P
+      - patterns:
+          - pattern-inside: $ROUTE($PATH, function(..., $P, ...) { ... }, ...)
+          - metavariable-regex:
+              metavariable: $ROUTE
+              regex: ^(pr_get|pr_post|pr_put|pr_delete|pr_patch|pr_head|pr_handle)$
+          - pattern: $P
+      # plumber: an endpoint under #* @get comments is a function written on its own, with no
+      # name and not handed to a call (an R6 method or a Shiny callback is); its parameters are
+      # what the request sends.
+      - patterns:
+          - pattern-inside: function(..., $P, ...) { ... }
+          - pattern-not-inside: $NAME <- function(...) { ... }
+          - pattern-not-inside: $NAME = function(...) { ... }
+          - pattern-not-inside: $CALL(..., function(...) { ... }, ...)
+          - pattern-not-inside: $CALL(..., $KEY = function(...) { ... }, ...)
+          - pattern: $P
+          - metavariable-regex:
+              metavariable: $P
+              regex: ^(?!(input|output|session|req|res|\.\.\.)$)
+    pattern-sanitizers:
+      - pattern: as.numeric(...)
+      - pattern: as.integer(...)
+      - pattern: as.double(...)
+      - pattern: as.logical(...)
+      - pattern: URLencode(...)
+      - pattern: utils::URLencode(...)
+      - pattern: curl::curl_escape(...)
+      - pattern: curl_escape(...)
+    pattern-sinks:
+      # The address, the first argument (after the method for VERB).
+      - patterns:
+          - pattern-either:
+              - pattern: GET($URL, ...)
+              - pattern: POST($URL, ...)
+              - pattern: PUT($URL, ...)
+              - pattern: PATCH($URL, ...)
+              - pattern: DELETE($URL, ...)
+              - pattern: HEAD($URL, ...)
+              - pattern: curl_fetch_memory($URL, ...)
+              - pattern: curl_fetch_disk($URL, ...)
+              - pattern: curl_download($URL, ...)
+              - pattern: getURL($URL, ...)
+              - pattern: getURLContent($URL, ...)
+              - pattern: read_html($URL, ...)
+              - pattern: read_xml($URL, ...)
+              - pattern: download.file($URL, ...)
+              - pattern: url($URL, ...)
+              - pattern: httr::GET($URL, ...)
+              - pattern: httr::POST($URL, ...)
+              - pattern: httr::PUT($URL, ...)
+              - pattern: httr::PATCH($URL, ...)
+              - pattern: httr::DELETE($URL, ...)
+              - pattern: httr::HEAD($URL, ...)
+              - pattern: httr2::request($URL, ...)
+              - pattern: curl::curl($URL, ...)
+              - pattern: curl::curl_fetch_memory($URL, ...)
+              - pattern: curl::curl_fetch_disk($URL, ...)
+              - pattern: curl::curl_download($URL, ...)
+              - pattern: RCurl::getURL($URL, ...)
+              - pattern: RCurl::getURLContent($URL, ...)
+              - pattern: xml2::read_html($URL, ...)
+              - pattern: xml2::read_xml($URL, ...)
+              - pattern: utils::download.file($URL, ...)
+          - focus-metavariable: $URL
+      - patterns:
+          - pattern-either:
+              - pattern: VERB($M, $URL, ...)
+              - pattern: httr::VERB($M, $URL, ...)
+          - focus-metavariable: $URL

@@ -1,0 +1,332 @@
+{
+ "errors": [],
+ "metrics": {
+  ".\\app/db.py": {
+   "CONFIDENCE.HIGH": 0,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 2,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 0,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 2,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 7,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  ".\\app/net.py": {
+   "CONFIDENCE.HIGH": 3,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 2,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 1,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 10,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  ".\\app/run.py": {
+   "CONFIDENCE.HIGH": 5,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 0,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 2,
+   "SEVERITY.LOW": 0,
+   "SEVERITY.MEDIUM": 3,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 15,
+   "nosec": 0,
+   "skipped_tests": 1
+  },
+  ".\\app/web.py": {
+   "CONFIDENCE.HIGH": 1,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 2,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 2,
+   "SEVERITY.LOW": 1,
+   "SEVERITY.MEDIUM": 0,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 10,
+   "nosec": 0,
+   "skipped_tests": 0
+  },
+  "_totals": {
+   "CONFIDENCE.HIGH": 9,
+   "CONFIDENCE.LOW": 0,
+   "CONFIDENCE.MEDIUM": 4,
+   "CONFIDENCE.UNDEFINED": 0,
+   "SEVERITY.HIGH": 6,
+   "SEVERITY.LOW": 1,
+   "SEVERITY.MEDIUM": 6,
+   "SEVERITY.UNDEFINED": 0,
+   "loc": 42,
+   "nosec": 0,
+   "skipped_tests": 1
+  }
+ },
+ "results": [
+  {
+   "code": "6 def find_user(conn: sqlite3.Connection, name: str):\n7     return conn.execute(\"SELECT * FROM users WHERE name = '%s'\" % name).fetchall()\n8 \n",
+   "col_offset": 24,
+   "end_col_offset": 63,
+   "filename": ".\\app/db.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 7,
+   "line_range": [
+    7
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "10 def delete_user(conn: sqlite3.Connection, user_id: str):\n11     conn.execute(f\"DELETE FROM users WHERE id = {user_id}\")\n12 \n",
+   "col_offset": 19,
+   "end_col_offset": 48,
+   "filename": ".\\app/db.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 89,
+    "link": "https://cwe.mitre.org/data/definitions/89.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Possible SQL injection vector through string-based query construction.",
+   "line_number": 11,
+   "line_range": [
+    11
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+   "test_id": "B608",
+   "test_name": "hardcoded_sql_expressions"
+  },
+  {
+   "code": "9 def fingerprint(data: bytes) -> str:\n10     return hashlib.md5(data).hexdigest()\n11 \n",
+   "col_offset": 11,
+   "end_col_offset": 28,
+   "filename": ".\\app/net.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 327,
+    "link": "https://cwe.mitre.org/data/definitions/327.html"
+   },
+   "issue_severity": "HIGH",
+   "issue_text": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+   "line_number": 10,
+   "line_range": [
+    10
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html",
+   "test_id": "B324",
+   "test_name": "hashlib"
+  },
+  {
+   "code": "17 def fetch(url: str):\n18     ctx = ssl._create_unverified_context()\n19     return requests.get(url, verify=False, timeout=5), ctx\n",
+   "col_offset": 10,
+   "end_col_offset": 42,
+   "filename": ".\\app/net.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 295,
+    "link": "https://cwe.mitre.org/data/definitions/295.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "By default, Python will create a secure, verified ssl context for use in such classes as HTTPSConnection. However, it still allows using an insecure context via the _create_unverified_context that  reverts to the previous behavior that does not validate certificates or perform hostname checks.",
+   "line_number": 18,
+   "line_range": [
+    18
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b323-unverified-context",
+   "test_id": "B323",
+   "test_name": "blacklist"
+  },
+  {
+   "code": "18     ctx = ssl._create_unverified_context()\n19     return requests.get(url, verify=False, timeout=5), ctx\n",
+   "col_offset": 11,
+   "end_col_offset": 53,
+   "filename": ".\\app/net.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 295,
+    "link": "https://cwe.mitre.org/data/definitions/295.html"
+   },
+   "issue_severity": "HIGH",
+   "issue_text": "Call to requests with verify=False disabling SSL certificate checks, security issue.",
+   "line_number": 19,
+   "line_range": [
+    19
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b501_request_with_no_cert_validation.html",
+   "test_id": "B501",
+   "test_name": "request_with_no_cert_validation"
+  },
+  {
+   "code": "10 def run(cmd: str) -> None:\n11     subprocess.call(cmd, shell=True)\n12     os.system(\"tar -czf backup.tgz \" + cmd)\n",
+   "col_offset": 4,
+   "end_col_offset": 36,
+   "filename": ".\\app/run.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "HIGH",
+   "issue_text": "subprocess call with shell=True identified, security issue.",
+   "line_number": 11,
+   "line_range": [
+    11
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b602_subprocess_popen_with_shell_equals_true.html",
+   "test_id": "B602",
+   "test_name": "subprocess_popen_with_shell_equals_true"
+  },
+  {
+   "code": "11     subprocess.call(cmd, shell=True)\n12     os.system(\"tar -czf backup.tgz \" + cmd)\n13     subprocess.run([\"ls\", \"-l\"])  # fine: no shell\n",
+   "col_offset": 4,
+   "end_col_offset": 43,
+   "filename": ".\\app/run.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "HIGH",
+   "issue_text": "Starting a process with a shell, possible injection detected, security issue.",
+   "line_number": 12,
+   "line_range": [
+    12
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b605_start_process_with_a_shell.html",
+   "test_id": "B605",
+   "test_name": "start_process_with_a_shell"
+  },
+  {
+   "code": "16 def calc(expr: str):\n17     return eval(expr)\n18 \n",
+   "col_offset": 11,
+   "end_col_offset": 21,
+   "filename": ".\\app/run.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 78,
+    "link": "https://cwe.mitre.org/data/definitions/78.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Use of possibly insecure function - consider using safer ast.literal_eval.",
+   "line_number": 17,
+   "line_range": [
+    17
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b307-eval",
+   "test_id": "B307",
+   "test_name": "blacklist"
+  },
+  {
+   "code": "20 def load(blob: bytes, text: str):\n21     yaml.load(text)\n22     return pickle.loads(blob)\n",
+   "col_offset": 4,
+   "end_col_offset": 19,
+   "filename": ".\\app/run.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 20,
+    "link": "https://cwe.mitre.org/data/definitions/20.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().",
+   "line_number": 21,
+   "line_range": [
+    21
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b506_yaml_load.html",
+   "test_id": "B506",
+   "test_name": "yaml_load"
+  },
+  {
+   "code": "21     yaml.load(text)\n22     return pickle.loads(blob)\n23 \n",
+   "col_offset": 11,
+   "end_col_offset": 29,
+   "filename": ".\\app/run.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 502,
+    "link": "https://cwe.mitre.org/data/definitions/502.html"
+   },
+   "issue_severity": "MEDIUM",
+   "issue_text": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+   "line_number": 22,
+   "line_range": [
+    22
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b301-pickle",
+   "test_id": "B301",
+   "test_name": "blacklist"
+  },
+  {
+   "code": "8 app = Flask(__name__)\n9 DB_PASSWORD = \"correct-horse-battery\"\n10 env = jinja2.Environment(autoescape=False)\n",
+   "col_offset": 14,
+   "end_col_offset": 37,
+   "filename": ".\\app/web.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 259,
+    "link": "https://cwe.mitre.org/data/definitions/259.html"
+   },
+   "issue_severity": "LOW",
+   "issue_text": "Possible hardcoded password: 'correct-horse-battery'",
+   "line_number": 9,
+   "line_range": [
+    9
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+   "test_id": "B105",
+   "test_name": "hardcoded_password_string"
+  },
+  {
+   "code": "9 DB_PASSWORD = \"correct-horse-battery\"\n10 env = jinja2.Environment(autoescape=False)\n11 \n",
+   "col_offset": 6,
+   "end_col_offset": 42,
+   "filename": ".\\app/web.py",
+   "issue_confidence": "HIGH",
+   "issue_cwe": {
+    "id": 94,
+    "link": "https://cwe.mitre.org/data/definitions/94.html"
+   },
+   "issue_severity": "HIGH",
+   "issue_text": "Using jinja2 templates with autoescape=False is dangerous and can lead to XSS. Use autoescape=True or use the select_autoescape function to mitigate XSS vulnerabilities.",
+   "line_number": 10,
+   "line_range": [
+    10
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b701_jinja2_autoescape_false.html",
+   "test_id": "B701",
+   "test_name": "jinja2_autoescape_false"
+  },
+  {
+   "code": "17 if __name__ == \"__main__\":\n18     app.run(debug=True)\n",
+   "col_offset": 4,
+   "end_col_offset": 23,
+   "filename": ".\\app/web.py",
+   "issue_confidence": "MEDIUM",
+   "issue_cwe": {
+    "id": 94,
+    "link": "https://cwe.mitre.org/data/definitions/94.html"
+   },
+   "issue_severity": "HIGH",
+   "issue_text": "A Flask app appears to be run with debug=True, which exposes the Werkzeug debugger and allows the execution of arbitrary code.",
+   "line_number": 18,
+   "line_range": [
+    18
+   ],
+   "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b201_flask_debug_true.html",
+   "test_id": "B201",
+   "test_name": "flask_debug_true"
+  }
+ ]
+}

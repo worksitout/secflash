@@ -1,0 +1,5 @@
+# Careful version: the CSRF check is on.
+framework:
+    secret: '%env(APP_SECRET)%'
+    csrf_protection: true
+    # csrf_protection: false

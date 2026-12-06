@@ -1,0 +1,77 @@
+# Local development stack: Postgres, api (auto-reload), worker, web (Vite) and the fake
+# test site. Start with: cp .env.dev.example .env.dev && docker compose -f docker-compose.dev.yml up
+# Uses: infra/docker/*.Dockerfile, .env.dev. Not for production (see docker-compose.yml).
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: secflash
+      POSTGRES_PASSWORD: secflash
+      POSTGRES_DB: secflash
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata-dev:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secflash"]
+      interval: 2s
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    env_file: .env.dev
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --app-dir api --reload"
+    volumes:
+      - ./core:/app/core
+      - ./api:/app/api
+      - ./worker:/app/worker
+      - uploads:/var/lib/secflash-uploads  # uploaded files wait here for the worker
+      - backups:/var/lib/secflash-backups  # backup files the worker makes
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  worker:
+    build: { context: ., dockerfile: infra/docker/worker.Dockerfile }
+    env_file: .env.dev
+    volumes:
+      - ./core:/app/core
+      - ./api:/app/api
+      - ./worker:/app/worker
+      - gatus-config:/gatus-config
+      - uploads:/var/lib/secflash-uploads
+      - backups:/var/lib/secflash-backups
+    depends_on: { api: { condition: service_started } }
+
+  gatus:
+    image: twinproduction/gatus:v5.37.0
+    environment:
+      GATUS_CONFIG_PATH: /config/config.yaml
+    volumes: ["gatus-config:/config:ro", "gatus-data:/data"]
+    # The worker mounts gatus-config first so the volume is writable by the worker's user.
+    depends_on: [worker]
+    ports: ["127.0.0.1:8080:8080"]
+    restart: unless-stopped  # waits for the worker to write the first config
+
+  web:
+    image: node:22-alpine
+    working_dir: /web
+    command: sh -c "corepack enable && pnpm install && pnpm dev --host 0.0.0.0"
+    environment:
+      VITE_API_PROXY: http://api:8000
+    volumes: ["./web:/web", "web-node-modules:/web/node_modules"]
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on: [api]
+
+  testsite:
+    image: python:3.12-slim
+    working_dir: /app
+    command: python -m tests.site.server --port 8081
+    volumes: ["./tests:/app/tests"]
+
+volumes:
+  pgdata-dev:
+  gatus-config:
+  gatus-data:
+  uploads:
+  backups:
+  web-node-modules:

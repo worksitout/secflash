@@ -1,0 +1,137 @@
+# SecFlash's own Opengrep rule for JavaScript and TypeScript (Express, Fastify, Next.js, NestJS):
+# request data followed to the text of a SQL query.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-js-sql
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Request data reaches SQL text.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Express, Fastify and Next.js API routes: the request object, by its usual names.
+      - patterns:
+          - pattern-either:
+              - pattern: $REQ.query
+              - pattern: $REQ.body
+              - pattern: $REQ.params
+              - pattern: $REQ.headers
+              - pattern: $REQ.cookies
+              - pattern: $REQ.signedCookies
+              - pattern: $REQ.files
+              - pattern: $REQ.file
+              - pattern: $REQ.header(...)
+              - pattern: $REQ.param(...)
+              - pattern: $REQ.json(...)
+              - pattern: $REQ.text(...)
+              - pattern: $REQ.formData(...)
+              - pattern: $REQ.nextUrl.searchParams
+          - metavariable-regex:
+              metavariable: $REQ
+              regex: ^(req|request|_req|_request)$
+      # req.get() reads a header. Not request.get(): that name is also the HTTP client.
+      - pattern: req.get(...)
+      # A handler that takes the request apart in its signature: ({ params }: Request, res) => ...
+      - patterns:
+          - pattern-inside: |
+              ({ ..., $FIELD, ... }: $T, ...) => { ... }
+          - pattern: $FIELD
+          - metavariable-regex:
+              metavariable: $FIELD
+              regex: ^(query|body|params|headers|cookies)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(Request|NextRequest|FastifyRequest|express\.Request)
+      # Next.js route handlers and server code.
+      - pattern: new URL($REQ.url).searchParams
+      - patterns:
+          - pattern-either:
+              - pattern: $SP.get(...)
+              - pattern: $SP.getAll(...)
+          - metavariable-regex:
+              metavariable: $SP
+              regex: ^(formData|form|searchParams)$
+      # Next.js pages and route handlers: the params and searchParams they are handed.
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  function $F({ ..., params, ... }, ...) { ... }
+              - pattern-inside: |
+                  function $F({ ..., params, ... }: $T, ...) { ... }
+              - pattern-inside: |
+                  function $F($R, { ..., params, ... }, ...) { ... }
+              - pattern-inside: |
+                  function $F($R, { ..., params, ... }: $T, ...) { ... }
+              - pattern-inside: |
+                  function $F($R: $U, { ..., params, ... }: $T, ...) { ... }
+          - pattern: params
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  function $F({ ..., searchParams, ... }, ...) { ... }
+              - pattern-inside: |
+                  function $F({ ..., searchParams, ... }: $T, ...) { ... }
+          - pattern: searchParams
+      # NestJS: what a controller method's parameter decorators hand it. A pipe that turns the
+      # value into a number or a boolean leaves nothing to inject.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  function $M(..., @Query(...) $X, ...) { ... }
+              - pattern: |
+                  function $M(..., @Body(...) $X, ...) { ... }
+              - pattern: |
+                  function $M(..., @Param(...) $X, ...) { ... }
+              - pattern: |
+                  function $M(..., @Headers(...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseIntPipe, ...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseFloatPipe, ...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseBoolPipe, ...) $X, ...) { ... }
+          - pattern-not: |
+              function $M(..., @$D(..., ParseUUIDPipe, ...) $X, ...) { ... }
+          - focus-metavariable: $X
+    pattern-sanitizers:
+      # A number can't carry SQL.
+      - pattern: parseInt(...)
+      - pattern: parseFloat(...)
+      - pattern: Number(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              # query() and execute() are also what a chat or AI model client calls its request
+              # (this.chatService.query(messages)): a client named that way is not a database.
+              - patterns:
+                  - pattern-either:
+                      - pattern: $DB.query($SQL, ...)
+                      - pattern: $DB.execute($SQL, ...)
+                  - metavariable-regex:
+                      metavariable: $DB
+                      regex: (?i)^(?!(this\.)?\w*(chat|llm|openai|anthropic|gpt|gemini|assistant|completion)\w*(service|client|api|model|bot)$).
+              - pattern: $DB.raw($SQL, ...)
+              - pattern: $DB.whereRaw($SQL, ...)
+              - pattern: $DB.orderByRaw($SQL, ...)
+              - pattern: $DB.havingRaw($SQL, ...)
+              - pattern: $DB.$queryRawUnsafe($SQL, ...)
+              - pattern: $DB.$executeRawUnsafe($SQL, ...)
+              - pattern: Sequelize.literal($SQL)
+              - patterns:
+                  - pattern-either:
+                      - pattern: $DB.run($SQL, ...)
+                      - pattern: $DB.all($SQL, ...)
+                      - pattern: $DB.get($SQL, ...)
+                      - pattern: $DB.each($SQL, ...)
+                      - pattern: $DB.exec($SQL, ...)
+                      - pattern: $DB.prepare($SQL, ...)
+                  - metavariable-regex:
+                      metavariable: $DB
+                      regex: (?i)^(this\.)?(db|database|sqlite|conn|connection)$
+          # GraphQL clients take an object; a query's own text is a separate check.
+          - pattern-not: '$DB.query({ ... }, ...)'
+          - focus-metavariable: $SQL

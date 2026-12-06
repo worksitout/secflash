@@ -1,0 +1,4 @@
+// Sample build for own-groovy-yaml: SnakeYAML 2, whose default refuses global tags.
+dependencies {
+    implementation 'org.yaml:snakeyaml:2.2'
+}

@@ -1,0 +1,10 @@
+/ Sample for own-rb-xss in a Slim view: request data printed past Slim's escaping, and
+/ stored values printed the same way (a note).
+h1 = raw params[:title] # expect: own-rb-xss
+p.query = params[:q].html_safe # expect: own-rb-xss
+.banner == params[:banner] # expect: own-rb-xss
+- note = params[:note]
+aside
+  == note # expect: own-rb-xss
+span.who = current_member.nickname.html_safe # expect: own-rb-xss-value
+article class="post" == @page.body # expect: own-rb-xss-value

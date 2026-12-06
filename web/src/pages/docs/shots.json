@@ -1,0 +1,162 @@
+{
+  "about": [
+    "The docs screenshots, one entry per shot. scripts/docs_shots.mjs takes each from the demo build",
+    "in light and dark into web/public/docs/shots/<id>.<theme>.webp; a docs block shows it with",
+    "shots: [{ id, alt }]. Fields: route (an app address), window [width, height], wait (a selector",
+    "that means the page is ready), steps (click or clickText, then wait or pause), clip (one or",
+    "more selectors or { selector | text, closest, up }, joined into one box), pad, height,",
+    "maxHeight, usedBy (the docs pages that show it).",
+    "Uses: nothing. Used by: scripts/docs_shots.mjs, pages/docs/shots.test.tsx."
+  ],
+  "shots": [
+    {
+      "id": "add-app",
+      "route": "/apps",
+      "window": [1280, 900],
+      "wait": "main h1",
+      "steps": [{ "clickText": "Add app", "wait": "[role=dialog]" }],
+      "clip": "[role=dialog]",
+      "usedBy": ["quickstart"]
+    },
+    {
+      "id": "report-summary",
+      "route": "/reports/141",
+      "window": [1440, 1300],
+      "wait": "main h1",
+      "clip": ["main h1", "[aria-label='Report groups']"],
+      "pad": 24,
+      "height": 640,
+      "usedBy": ["quickstart", "reports"]
+    },
+    {
+      "id": "report-scores",
+      "route": "/reports/141",
+      "window": [1440, 1300],
+      "wait": "main h1",
+      "clip": "[aria-label='Report groups']",
+      "pad": 16,
+      "usedBy": ["reports"]
+    },
+    {
+      "id": "new-report-checks",
+      "route": "/apps/1/overview",
+      "window": [1280, 900],
+      "wait": "main h1",
+      "steps": [
+        { "clickText": "New report", "wait": "[role=dialog]" },
+        { "clickText": "Next", "pause": 600 }
+      ],
+      "clip": "[role=dialog]",
+      "usedBy": ["checks"]
+    },
+    {
+      "id": "issue-evidence",
+      "route": "/issues/1055",
+      "window": [1280, 1400],
+      "wait": "main h1",
+      "clip": { "selector": "[data-issue-head]", "up": 1 },
+      "maxHeight": 1300,
+      "usedBy": ["issues", "code-scan"]
+    },
+    {
+      "id": "alerts-what-to-alert-on",
+      "route": "/alerts?tab=topics",
+      "window": [1280, 1100],
+      "wait": "main h1",
+      "clip": "main",
+      "maxHeight": 852,
+      "usedBy": ["alerts"]
+    },
+    {
+      "id": "integrations-alert-channels",
+      "route": "/alerts?integrations=channels",
+      "window": [1280, 1000],
+      "wait": "[role=dialog]",
+      "clip": "[role=dialog]",
+      "usedBy": ["alert-channels"]
+    },
+    {
+      "id": "mcp-connect",
+      "route": "/settings/mcp",
+      "window": [1280, 1000],
+      "wait": "main h1",
+      "clip": "[aria-label='MCP']",
+      "pad": 24,
+      "height": 515,
+      "usedBy": ["mcp-connect"]
+    },
+    {
+      "id": "project-settings",
+      "route": "/project-settings",
+      "window": [1280, 900],
+      "wait": "main h1",
+      "clip": ["main h1", { "text": "Open the dashboard here", "closest": ".surface" }],
+      "pad": 24,
+      "usedBy": ["where-things-are"]
+    },
+    {
+      "id": "visuals-data-paths",
+      "route": "/apps/1/visuals",
+      "window": [1680, 1000],
+      "wait": "[aria-label^='Issue 1:']",
+      "steps": [{ "click": "[aria-label^='Issue 1:']", "wait": "ol[aria-label='What to fix']" }],
+      "clip": "main",
+      "maxHeight": 685,
+      "usedBy": ["visuals"]
+    },
+    {
+      "id": "server-audit",
+      "route": "/servers/1",
+      "window": [1280, 1100],
+      "wait": "main h1",
+      "clip": { "text": "Hardening audit", "closest": ".surface" },
+      "pad": 10,
+      "usedBy": ["server-first-audit"]
+    },
+    {
+      "id": "settings-advanced",
+      "route": "/settings/advanced",
+      "window": [1280, 1000],
+      "wait": "main h1",
+      "clip": "main",
+      "maxHeight": 785,
+      "usedBy": ["reports", "settings"]
+    },
+    {
+      "id": "protections-page",
+      "route": "/protections",
+      "window": [1280, 1000],
+      "wait": "main h1",
+      "clip": "main",
+      "maxHeight": 600,
+      "usedBy": ["protections"]
+    },
+    {
+      "id": "surface-map",
+      "route": "/apps/1/inventory?tab=domains",
+      "window": [1280, 1060],
+      "wait": "main h1",
+      "clip": "main",
+      "maxHeight": 900,
+      "usedBy": ["inventory"]
+    },
+    {
+      "id": "schedules-page",
+      "route": "/monitoring/schedules",
+      "window": [1280, 1000],
+      "wait": "main h1",
+      "clip": "main",
+      "maxHeight": 760,
+      "usedBy": ["schedules"]
+    },
+    {
+      "id": "detections-page",
+      "route": "/monitoring/detections",
+      "window": [1280, 1000],
+      "wait": "main h1",
+      "clip": "main",
+      "maxHeight": 510,
+      "usedBy": ["host-watch"]
+    }
+  ]
+}

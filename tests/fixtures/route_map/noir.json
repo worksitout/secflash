@@ -1,0 +1,436 @@
+{
+ "endpoints": [
+  {
+   "handler": {
+    "name": "coupon",
+    "path": "app/api/main.py",
+    "line": 8
+   },
+   "callees": [],
+   "url": "/v1/coupons/{code}",
+   "method": "GET",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/api/main.py",
+      "line": 7
+     }
+    ],
+    "technology": "python_fastapi"
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "include_expired",
+     "value": "false",
+     "param_type": "query",
+     "tags": []
+    },
+    {
+     "name": "code",
+     "value": "",
+     "param_type": "path",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 6
+   },
+   "callees": [],
+   "url": "/health",
+   "method": "GET",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 6
+     },
+     {
+      "path": "app/openapi.json",
+      "line": 5
+     }
+    ],
+    "technology": "js_express",
+    "technologies": [
+     "js_express",
+     "oas3"
+    ]
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": []
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 8
+   },
+   "callees": [],
+   "url": "/v1/products",
+   "method": "GET",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 8
+     },
+     {
+      "path": "app/openapi.json",
+      "line": 6
+     }
+    ],
+    "technology": "js_express",
+    "technologies": [
+     "js_express",
+     "oas3"
+    ]
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "q",
+     "value": "",
+     "param_type": "query",
+     "tags": []
+    },
+    {
+     "name": "category",
+     "value": "",
+     "param_type": "query",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 13
+   },
+   "callees": [],
+   "url": "/v1/products/:id",
+   "method": "GET",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 13
+     },
+     {
+      "path": "app/openapi.json",
+      "line": 7
+     }
+    ],
+    "technology": "js_express",
+    "technologies": [
+     "js_express",
+     "oas3"
+    ]
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "id",
+     "value": "",
+     "param_type": "path",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 17
+   },
+   "callees": [],
+   "url": "/v1/cart/items",
+   "method": "POST",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 17
+     },
+     {
+      "path": "app/openapi.json",
+      "line": 8
+     }
+    ],
+    "technology": "js_express",
+    "technologies": [
+     "js_express",
+     "oas3"
+    ]
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "productId",
+     "value": "",
+     "param_type": "json",
+     "tags": []
+    },
+    {
+     "name": "quantity",
+     "value": "",
+     "param_type": "json",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 22
+   },
+   "callees": [],
+   "url": "/v1/cart/items/:itemId",
+   "method": "DELETE",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 22
+     },
+     {
+      "path": "app/openapi.json",
+      "line": 9
+     }
+    ],
+    "technology": "js_express",
+    "technologies": [
+     "js_express",
+     "oas3"
+    ]
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "itemId",
+     "value": "",
+     "param_type": "path",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 26
+   },
+   "callees": [],
+   "url": "/v1/orders/:orderId",
+   "method": "GET",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 26
+     },
+     {
+      "path": "app/openapi.json",
+      "line": 10
+     }
+    ],
+    "technology": "js_express",
+    "technologies": [
+     "js_express",
+     "oas3"
+    ]
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "orderId",
+     "value": "",
+     "param_type": "path",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "callees": [],
+   "url": "/v2/products/search",
+   "method": "GET",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/openapi.json",
+      "line": 11
+     }
+    ],
+    "technology": "oas3"
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [
+    {
+     "name": "spec-only",
+     "description": "Declared by an API specification; no code analyzer reported this route",
+     "tagger": "optimizer"
+    }
+   ],
+   "params": []
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 30
+   },
+   "callees": [],
+   "url": "/v1/orders/:orderId/refund",
+   "method": "POST",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 30
+     }
+    ],
+    "technology": "js_express"
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "orderId",
+     "value": "",
+     "param_type": "path",
+     "tags": []
+    },
+    {
+     "name": "reason",
+     "value": "",
+     "param_type": "json",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 35
+   },
+   "callees": [],
+   "url": "/v1/admin/users",
+   "method": "GET",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 35
+     }
+    ],
+    "technology": "js_express"
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [
+    {
+     "name": "auth",
+     "description": "Protected by Passport.js jwt strategy",
+     "tagger": "express_auth"
+    }
+   ],
+   "params": []
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 39
+   },
+   "callees": [],
+   "url": "/internal/jobs/reindex",
+   "method": "POST",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 39
+     }
+    ],
+    "technology": "js_express"
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "index",
+     "value": "",
+     "param_type": "json",
+     "tags": []
+    }
+   ]
+  },
+  {
+   "handler": {
+    "name": "closure",
+    "path": "app/src/server.js",
+    "line": 44
+   },
+   "callees": [],
+   "url": "/v1/webhooks/stripe",
+   "method": "POST",
+   "internal": false,
+   "details": {
+    "code_paths": [
+     {
+      "path": "app/src/server.js",
+      "line": 44
+     }
+    ],
+    "technology": "js_express"
+   },
+   "protocol": "http",
+   "kind": "",
+   "tags": [],
+   "params": [
+    {
+     "name": "stripe-signature",
+     "value": "",
+     "param_type": "header",
+     "tags": []
+    }
+   ]
+  }
+ ],
+ "passive_results": [],
+ "errors": []
+}

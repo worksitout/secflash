@@ -1,0 +1,2775 @@
+{
+ "_about": "Leak patterns for the DOM exposure checks, from the 2026-10-14 research (/mnt/project-files/research/dom-exposure-patterns.json). Regexes are original or from MIT/Apache sources (see NOTICE.md). tier: high=critical, medium=medium, suspicious=info. url entries: match_on says which part of the URL the regex sees; confirm is the one same-site GET that turns a suspicion into a fact (bytes 0 = status only; absent = never fetched). Signatures run with re.MULTILINE on the first bytes decoded as latin-1.",
+ "state_key_names": {
+  "_how": "Normalise the key: lower-case, drop everything but a-z0-9 (dom.py _norm drops digits too; keep digits so '2fasecret' works). Compare to these sets. Values that are empty, booleans, under 6 chars, or placeholders (changeme, xxx, ***, your_*, <...>, ${...}, process.env.*) don't count.",
+  "secret_existing_in_dom_py": [
+   "password",
+   "passwd",
+   "passwordhash",
+   "hashedpassword",
+   "secret",
+   "clientsecret",
+   "apikey",
+   "apisecret",
+   "privatekey",
+   "accesstoken",
+   "refreshtoken",
+   "sessiontoken",
+   "secretkey",
+   "dburl",
+   "databaseurl"
+  ],
+  "secret_add": {
+   "tier": "high",
+   "names": [
+    "authkey",
+    "authtoken",
+    "bearertoken",
+    "idtoken",
+    "jwt",
+    "jwtsecret",
+    "servicekey",
+    "servicerole",
+    "servicerolekey",
+    "supabaseservicekey",
+    "serviceaccountkey",
+    "accountkey",
+    "adminkey",
+    "adminapikey",
+    "writeapikey",
+    "masterkey",
+    "signingkey",
+    "signingsecret",
+    "webhooksecret",
+    "encryptionkey",
+    "sessionsecret",
+    "cookiesecret",
+    "nextauthsecret",
+    "authsecret",
+    "secretkeybase",
+    "oauthsecret",
+    "consumersecret",
+    "clientkey",
+    "privkey",
+    "privatekeyid",
+    "credential",
+    "credentials",
+    "creds",
+    "pwd",
+    "dbpass",
+    "dbpassword",
+    "databasepass",
+    "keypass",
+    "rootpassword",
+    "smtppassword",
+    "mailpassword",
+    "connectionstring",
+    "mongouri",
+    "mongourl",
+    "redisurl",
+    "postgresurl",
+    "awssecretaccesskey",
+    "secretaccesskey",
+    "vaulttoken",
+    "githubtoken",
+    "gitlabtoken",
+    "npmtoken",
+    "slacktoken",
+    "sendgridkey",
+    "stripesecretkey",
+    "otpsecret",
+    "totpsecret",
+    "mfasecret",
+    "twofactorsecret",
+    "2fasecret",
+    "recoverycodes",
+    "remembertoken",
+    "resettoken",
+    "passwordresettoken",
+    "verificationtoken",
+    "invitetoken",
+    "contrasena"
+   ]
+  },
+  "secret_medium": {
+   "tier": "medium",
+   "names": [
+    "salt",
+    "pin",
+    "hmac",
+    "csrfsecret",
+    "appkey",
+    "dsn"
+   ],
+   "note": "appkey only with a base64: value (Laravel); dsn only when it embeds user:pass and isn't a Sentry DSN"
+  },
+  "never_flag_by_name": [
+   "sitekey",
+   "recaptchasitekey",
+   "publishablekey",
+   "publickey",
+   "anonkey",
+   "clientid",
+   "appid",
+   "projectid",
+   "measurementid",
+   "messagingsenderid",
+   "authdomain",
+   "storagebucket",
+   "csrftoken",
+   "xsrftoken",
+   "authenticitytoken",
+   "nonce",
+   "searchapikey",
+   "searchonlyapikey",
+   "writekey"
+  ],
+  "pii": {
+   "tier": "medium",
+   "note": "high when more than one distinct person, or combined with secrets. Store type and count only.",
+   "names": [
+    "email",
+    "emailaddress",
+    "phone",
+    "phonenumber",
+    "mobile",
+    "telephone",
+    "ssn",
+    "socialsecuritynumber",
+    "dateofbirth",
+    "dob",
+    "birthdate",
+    "firstname",
+    "lastname",
+    "fullname",
+    "address",
+    "streetaddress",
+    "postalcode",
+    "zipcode",
+    "creditcard",
+    "cardnumber",
+    "cvv",
+    "iban",
+    "passport",
+    "taxid",
+    "nationalid",
+    "driverslicense",
+    "ipaddress",
+    "lastip",
+    "geolocation",
+    "salary",
+    "bankaccount"
+   ]
+  },
+  "role_existing_in_dom_py": [
+   "role",
+   "roles",
+   "isadmin",
+   "isstaff",
+   "issuperuser",
+   "superuser",
+   "usertype"
+  ],
+  "role_add": {
+   "tier": "medium",
+   "note": "only when the value is privileged (dom.py _PRIVILEGED) or true",
+   "names": [
+    "permissions",
+    "scopes",
+    "isowner",
+    "ismoderator",
+    "iseditor",
+    "ismanager",
+    "isroot",
+    "accesslevel",
+    "privileges",
+    "capabilities",
+    "grants",
+    "acl",
+    "authorities",
+    "groups",
+    "entitlements",
+    "canedit",
+    "candelete",
+    "canmanage",
+    "isinternal",
+    "isemployee"
+   ]
+  },
+  "internal_infra": {
+   "tier": "medium",
+   "note": "check the value with static.internal_hosts too",
+   "names": [
+    "internalurl",
+    "internalhost",
+    "internalapi",
+    "adminurl",
+    "adminendpoint",
+    "backendurl",
+    "originurl",
+    "originserver",
+    "upstreamurl",
+    "dbhost",
+    "databasehost",
+    "dbserver",
+    "redishost",
+    "s3bucket",
+    "bucketname",
+    "kafkabroker",
+    "rabbitmqurl",
+    "elasticsearchurl",
+    "internalip",
+    "privateip",
+    "vpcid",
+    "subnetid",
+    "consuladdr",
+    "k8snamespace",
+    "lbhost"
+   ]
+  },
+  "debug_env": {
+   "tier": "suspicious",
+   "note": "only with these values; high only combined with secrets",
+   "names": {
+    "debug": "true",
+    "debugmode": "true",
+    "devmode": "true",
+    "testmode": "true",
+    "showerrors": "true",
+    "verbose": "true",
+    "environment": "development|dev|staging|test|qa|local|uat",
+    "env": "same",
+    "nodeenv": "development",
+    "loglevel": "debug|trace"
+   }
+  },
+  "feature_flags": {
+   "tier": "suspicious",
+   "containers": [
+    "featureflags",
+    "flags",
+    "features",
+    "toggles",
+    "experiments",
+    "ldflags",
+    "abtests"
+   ],
+   "flag_name_words": [
+    "beta",
+    "internal",
+    "unreleased",
+    "earlyaccess",
+    "preview",
+    "canary",
+    "staffonly",
+    "admin",
+    "experimental",
+    "hidden",
+    "comingsoon",
+    "debug",
+    "dogfood",
+    "internalonly",
+    "employeeonly"
+   ],
+   "message": "This page sends every visitor your feature-flag list, including flags named like unreleased or internal features; it tells people what's coming and which switches to try."
+  }
+ },
+ "entries": [
+  {
+   "id": "supabase-secret-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bsb_secret_[A-Za-z0-9_-]{20,128}",
+   "keywords": [
+    "sb_secret_"
+   ],
+   "tier": "high",
+   "message": "We found a Supabase secret key in this page; anyone who reads it can read and change every row in your database, ignoring your security rules."
+  },
+  {
+   "id": "supabase-publishable-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bsb_publishable_[A-Za-z0-9_-]{20,128}",
+   "keywords": [
+    "sb_publishable_"
+   ],
+   "tier": "suspicious",
+   "message": "This page uses a Supabase public key, which is normal; make sure Row Level Security is turned on for every table, because this key is all anyone needs to query them.",
+   "public_by_design": true
+  },
+  {
+   "id": "supabase-project-url",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bhttps://[a-z0-9]{20}\\.supabase\\.(?:co|in)\\b",
+   "keywords": [
+    ".supabase.co",
+    ".supabase.in"
+   ],
+   "tier": "suspicious",
+   "message": "This page talks to a Supabase project; check that every table has Row Level Security turned on.",
+   "public_by_design": true
+  },
+  {
+   "id": "stripe-live-secret-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\b[sr]k_live_[0-9A-Za-z]{24,247}\\b",
+   "keywords": [
+    "sk_live_",
+    "rk_live_"
+   ],
+   "tier": "high",
+   "message": "We found what looks like a Stripe secret key in this page's HTML; anyone can read it and charge, refund or read your customers' payments."
+  },
+  {
+   "id": "stripe-test-secret-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\b[sr]k_test_[0-9A-Za-z]{24,247}\\b",
+   "keywords": [
+    "sk_test_",
+    "rk_test_"
+   ],
+   "tier": "medium",
+   "message": "We found a Stripe test-mode secret key in this page; it can't move real money, but it shows secret settings are leaking into your front end."
+  },
+  {
+   "id": "stripe-publishable-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bpk_(?:live|test)_[0-9A-Za-z]{24,247}\\b",
+   "keywords": [
+    "pk_live_",
+    "pk_test_"
+   ],
+   "tier": "suspicious",
+   "message": "This page has a Stripe publishable key, which is meant to be public and is fine.",
+   "public_by_design": true
+  },
+  {
+   "id": "stripe-webhook-secret",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bwhsec_[A-Za-z0-9+/=]{32,128}",
+   "keywords": [
+    "whsec_"
+   ],
+   "tier": "high",
+   "message": "We found a webhook signing secret in this page; with it, anyone can send fake \"payment succeeded\" or other events that your server will trust."
+  },
+  {
+   "id": "braintree-access-token",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\baccess_token\\$(?:production|sandbox)\\$[0-9a-z]{16}\\$[0-9a-f]{32}\\b",
+   "keywords": [
+    "access_token$production$",
+    "access_token$sandbox$"
+   ],
+   "tier": "high",
+   "message": "We found a Braintree (PayPal) access token in this page; anyone can use it to make payment API calls as your business."
+  },
+  {
+   "id": "google-api-key-browser",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bAIza[0-9A-Za-z_-]{35}\\b",
+   "keywords": [
+    "AIza"
+   ],
+   "tier": "medium",
+   "message": "This page has a Google API key, which is normal for Maps or Firebase; make sure it's restricted to your website and only the APIs you use, because unrestricted keys can now be used for paid AI calls.",
+   "public_by_design": true
+  },
+  {
+   "id": "google-oauth-client-secret",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bGOCSPX-[A-Za-z0-9_-]{28}(?![A-Za-z0-9_-])",
+   "keywords": [
+    "GOCSPX-"
+   ],
+   "tier": "high",
+   "message": "We found a Google sign-in client secret in this page; anyone can use it to impersonate your app to Google and trick users into handing over account access."
+  },
+  {
+   "id": "google-oauth-client-id",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\b[0-9]{6,20}-[a-z0-9]{32}\\.apps\\.googleusercontent\\.com\\b",
+   "keywords": [
+    ".apps.googleusercontent.com"
+   ],
+   "tier": "suspicious",
+   "message": "This page has a Google sign-in client ID, which is meant to be public.",
+   "public_by_design": true
+  },
+  {
+   "id": "google-oauth-access-token",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bya29\\.[0-9A-Za-z_-]{20,2048}",
+   "keywords": [
+    "ya29."
+   ],
+   "tier": "high",
+   "message": "We found a Google access token in this page; while it's valid, anyone can use it to act as your Google account or service."
+  },
+  {
+   "id": "google-service-account-json",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "text",
+    "comment",
+    "attr_value"
+   ],
+   "regex": "\"type\"\\s*:\\s*\"service_account\"",
+   "keywords": [
+    "service_account"
+   ],
+   "tier": "high",
+   "message": "We found a Google service account key in this page; it gives full admin access to your Google Cloud or Firebase project."
+  },
+  {
+   "id": "firebase-legacy-server-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bAAAA[A-Za-z0-9_-]{7}:[A-Za-z0-9_-]{140}\\b",
+   "keywords": [
+    "AAAA"
+   ],
+   "tier": "high",
+   "message": "We found a Firebase push-notification server key in this page; anyone could use it to send notifications to all your app's users."
+  },
+  {
+   "id": "firebase-realtime-db-url",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bhttps://[a-z0-9-]{3,64}\\.(?:firebaseio\\.com|[a-z0-9-]{3,30}\\.firebasedatabase\\.app)\\b",
+   "keywords": [
+    "firebaseio.com",
+    "firebasedatabase.app"
+   ],
+   "tier": "suspicious",
+   "message": "This page uses a Firebase Realtime Database; check its security rules, because a database left in test mode can be read by anyone with this address.",
+   "public_by_design": true
+  },
+  {
+   "id": "firebase-web-config",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "text",
+    "attr_value"
+   ],
+   "regex": "\"?authDomain\"?\\s*:\\s*\"[a-z0-9-]{3,64}\\.firebaseapp\\.com\"",
+   "keywords": [
+    "firebaseapp.com",
+    "authDomain"
+   ],
+   "tier": "suspicious",
+   "message": "This page uses Firebase, which is normal; the keys here are meant to be public, so your safety depends on your Firestore and Storage security rules.",
+   "public_by_design": true
+  },
+  {
+   "id": "recaptcha-secret-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "global",
+    "comment",
+    "text",
+    "meta"
+   ],
+   "regex": "\\b6L[0-9A-Za-z_-]{38}\\b",
+   "keywords": [
+    "6L"
+   ],
+   "tier": "high",
+   "message": "We found a reCAPTCHA secret key in this page; with it, bots can fake passing your CAPTCHA check."
+  },
+  {
+   "id": "mapbox-secret-token",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bsk\\.eyJ1Ijoi[A-Za-z0-9_-]{4,200}\\.[A-Za-z0-9_-]{20,40}",
+   "keywords": [
+    "sk.eyJ1Ijoi"
+   ],
+   "tier": "high",
+   "message": "We found a Mapbox secret token in this page; anyone can use it to change your Mapbox account and run up usage charges."
+  },
+  {
+   "id": "mapbox-public-token",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bpk\\.eyJ1Ijoi[A-Za-z0-9_-]{4,200}\\.[A-Za-z0-9_-]{20,40}",
+   "keywords": [
+    "pk.eyJ1Ijoi"
+   ],
+   "tier": "suspicious",
+   "message": "This page has a Mapbox public token, which is normal; add URL restrictions so other sites can't use your quota.",
+   "public_by_design": true
+  },
+  {
+   "id": "algolia-admin-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "attr_value",
+    "comment",
+    "text"
+   ],
+   "regex": "(?i:\\b(?:algolia)?_?(?:admin|write)_?api_?key)\\b\\W{0,4}([a-f0-9]{32})\\b",
+   "keywords": [
+    "admin",
+    "write",
+    "algolia"
+   ],
+   "tier": "high",
+   "message": "We found what looks like an Algolia admin key in this page; anyone can use it to delete or replace your search index."
+  },
+  {
+   "id": "algolia-search-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "attr_value",
+    "text"
+   ],
+   "regex": "(?i:\\b(?:algolia)?_?(?:search(?:_?only)?)_?api_?key)\\b\\W{0,4}([a-f0-9]{32})\\b",
+   "keywords": [
+    "search",
+    "algolia"
+   ],
+   "tier": "suspicious",
+   "message": "This page has an Algolia search key, which is meant to be public as long as it only has search permission.",
+   "public_by_design": true
+  },
+  {
+   "id": "sentry-dsn",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bhttps://[0-9a-f]{32}(?::[0-9a-f]{32})?@[a-z0-9.-]{3,100}/[0-9]{1,12}\\b",
+   "keywords": [
+    "sentry",
+    "ingest"
+   ],
+   "tier": "suspicious",
+   "message": "This page has a Sentry error-reporting address, which is meant to be public; it lets anyone send fake error reports but not read yours.",
+   "public_by_design": true
+  },
+  {
+   "id": "posthog-personal-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bph[xs]_[A-Za-z0-9]{30,64}\\b",
+   "keywords": [
+    "phx_",
+    "phs_"
+   ],
+   "tier": "high",
+   "message": "We found a PostHog personal or secret API key in this page; anyone can use it to read your analytics data as if they were logged in."
+  },
+  {
+   "id": "analytics-write-keys-public",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bphc_[A-Za-z0-9]{30,64}\\b|(?i:\\bInstrumentationKey=[0-9a-f-]{36})",
+   "keywords": [
+    "phc_",
+    "InstrumentationKey"
+   ],
+   "tier": "suspicious",
+   "message": "This page has an analytics key, which is meant to be public; anyone could send fake analytics events with it, but not read your data.",
+   "public_by_design": true
+  },
+  {
+   "id": "discord-webhook-url",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bhttps://(?:(?:canary|ptb)\\.)?discord(?:app)?\\.com/api/webhooks/[0-9]{17,20}/[A-Za-z0-9_-]{60,80}",
+   "keywords": [
+    "discord.com/api/webhooks",
+    "discordapp.com/api/webhooks"
+   ],
+   "tier": "high",
+   "message": "We found a Discord webhook address in this page; anyone can use it to post messages, including scam links, into your Discord channel."
+  },
+  {
+   "id": "zapier-webhook-url",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bhttps://hooks\\.zapier\\.com/hooks/catch/[0-9]{3,12}/[A-Za-z0-9]{4,12}/?",
+   "keywords": [
+    "hooks.zapier.com"
+   ],
+   "tier": "medium",
+   "message": "We found a Zapier webhook address in this page; anyone can trigger your automation with made-up data."
+  },
+  {
+   "id": "generic-automation-webhook",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bhttps://(?:hook\\.[a-z0-9]{2,6}\\.make\\.com/[a-z0-9]{20,40}|maker\\.ifttt\\.com/trigger/[A-Za-z0-9_-]{1,64}/with/key/[A-Za-z0-9_-]{20,30}|[a-z0-9]{20,40}\\.m\\.pipedream\\.net)",
+   "keywords": [
+    "make.com",
+    "ifttt.com",
+    "pipedream.net"
+   ],
+   "tier": "medium",
+   "message": "We found an automation webhook address in this page; anyone who copies it can trigger your workflow."
+  },
+  {
+   "id": "twilio-account-sid",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "global",
+    "text"
+   ],
+   "regex": "\\bAC[0-9a-f]{32}\\b",
+   "keywords": [
+    "AC"
+   ],
+   "tier": "suspicious",
+   "message": "We found a Twilio account ID in this page; on its own it's not a secret, but check nothing else from Twilio is exposed with it."
+  },
+  {
+   "id": "twilio-auth-token",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "attr_value",
+    "comment",
+    "text"
+   ],
+   "regex": "(?i:twilio\\w{0,20}auth_?token|\\bauth_?token)\\b\\W{0,4}([0-9a-f]{32})\\b",
+   "keywords": [
+    "authtoken",
+    "auth_token",
+    "authToken",
+    "twilio"
+   ],
+   "tier": "high",
+   "message": "We found what looks like a Twilio auth token in this page; anyone can use it to send texts and make calls billed to your account."
+  },
+  {
+   "id": "openai-anthropic-in-dom",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bsk-(?:proj|svcacct|admin|ant-api03|ant-admin01)-[A-Za-z0-9_-]{40,200}",
+   "keywords": [
+    "sk-proj-",
+    "sk-svcacct-",
+    "sk-admin-",
+    "sk-ant-"
+   ],
+   "tier": "high",
+   "message": "We found an AI provider API key in this page; anyone can use it to run AI requests billed to your account."
+  },
+  {
+   "id": "llm-proxy-env-names",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\b(?:NEXT_PUBLIC|VITE|REACT_APP|NUXT_PUBLIC|PUBLIC|EXPO_PUBLIC|GATSBY)_[A-Z0-9_]{0,40}(?:OPENAI|ANTHROPIC|GEMINI|GROQ|MISTRAL|SECRET|PRIVATE|SERVICE_ROLE|ADMIN|PASSWORD)[A-Z0-9_]{0,40}\\b",
+   "keywords": [
+    "NEXT_PUBLIC_",
+    "VITE_",
+    "REACT_APP_",
+    "NUXT_PUBLIC_",
+    "PUBLIC_",
+    "EXPO_PUBLIC_",
+    "GATSBY_"
+   ],
+   "tier": "medium",
+   "message": "Your site's build puts a setting named like a secret into the public page; anything with a public prefix is sent to every visitor."
+  },
+  {
+   "id": "aws-secret-access-key-by-name",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "attr_value",
+    "comment",
+    "text"
+   ],
+   "regex": "(?i:aws_?secret_?access_?key|secret_?access_?key|aws_?secret_?key)\\b\\W{0,4}([A-Za-z0-9/+]{40})(?![A-Za-z0-9/+])",
+   "keywords": [
+    "secretaccesskey",
+    "secret_access_key",
+    "SecretAccessKey",
+    "aws_secret"
+   ],
+   "tier": "high",
+   "message": "We found an AWS secret access key in this page; anyone can use it to control your AWS account, including running up large bills."
+  },
+  {
+   "id": "aws-session-token-by-name",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "attr_value",
+    "text"
+   ],
+   "regex": "(?i:aws_?session_?token|sessionToken)\\b\\W{0,4}([A-Za-z0-9/+=]{100,1200})",
+   "keywords": [
+    "sessiontoken",
+    "session_token",
+    "SessionToken"
+   ],
+   "tier": "medium",
+   "message": "We found temporary AWS credentials in this page; until they expire, anyone can use them with the same permissions as your server."
+  },
+  {
+   "id": "aws-cognito-identity-pool",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\b(?:us|eu|ap|ca|sa|me|af|il|mx)-(?:gov-)?[a-z]{4,9}-[0-9]:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b",
+   "keywords": [
+    "identityPoolId",
+    "IdentityPoolId",
+    "-1:",
+    "-2:"
+   ],
+   "tier": "suspicious",
+   "message": "This page uses an AWS Cognito identity pool, which is normal; check whether it allows guest access and what that guest role can do in your AWS account.",
+   "public_by_design": true
+  },
+  {
+   "id": "azure-storage-connection-string",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "(?i:AccountKey|SharedAccessKey)=[A-Za-z0-9+/]{40,88}={0,2}",
+   "keywords": [
+    "AccountKey=",
+    "SharedAccessKey="
+   ],
+   "tier": "high",
+   "message": "We found an Azure storage key in this page; anyone can use it to read, change or delete everything in that storage account."
+  },
+  {
+   "id": "azure-sas-url",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "meta",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\\bhttps://[a-z0-9]{3,24}\\.(?:blob|file|queue|table|dfs)\\.core\\.windows\\.net/[^\\s\"'<>?]{0,512}\\?[^\\s\"'<>]{0,512}\\bsig=[A-Za-z0-9%+/=]{20,100}",
+   "keywords": [
+    ".core.windows.net",
+    "sig="
+   ],
+   "tier": "suspicious",
+   "message": "We found an Azure storage link with a long-lived or write access signature in this page; anyone can use it to upload, change or delete files.",
+   "public_by_design": true
+  },
+  {
+   "id": "cloudinary-url",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bcloudinary://[0-9]{6,20}:[A-Za-z0-9_-]{20,40}@[a-z0-9_-]{2,64}\\b",
+   "keywords": [
+    "cloudinary://"
+   ],
+   "tier": "high",
+   "message": "We found a Cloudinary API secret in this page; anyone can use it to upload, change or delete all your images and videos."
+  },
+  {
+   "id": "docker-hub-pat",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bdckr_pat_[A-Za-z0-9_-]{27}(?![A-Za-z0-9_-])",
+   "keywords": [
+    "dckr_pat_"
+   ],
+   "tier": "high",
+   "message": "We found a Docker Hub access token in this page; anyone can use it to push changed images to your Docker account."
+  },
+  {
+   "id": "db-connection-string-with-password",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|rediss?|amqps?|mssql|sqlserver|cockroachdb|clickhouse)://[^\\s:@/\"'<>]{1,64}:[^\\s@/\"'<>]{1,128}@[A-Za-z0-9.-]{1,253}",
+   "keywords": [
+    "postgres://",
+    "postgresql://",
+    "mysql://",
+    "mongodb://",
+    "mongodb+srv://",
+    "redis://",
+    "rediss://",
+    "amqp://",
+    "mssql://"
+   ],
+   "tier": "high",
+   "message": "We found a database address with its password in this page; anyone who can reach that database can log in and read or delete your data."
+  },
+  {
+   "id": "db-connection-string-no-password",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "global",
+    "text"
+   ],
+   "regex": "\\b(?:postgres(?:ql)?|mysql|mongodb(?:\\+srv)?|rediss?|amqps?|mssql)://[A-Za-z0-9.-]{1,253}(?::[0-9]{2,5})?/",
+   "keywords": [
+    "postgres://",
+    "mysql://",
+    "mongodb",
+    "redis://",
+    "amqp://"
+   ],
+   "tier": "suspicious",
+   "message": "We found an internal database address in this page; it isn't a password, but it tells attackers what to aim for."
+  },
+  {
+   "id": "jdbc-odbc-connection-string",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "global",
+    "text"
+   ],
+   "regex": "(?i:\\bjdbc:[a-z0-9]{2,20}:[^\\s\"'<>]{0,256}?(?:password|pwd)=[^\\s;&\"'<>]{3,128}|\\b(?:Server|Data Source)=[^;\"'<>]{1,128};[^\"'<>]{0,256}?(?:Password|Pwd)=[^;\"'<>]{3,128})",
+   "keywords": [
+    "jdbc:",
+    "Password=",
+    "Pwd=",
+    "password="
+   ],
+   "tier": "high",
+   "message": "We found a database connection setting with a password in this page; anyone who can reach that database can log in."
+  },
+  {
+   "id": "basic-auth-url",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\b(?:https?|ftps?|sftp|smtps?|wss?|git|ssh|ldaps?|imaps?)://[^\\s:@/\"'<>]{1,64}:[^\\s@/\"'<>]{1,128}@[A-Za-z0-9.-]{1,253}",
+   "keywords": [
+    "://"
+   ],
+   "tier": "high",
+   "message": "We found a web address with a username and password built into it in this page; anyone can copy it and log in."
+  },
+  {
+   "id": "smtp-credentials-by-name",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "comment",
+    "text",
+    "attr_value"
+   ],
+   "regex": "(?i:smtp_?(?:pass(?:word)?|pwd)|mail_?(?:pass(?:word)?|pwd)|email_?password)\\b\\W{0,4}([^\\s\"'<>]{6,128})",
+   "keywords": [
+    "smtp",
+    "mail_pass",
+    "mailpass",
+    "email_password"
+   ],
+   "tier": "high",
+   "message": "We found what looks like an email server password in this page; anyone could use it to send email as you."
+  },
+  {
+   "id": "private-key-header",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |PGP |SSH2 ENCRYPTED )?PRIVATE KEY(?: BLOCK)?-----",
+   "keywords": [
+    "PRIVATE KEY"
+   ],
+   "tier": "high",
+   "message": "We found a private key in this page; anyone who copies it can pretend to be your server or decrypt data meant only for you."
+  },
+  {
+   "id": "jwk-private-key",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "text",
+    "comment"
+   ],
+   "regex": "\"kty\"\\s*:\\s*\"(?:RSA|EC|OKP|oct)\"",
+   "keywords": [
+    "\"kty\""
+   ],
+   "tier": "high",
+   "message": "We found a private signing key in this page; anyone can use it to make login tokens your app will accept as real."
+  },
+  {
+   "id": "nextjs-server-actions-key-or-cipher",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "comment",
+    "text",
+    "attr_value"
+   ],
+   "regex": "(?i:\\b(?:cipher_?secret_?key|next_?auth_?secret|auth_?secret|session_?secret|jwt_?secret|secret_?key_?base|django_?secret_?key|app_?key))\\b\\W{0,4}([^\\s\"'<>,]{16,256})",
+   "keywords": [
+    "cipherSecretKey",
+    "NEXTAUTH_SECRET",
+    "AUTH_SECRET",
+    "SESSION_SECRET",
+    "JWT_SECRET",
+    "SECRET_KEY_BASE",
+    "APP_KEY",
+    "base64:"
+   ],
+   "tier": "high",
+   "message": "We found your app's signing secret in this page; with it, anyone can forge login sessions and sign in as any user, including admins."
+  },
+  {
+   "id": "auth0-client-secret",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "global",
+    "attr_value",
+    "comment",
+    "text"
+   ],
+   "regex": "(?i:\\bclient_?secret)\\b\\W{0,4}([A-Za-z0-9_-]{32,80})(?![A-Za-z0-9_-])",
+   "keywords": [
+    "clientSecret",
+    "client_secret",
+    "CLIENT_SECRET"
+   ],
+   "tier": "high",
+   "message": "We found an OAuth client secret in this page; anyone can use it to impersonate your app to your login provider."
+  },
+  {
+   "id": "credentials-in-html-comment",
+   "group": "secret",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "(?i:\\b(?:password|passwd|pwd|pass|passcode|api_?key|token|secret)\\b)\\s{0,3}[:=]\\s{0,3}[\"']?([^\\s\"'<>]{4,128})",
+   "keywords": [
+    "password",
+    "passwd",
+    "pwd",
+    "pass",
+    "api_key",
+    "apikey",
+    "token",
+    "secret"
+   ],
+   "tier": "medium",
+   "message": "We found what looks like a password or key left in an HTML comment on this page; comments are hidden on screen but anyone can read them in the page source."
+  },
+  {
+   "id": "credentials-in-meta",
+   "group": "secret",
+   "applies_to": [
+    "meta"
+   ],
+   "regex": "(?i:\\b(?:secret|password|private_?key|access_?token|api_?secret|client_?secret)\\b)",
+   "keywords": [
+    "secret",
+    "password",
+    "private",
+    "token"
+   ],
+   "tier": "suspicious",
+   "message": "We found a page setting that's named like a secret in this page's meta tags; check that nothing private was put there."
+  },
+  {
+   "id": "github-tokens-checksum",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{82})\\b",
+   "keywords": [
+    "ghp_",
+    "gho_",
+    "ghu_",
+    "ghs_",
+    "ghr_",
+    "github_pat_"
+   ],
+   "tier": "high",
+   "message": "We found a GitHub access token in this page; anyone can use it to read or change your code and repositories."
+  },
+  {
+   "id": "package-registry-tokens",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\b(?:npm_[A-Za-z0-9]{36}|pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,1000}|hv[sb]\\.[A-Za-z0-9_-]{90,200}|rubygems_[a-f0-9]{48}|oy2[a-z0-9]{43})\\b",
+   "keywords": [
+    "npm_",
+    "pypi-AgEI",
+    "hvs.",
+    "hvb.",
+    "rubygems_",
+    "oy2"
+   ],
+   "tier": "high",
+   "message": "We found a software publishing or vault token in this page; anyone can use it to publish fake versions of your packages or read your stored secrets."
+  },
+  {
+   "id": "slack-and-teams-webhooks",
+   "group": "secret",
+   "applies_to": [
+    "state_value",
+    "attr_value",
+    "comment",
+    "meta",
+    "global",
+    "text"
+   ],
+   "regex": "\\bhttps://hooks\\.slack\\.com/(?:services|workflows|triggers)/[A-Za-z0-9+/]{20,80}|\\bhttps://[a-z0-9-]{1,63}\\.webhook\\.office\\.com/webhookb2/[^\\s\"'<>]{20,300}",
+   "keywords": [
+    "hooks.slack.com",
+    "webhook.office.com"
+   ],
+   "tier": "high",
+   "message": "We found a chat webhook address in this page; anyone can use it to post messages, including scam links, into your team chat."
+  },
+  {
+   "id": "url.backup_suffix",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "\\.(?:php|aspx?|jsp|py|rb|cfm|inc|config|conf|ini|ya?ml|json|xml|env|js|html?)(?:\\.(?:bak|old|orig|save|sav|swp|swo|tmp|backup|bk|bkp|copy|dist|1|2)|~|\\.?_bak)$",
+   "keywords": [
+    ".bak",
+    ".old",
+    ".orig",
+    ".save",
+    ".sav",
+    ".swp",
+    ".swo",
+    ".tmp",
+    ".backup",
+    ".bk",
+    ".copy",
+    ".dist",
+    "~",
+    "_bak"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose the source code or settings of a server page, because it looks like a leftover backup copy; open it and check whether it shows code or passwords.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "<\\?php|<%@|<%=|^\\s*import |require\\(|\\Ab0VIM"
+   }
+  },
+  {
+   "id": "url.backup_archive_named",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:backup|backups|bak|www|wwwroot|htdocs|public_html|html|web|webapps|site|website|root|db|database|dump|sql|data|full|export|archive|old|src|source|code|app|api|test|temp|uploads)[\\w.-]{0,40}\\.(?:zip|tar|tgz|tar\\.gz|tar\\.bz2|tar\\.xz|gz|bz2|xz|7z|rar|lz|z)$",
+   "keywords": [
+    ".zip",
+    ".tar",
+    ".tgz",
+    ".gz",
+    ".bz2",
+    ".xz",
+    ".7z",
+    ".rar",
+    ".lz",
+    ".z"
+   ],
+   "tier": "high",
+   "message": "We suspect this archive may be a backup of your site or database, judging by its name; open it and check that it is meant to be public.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 16,
+    "signature": "\\A(?:PK\\x03\\x04|\\x1f\\x8b|7z\\xbc\\xaf\\x27\\x1c|Rar!\\x1a\\x07|BZh|\\xfd7zXZ)"
+   }
+  },
+  {
+   "id": "url.date_stamped_dump",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:19|20)\\d{2}[-_.]?(?:0[1-9]|1[0-2])[-_.]?(?:0[1-9]|[12]\\d|3[01])[\\w.-]{0,20}\\.(?:zip|tgz|tar\\.gz|gz|7z|rar|bz2|xz|sql|dump|bak|db|sqlite3?)$",
+   "keywords": [
+    ".zip",
+    ".gz",
+    ".tgz",
+    ".7z",
+    ".rar",
+    ".bz2",
+    ".xz",
+    ".sql",
+    ".dump",
+    ".bak",
+    ".db",
+    ".sqlite"
+   ],
+   "tier": "medium",
+   "message": "We suspect this dated file may be an automatic backup; open it and check whether it holds data that should be private.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "\\A(?:PK\\x03\\x04|\\x1f\\x8b|7z\\xbc\\xaf\\x27\\x1c|Rar!\\x1a\\x07|BZh|\\xfd7zXZ|SQLite format 3)|-- MySQL dump|-- PostgreSQL database dump|CREATE TABLE|INSERT INTO"
+   }
+  },
+  {
+   "id": "url.vim_emacs_lock",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:/\\.[^/]{1,80}\\.sw[a-p]$|/#[^/]{1,80}#$|/\\.#[^/]{1,80}$)",
+   "keywords": [
+    ".sw",
+    "#"
+   ],
+   "tier": "high",
+   "message": "We suspect this is an editor's temporary copy of a file and may expose its source code; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 16,
+    "signature": "\\Ab0VIM"
+   }
+  },
+  {
+   "id": "url.db_dump",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "\\.(?:sql|sql\\.(?:gz|bz2|xz|zip|7z|rar|tar\\.gz)|dump|pgdump|psql|mysql|bson|dmp)$",
+   "keywords": [
+    ".sql",
+    ".dump",
+    ".pgdump",
+    ".psql",
+    ".mysql",
+    ".bson",
+    ".dmp"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose your database backup; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "(?i)-- MySQL dump|-- PostgreSQL database dump|-- MariaDB dump|CREATE TABLE|INSERT INTO|PRAGMA foreign_keys|COPY .{1,200} FROM stdin|\\A\\x1f\\x8b"
+   }
+  },
+  {
+   "id": "url.db_file",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "\\.(?:sqlite3?|sqlitedb|db3?|s3db|mdb|accdb|h2\\.db|mv\\.db|frm|ibd|myd|ldf|mdf|realm)$",
+   "keywords": [
+    ".sqlite",
+    ".db",
+    ".s3db",
+    ".mdb",
+    ".accdb",
+    ".frm",
+    ".ibd",
+    ".myd",
+    ".ldf",
+    ".mdf",
+    ".realm"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may be a copy of your database; open it and check that it is not reachable by the public.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 16,
+    "signature": "\\A(?:SQLite format 3\\x00|\\x00\\x01\\x00\\x00Standard (?:Jet|ACE) DB)"
+   }
+  },
+  {
+   "id": "url.dotenv",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)\\.env(?:[._-][\\w.-]{1,30})?$",
+   "keywords": [
+    ".env"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose your app's passwords and API keys (an environment file); open it and check, and move it out of the public folder if it loads.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "^[A-Z][A-Z0-9_]{2,}=.*\\n[A-Z][A-Z0-9_]{2,}="
+   }
+  },
+  {
+   "id": "url.app_config_file",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:config|conf|configuration|settings|local_settings|appsettings(?:\\.[\\w-]{1,20})?|web|app|application(?:-[\\w]{1,20})?|parameters|database|secrets|credentials|wp-config|localsettings|env|default)\\.(?:json|ya?ml|ini|toml|properties|conf|config|cfg|xml|inc|py|php\\.(?:bak|old|txt|save|orig|dist|swp)|php~|rb|js\\.bak)$",
+   "keywords": [
+    "config",
+    "conf",
+    "settings",
+    "parameters",
+    "database",
+    "secrets",
+    "credentials",
+    "application",
+    ".properties",
+    ".yml",
+    ".yaml",
+    ".ini",
+    ".toml"
+   ],
+   "tier": "medium",
+   "message": "We suspect this file may expose your app's configuration, possibly including passwords; open it and check what it contains.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "(?i)password|passwd|secret|api[_-]?key|connectionstring|DB_|jdbc:|mongodb(?:\\+srv)?://|postgres(?:ql)?://|mysql://"
+   }
+  },
+  {
+   "id": "url.package_registry_creds",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:\\.npmrc|\\.yarnrc(?:\\.yml)?|\\.pypirc|\\.netrc|_netrc|\\.git-credentials|\\.dockercfg|\\.docker/config\\.json|(?:\\.composer/)?auth\\.json|\\.gem/credentials|\\.m2/settings\\.xml|\\.s3cfg|\\.boto|\\.pgpass|\\.my\\.cnf|\\.htpasswd|\\.htaccess|\\.passwd|passwd|shadow)$",
+   "keywords": [
+    ".npmrc",
+    ".yarnrc",
+    ".pypirc",
+    "netrc",
+    ".git-credentials",
+    ".dockercfg",
+    "config.json",
+    "auth.json",
+    "credentials",
+    "settings.xml",
+    ".s3cfg",
+    ".boto",
+    ".pgpass",
+    ".my.cnf",
+    "passwd",
+    ".htaccess",
+    "shadow"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose stored login details for a server or package registry; open it and check, and rotate those credentials if it loads.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "_authToken=|//registry|machine \\S+ login|https://[^:\\s]+:[^@\\s]+@|\\\"auths\\\"|^\\w+:(?:\\$apr1\\$|\\$2[aby]\\$|\\{SHA\\})|\\[client\\]\\s*\\n.{0,200}password"
+   }
+  },
+  {
+   "id": "url.private_key_cert",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:(?:^|/)id_(?:rsa|dsa|ecdsa|ed25519)(?:\\.pub)?$|\\.(?:pem|key|p12|pfx|jks|keystore|ppk|kdbx|asc|gpg|ovpn)$)",
+   "keywords": [
+    "id_rsa",
+    "id_dsa",
+    "id_ecdsa",
+    "id_ed25519",
+    ".pem",
+    ".key",
+    ".p12",
+    ".pfx",
+    ".jks",
+    ".keystore",
+    ".ppk",
+    ".kdbx",
+    ".asc",
+    ".gpg",
+    ".ovpn"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose a private key or certificate; open it and check, and if it holds a private key, replace that key now.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"
+   }
+  },
+  {
+   "id": "url.infra_state",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:(?:^|/)(?:terraform\\.tfstate(?:\\.backup)?|[\\w-]{1,40}\\.tfvars(?:\\.json)?|docker-compose(?:[.-][\\w-]{1,20})?\\.ya?ml|compose\\.ya?ml|dockerfile|\\.dockerignore|kubeconfig|values(?:-[\\w-]{1,20})?\\.ya?ml|vagrantfile|serverless\\.ya?ml|inventory(?:\\.ini|\\.ya?ml)?|vault\\.ya?ml|ansible\\.cfg|\\.kube/config)$|/\\.terraform/)",
+   "keywords": [
+    "tfstate",
+    "tfvars",
+    "docker-compose",
+    "compose.y",
+    "dockerfile",
+    "kubeconfig",
+    ".kube",
+    "values",
+    "vagrantfile",
+    "serverless",
+    "inventory",
+    "vault",
+    "ansible",
+    ".terraform"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose how your servers are set up, possibly with passwords or cloud keys; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "\\\"terraform_version\\\"|^kind:\\s*Config|^services:|^FROM\\s"
+   }
+  },
+  {
+   "id": "url.shell_history",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)\\.(?:bash_history|zsh_history|sh_history|history|mysql_history|psql_history|python_history|node_repl_history|rediscli_history|viminfo|lesshst|bashrc|zshrc|profile|bash_profile)$",
+   "keywords": [
+    "_history",
+    ".history",
+    ".viminfo",
+    ".lesshst",
+    "rc",
+    ".profile"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose commands someone typed on your server, which often include passwords; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "^(?:sudo |cd |ls|cat |ssh |mysql |psql |export |git |docker |rm |SELECT |curl )"
+   }
+  },
+  {
+   "id": "url.vcs_dir",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:\\.git|\\.svn|\\.hg|\\.bzr|_darcs|cvs)(?:/|$)|(?:^|/)\\.(?:gitmodules|gitconfig|git-rewrite|hgrc|fslckout|_fossil_?)$",
+   "keywords": [
+    ".git",
+    ".svn",
+    ".hg",
+    ".bzr",
+    "cvs",
+    "_darcs",
+    "fossil"
+   ],
+   "tier": "high",
+   "message": "We suspect this link may expose your source-code history (a version-control folder); open it and check, because it can let anyone download your whole code base.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "^ref: refs/|\\[core\\]|\\[submodule|^\\d+\\s*$|^dir\\s*$"
+   }
+  },
+  {
+   "id": "url.os_junk",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:(?:^|/)(?:\\.ds_store|thumbs\\.db|desktop\\.ini|\\.project|\\.classpath|\\.settings/|[\\w-]{1,60}\\.iml|[\\w-]{1,60}\\.sublime-(?:project|workspace))$|(?:^|/)(?:\\.idea|\\.vscode|nbproject|\\.vs)/)",
+   "keywords": [
+    ".ds_store",
+    "thumbs.db",
+    "desktop.ini",
+    ".project",
+    ".classpath",
+    ".settings",
+    ".iml",
+    ".sublime",
+    ".idea",
+    ".vscode",
+    "nbproject",
+    ".vs/"
+   ],
+   "tier": "medium",
+   "message": "We suspect this file may expose the names of files and folders on your server or your developer settings; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "\\x00\\x00\\x00\\x01Bud1|<project version=|\\\"configurations\\\"|\\\"env\\\""
+   }
+  },
+  {
+   "id": "url.log_file",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:\\.log(?:\\.\\d{1,3})?(?:\\.gz)?$|(?:^|/)(?:error_log|access_log|errors?\\.txt|debug\\.txt|nohup\\.out|catalina\\.out|npm-debug\\.log[\\w.]*|yarn-(?:error|debug)\\.log)$|/storage/logs/|/var/log/|/logs?/[^/]{1,80}\\.(?:txt|out)$)",
+   "keywords": [
+    ".log",
+    "error_log",
+    "access_log",
+    "error",
+    "debug",
+    "nohup",
+    "catalina",
+    "/logs/",
+    "/log/"
+   ],
+   "tier": "high",
+   "message": "We suspect this log file may expose error details, internal paths or even user data; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "(?i)\\[\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}|local\\.ERROR|PHP (?:Fatal|Warning|Notice)|Traceback \\(most recent call last\\)|Exception|\\bat [\\w.$]+\\([\\w.]+\\.java:\\d+\\)"
+   }
+  },
+  {
+   "id": "url.source_map",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "\\.(?:js|mjs|cjs|css)\\.map$",
+   "keywords": [
+    ".map"
+   ],
+   "tier": "suspicious",
+   "message": "We suspect this source map may expose your original, readable front-end source code; open it and check whether that is intended.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 1024,
+    "signature": "\\\"mappings\\\"[\\s\\S]*\\\"sources\\\"|\\\"sources\\\"[\\s\\S]*\\\"mappings\\\""
+   }
+  },
+  {
+   "id": "url.raw_source_served",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "\\.(?:ts|tsx|jsx|vue|svelte|scss|sass|less|coffee|elm|py|pyc|rb|go|java|class|cs|vb|phps|inc|jsp\\.txt|php\\.txt|asp\\.txt)$",
+   "keywords": [
+    ".ts",
+    ".tsx",
+    ".jsx",
+    ".vue",
+    ".svelte",
+    ".scss",
+    ".sass",
+    ".less",
+    ".coffee",
+    ".elm",
+    ".py",
+    ".rb",
+    ".go",
+    ".java",
+    ".class",
+    ".cs",
+    ".vb",
+    ".phps",
+    ".inc",
+    ".txt"
+   ],
+   "tier": "suspicious",
+   "message": "We suspect this link may expose raw source code that is usually only on developers' machines; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "^\\s*(?:import |export |<template>|def |class |package |<\\?php)"
+   }
+  },
+  {
+   "id": "url.data_export",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)[\\w.-]{0,30}(?:users?|customers?|clients?|members?|subscribers?|accounts?|emails?|contacts?|leads?|orders?|invoices?|payments?|transactions?|employees?|staff|students?|patients?|applicants?|passwords?|export|dump|report)[\\w.-]{0,30}\\.(?:csv|tsv|xlsx?|xlsm|ods|json|jsonl|ndjson|xml|txt|parquet|vcf)$",
+   "keywords": [
+    "user",
+    "customer",
+    "client",
+    "member",
+    "subscriber",
+    "account",
+    "email",
+    "contact",
+    "lead",
+    "order",
+    "invoice",
+    "payment",
+    "transaction",
+    "employee",
+    "staff",
+    "student",
+    "patient",
+    "applicant",
+    "password",
+    "export",
+    "dump",
+    "report"
+   ],
+   "tier": "medium",
+   "message": "We suspect this file may expose a list of people or orders (personal data); open it and check that it is not public.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "not_html": true,
+    "signature": "(?i)\\A[^\\n]{0,500}(?:email|e-mail|phone|password)[^\\n]{0,500}\\n(?:[^\\n]*\\n){3}|\\APK\\x03\\x04"
+   }
+  },
+  {
+   "id": "url.api_spec",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:(?:^|/)(?:swagger|openapi|api-docs?|asyncapi)(?:[\\w.-]{0,20})?(?:\\.json|\\.ya?ml|/|$)|/swagger-ui(?:\\.html|/)|/redoc(?:/|$)|\\.(?:wsdl|wadl)$|[?&](?:wsdl|singlewsdl)(?:=|&|$))",
+   "keywords": [
+    "swagger",
+    "openapi",
+    "api-doc",
+    "asyncapi",
+    "redoc",
+    "wsdl",
+    "wadl"
+   ],
+   "tier": "suspicious",
+   "message": "We suspect this link may expose a full map of your API, including endpoints that are not linked anywhere else; open it and check whether it should be public.",
+   "match_on": "path_query",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "\\\"openapi\\\"\\s*:|\\\"swagger\\\"\\s*:|^openapi:|<wsdl:definitions|<definitions|\\\"asyncapi\\\""
+   }
+  },
+  {
+   "id": "url.graphql_schema_file",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:\\.(?:graphqls?|gql)$|(?:^|/)(?:schema|introspection|graphql\\.schema|graphql-schema)\\.json$)",
+   "keywords": [
+    ".graphql",
+    ".gql",
+    "schema",
+    "introspection"
+   ],
+   "tier": "medium",
+   "message": "We suspect this file may expose your full GraphQL schema, including hidden fields and admin operations; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "type Query|\\\"__schema\\\"|\\\"queryType\\\""
+   }
+  },
+  {
+   "id": "url.postman_insomnia_har",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:\\.postman_(?:collection|environment|globals)\\.json$|(?:^|/)insomnia[\\w.-]{0,30}\\.(?:json|ya?ml)$|\\.(?:har|paw|bru)$)",
+   "keywords": [
+    "postman",
+    "insomnia",
+    ".har",
+    ".paw",
+    ".bru"
+   ],
+   "tier": "high",
+   "message": "We suspect this file may expose recorded API calls with tokens or passwords inside; open it and check.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "\\\"_postman_id\\\"|schema\\.getpostman\\.com|\\\"log\\\"[\\s\\S]{0,400}\\\"entries\\\"|\\\"_type\\\"\\s*:\\s*\\\"export\\\""
+   }
+  },
+  {
+   "id": "url.presigned_s3",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)(?:^|&)(?:x-amz-signature|x-amz-credential|awsaccesskeyid)=[^&]{8,}",
+   "keywords": [
+    "x-amz-signature",
+    "x-amz-credential",
+    "awsaccesskeyid"
+   ],
+   "tier": "high",
+   "message": "We found a signed private-storage link written into the page, so anyone who sees the page can download that file until the link expires; open it and check what it gives access to.",
+   "match_on": "query"
+  },
+  {
+   "id": "url.presigned_gcs",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)(?:^|&)(?:x-goog-signature|x-goog-credential|googleaccessid)=[^&]{8,}",
+   "keywords": [
+    "x-goog-signature",
+    "x-goog-credential",
+    "googleaccessid"
+   ],
+   "tier": "high",
+   "message": "We found a signed Google Cloud Storage link written into the page, so anyone who sees the page can open that file until the link expires; open it and check what it gives access to.",
+   "match_on": "query"
+  },
+  {
+   "id": "url.azure_sas",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)\\.(?:blob|file|queue|table|dfs)\\.core\\.windows\\.net/[^?#]{0,300}\\?(?=[^#]{0,1000}(?:^|[?&])sig=[^&#]{10,})(?=[^#]{0,1000}[?&](?:sv|se|sp)=)",
+   "keywords": [
+    "core.windows.net"
+   ],
+   "tier": "high",
+   "message": "We found an Azure storage access key (a SAS link) written into the page, so anyone who sees the page can use it until it expires; open it and check what it allows, and shorten or revoke it.",
+   "match_on": "full"
+  },
+  {
+   "id": "url.bucket_reference",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?:(?P<b1>[a-z0-9][a-z0-9.-]{1,61}[a-z0-9])\\.s3(?:[.-][a-z0-9-]{1,30})?\\.amazonaws\\.com|s3(?:[.-][a-z0-9-]{1,30})?\\.amazonaws\\.com/(?P<b2>[a-z0-9][a-z0-9.-]{1,61}[a-z0-9])|storage\\.googleapis\\.com/(?P<b3>[a-z0-9][a-z0-9._-]{1,61}[a-z0-9])|(?P<b4>[a-z0-9][a-z0-9._-]{1,61}[a-z0-9])\\.storage\\.googleapis\\.com|(?P<b5>[a-z0-9]{3,24})\\.blob\\.core\\.windows\\.net|(?P<b6>[a-z0-9-]{1,63})\\.(?:[a-z0-9-]{1,30}\\.)?digitaloceanspaces\\.com|[a-f0-9]{32}\\.r2\\.cloudflarestorage\\.com)",
+   "keywords": [
+    "amazonaws.com",
+    "googleapis.com",
+    "windows.net",
+    "digitaloceanspaces.com",
+    "r2.cloudflarestorage.com"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed your page loads files straight from a cloud storage bucket; open the bucket's settings and check that it does not allow anyone to list or download everything in it.",
+   "match_on": "host_path"
+  },
+  {
+   "id": "url.firebase_rtdb",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?P<db>[a-z0-9-]{1,100})(?:-default-rtdb)?\\.(?:firebaseio\\.com|(?:[a-z0-9-]{1,30}\\.)?firebasedatabase\\.app)(?:/[^?#]{0,300})?$",
+   "keywords": [
+    "firebaseio.com",
+    "firebasedatabase.app"
+   ],
+   "tier": "medium",
+   "message": "We suspect your Firebase database may be readable by anyone; open its security rules and check that reads require sign-in.",
+   "match_on": "host_path"
+  },
+  {
+   "id": "url.google_drive_share",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?:docs\\.google\\.com/(?:document|spreadsheets|presentation|forms|file|drawings)/d/[\\w-]{20,}|drive\\.google\\.com/(?:file/d/[\\w-]{20,}|drive/(?:u/\\d/)?folders/[\\w-]{10,}|open\\?id=)|docs\\.google\\.com/spreadsheets/d/e/[\\w-]{20,}/pub)",
+   "keywords": [
+    "docs.google.com",
+    "drive.google.com"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link to a Google Drive file or folder; open it while signed out and check it does not show anything private, since \"anyone with the link\" also means anyone who reads this page.",
+   "match_on": "host_path"
+  },
+  {
+   "id": "url.saas_public_board",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?:trello\\.com/[bc]/|[\\w-]{1,60}\\.notion\\.(?:site|so)/|(?:www\\.)?notion\\.so/|airtable\\.com/(?:shr|app)[\\w]{10,}|miro\\.com/app/board/|(?:www\\.)?figma\\.com/(?:file|design|proto|board)/|[\\w-]{1,60}\\.atlassian\\.net/|app\\.clickup\\.com/|app\\.asana\\.com/|(?:www\\.)?dropbox\\.com/(?:s|sh|scl)/|1drv\\.ms/|onedrive\\.live\\.com/|[\\w-]{1,60}(?:-my)?\\.sharepoint\\.com/|app\\.box\\.com/s/|we\\.tl/|wetransfer\\.com/downloads/)",
+   "keywords": [
+    "trello.com",
+    "notion.",
+    "airtable.com",
+    "miro.com",
+    "figma.com",
+    "atlassian.net",
+    "clickup.com",
+    "asana.com",
+    "dropbox.com",
+    "1drv.ms",
+    "onedrive",
+    "sharepoint.com",
+    "box.com",
+    "we.tl",
+    "wetransfer"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link to a shared workspace (such as Trello, Notion or a cloud drive); open it while signed out and check that it does not show internal notes or files.",
+   "match_on": "host_path"
+  },
+  {
+   "id": "url.paste_gist",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?:pastebin\\.com/(?:raw/)?\\w{6,}|gist\\.github(?:usercontent)?\\.com/|hastebin\\.com/|ghostbin\\.\\w{2,6}/|paste\\.ee/|dpaste\\.(?:com|org)/|privatebin\\.\\w{2,6}/|controlc\\.com/|justpaste\\.it/|rentry\\.(?:co|org)/|0bin\\.net/|paste\\.(?:ubuntu\\.com|debian\\.net)/)",
+   "keywords": [
+    "pastebin",
+    "gist.github",
+    "hastebin",
+    "ghostbin",
+    "paste.",
+    "dpaste",
+    "privatebin",
+    "controlc",
+    "justpaste",
+    "rentry",
+    "0bin"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link to a paste or code-snippet site; open it and check that it does not contain keys, passwords or private data.",
+   "match_on": "host_path"
+  },
+  {
+   "id": "url.postman_public_workspace",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?:www\\.)?(?:postman\\.com/[\\w-]{1,80}/(?:workspace|[\\w-]{1,80}/(?:collection|request|environment))|documenter\\.getpostman\\.com/view/|god\\.gw\\.postman\\.com/)",
+   "keywords": [
+    "postman.com",
+    "getpostman.com"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link to a Postman workspace; open it and check that its saved requests and environments do not contain real tokens.",
+   "match_on": "host_path"
+  },
+  {
+   "id": "url.dev_tunnel",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)(?:\\.ngrok(?:-free)?\\.(?:io|app|dev)|\\.ngrok\\.pizza|\\.loca\\.lt|\\.localtunnel\\.me|\\.trycloudflare\\.com|\\.serveo\\.net|\\.lhr\\.life|\\.localhost\\.run|\\.pagekite\\.me|\\.sharedwithexpose\\.com|\\.expose\\.dev|\\.devtunnels\\.ms|\\.gitpod\\.io|\\.app\\.github\\.dev|\\.githubpreview\\.dev|\\.csb\\.app|\\.stackblitz\\.io|\\.webcontainer\\.io|\\.replit\\.dev|\\.repl\\.co|\\.tunnelmole\\.net|\\.pinggy\\.(?:io|link))$",
+   "keywords": [
+    "ngrok",
+    "loca.lt",
+    "localtunnel",
+    "trycloudflare",
+    "serveo",
+    "lhr.life",
+    "localhost.run",
+    "pagekite",
+    "expose",
+    "devtunnels",
+    "gitpod",
+    "github.dev",
+    "githubpreview",
+    "csb.app",
+    "stackblitz",
+    "webcontainer",
+    "replit",
+    "repl.co",
+    "tunnelmole",
+    "pinggy"
+   ],
+   "tier": "medium",
+   "message": "We found a link to a temporary developer tunnel, which may expose a developer's own computer or an unfinished copy of your app; open it and check, and remove the link.",
+   "match_on": "host"
+  },
+  {
+   "id": "url.localhost_ref",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?:localhost|127(?:\\.\\d{1,3}){3}|0\\.0\\.0\\.0|\\[?::1\\]?|[\\w.-]{1,100}\\.localhost|host\\.docker\\.internal|gateway\\.docker\\.internal|kubernetes\\.docker\\.internal)$",
+   "keywords": [
+    "localhost",
+    "127.",
+    "0.0.0.0",
+    "::1",
+    "docker.internal"
+   ],
+   "tier": "suspicious",
+   "message": "We found a link to \"localhost\", which means a developer setting leaked into the live page; open the page's source and check what it was meant to load.",
+   "match_on": "host"
+  },
+  {
+   "id": "url.dev_port",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": ":(?:3000|3001|4000|4200|4321|5000|5001|5173|5174|6006|8000|8001|8008|8080|8081|8088|8443|8888|9000|9090|9200|9229|15672|5601|3306|5432|6379|27017)$",
+   "keywords": [
+    ":"
+   ],
+   "tier": "suspicious",
+   "message": "We found a link to your site on an unusual port often used by development servers or databases; open it and check that it is not exposing a test copy or an admin tool.",
+   "match_on": "netloc",
+   "confirm": {
+    "bytes": 0
+   }
+  },
+  {
+   "id": "url.file_scheme",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)^(?:file:/{1,3}|\\\\\\\\[\\w.-]{1,100}\\\\)",
+   "keywords": [
+    "file:",
+    "\\\\\\\\"
+   ],
+   "tier": "suspicious",
+   "message": "We found a link to a file on someone's own computer (file://), which reveals local folder and user names; check the page source and remove it.",
+   "match_on": "full"
+  },
+  {
+   "id": "url.phpinfo_test",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:phpinfo|php_info|info|i|pi|test|tests?_?\\d{0,3}|debug|temp|tmp|check|status|server-info|server-status|probe|tz|x)\\.(?:php\\d?|phtml|aspx?|jsp|cgi|pl)$|(?:^|/)server-(?:info|status)(?:/|$)",
+   "keywords": [
+    "phpinfo",
+    "php_info",
+    "info.",
+    "test",
+    "debug",
+    "temp",
+    "tmp",
+    "check",
+    "status",
+    "server-",
+    "probe",
+    "pi.",
+    "i.",
+    "tz.",
+    "x."
+   ],
+   "tier": "medium",
+   "message": "We suspect this page may be a leftover test or diagnostic script that shows server settings; open it and check, and delete it if it is not needed.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 8192,
+    "signature": "<title>phpinfo\\(\\)</title>|PHP Version \\d|Apache Server Status for"
+   }
+  },
+  {
+   "id": "url.staging_path",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:_?(?:dev|devel|develop|development|test|testing|tests|tmp|temp|old|_old|oldsite|old-site|beta|alpha|staging|stage|stg|preprod|pre-prod|qa|uat|sandbox|wip|legacy|backup|backups|bak|archive|copy|draft|private|hidden|unused))(?:/|$)",
+   "keywords": [
+    "dev",
+    "test",
+    "tmp",
+    "temp",
+    "old",
+    "beta",
+    "alpha",
+    "stag",
+    "stg",
+    "preprod",
+    "qa",
+    "uat",
+    "sandbox",
+    "wip",
+    "legacy",
+    "backup",
+    "bak",
+    "archive",
+    "copy",
+    "draft",
+    "private",
+    "hidden",
+    "unused"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link into a folder whose name suggests an old, test or staging copy of your site; open it and check it is meant to be public.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 0
+   }
+  },
+  {
+   "id": "url.staging_host",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)(?:^|[.-])(?:staging|stage|stg|dev|devel|develop|test|testing|uat|qa|preprod|pre-prod|sandbox|beta|alpha|old|legacy|backup|bak|tmp|temp|demo|preview|canary|int|internal|intranet|corp|admin|vpn|jenkins|gitlab|jira|confluence|grafana|kibana)(?:\\d{0,2})(?:[.-])|(?:\\.vercel\\.app|\\.netlify\\.app|\\.herokuapp\\.com|\\.pages\\.dev|\\.onrender\\.com|\\.fly\\.dev|\\.web\\.app|\\.firebaseapp\\.com|\\.azurewebsites\\.net|\\.cloudfront\\.net|\\.amplifyapp\\.com|\\.up\\.railway\\.app)$",
+   "keywords": [
+    "stag",
+    "stg",
+    "dev",
+    "test",
+    "uat",
+    "qa",
+    "preprod",
+    "sandbox",
+    "beta",
+    "alpha",
+    "old",
+    "legacy",
+    "backup",
+    "tmp",
+    "temp",
+    "demo",
+    "preview",
+    "canary",
+    "int",
+    "internal",
+    "intranet",
+    "corp",
+    "admin",
+    "vpn",
+    "jenkins",
+    "gitlab",
+    "jira",
+    "confluence",
+    "grafana",
+    "kibana",
+    "vercel.app",
+    "netlify.app",
+    "herokuapp",
+    "pages.dev",
+    "onrender",
+    "fly.dev",
+    "web.app",
+    "firebaseapp",
+    "azurewebsites",
+    "cloudfront",
+    "amplifyapp",
+    "railway.app"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link to what looks like a test or staging copy of your site; open it and check that it is password-protected or not public.",
+   "match_on": "host",
+   "confirm": {
+    "bytes": 0
+   }
+  },
+  {
+   "id": "url.dev_server_path",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:@vite/client|@react-refresh|@fs/|@id/|__webpack_hmr|sockjs-node|_next/webpack-hmr|__nextjs_original-stack-frame|webpack-dev-server|livereload\\.js|browser-sync/|__parcel_source_root|hot-update\\.json)",
+   "keywords": [
+    "@vite",
+    "@react-refresh",
+    "@fs/",
+    "@id/",
+    "webpack",
+    "sockjs",
+    "livereload",
+    "browser-sync",
+    "parcel",
+    "hot-update"
+   ],
+   "tier": "high",
+   "message": "We found signs that your live site is served by a development server, which can expose source files and sometimes any file on the server; open it and check, and switch to a production build.",
+   "match_on": "path"
+  },
+  {
+   "id": "url.admin_panel_cms",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:wp-admin|wp-login\\.php|administrator|ghost(?=/|$)|umbraco|typo3|admin|_admin|adminpanel|admin-panel|cpanel|backend|backoffice|manager|management|dashboard|controlpanel|siteadmin|horizon|nova|telescope|pulse|filament|keystone|craft|sitecore|bitrix|panel)(?:/|$|\\.php|\\.aspx?)|(?:^|/)rails/(?:info|mailers|conductor|active_storage)",
+   "keywords": [
+    "admin",
+    "wp-login",
+    "ghost",
+    "umbraco",
+    "typo3",
+    "cpanel",
+    "backend",
+    "backoffice",
+    "manage",
+    "dashboard",
+    "controlpanel",
+    "horizon",
+    "nova",
+    "telescope",
+    "pulse",
+    "filament",
+    "keystone",
+    "craft",
+    "sitecore",
+    "bitrix",
+    "panel",
+    "rails/"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link to an admin area; open it while signed out and check that it asks for a login, and consider limiting who can reach it.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 0
+   }
+  },
+  {
+   "id": "url.db_admin_tool",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?:^|/)(?:phpmyadmin[\\w.-]{0,10}|pma|myadmin|mysqladmin|dbadmin|sqladmin|adminer(?:-[\\d.]{1,12}(?:-\\w{1,10})?)?\\.php|adminer|pgadmin\\d?|phppgadmin|mongo-express|rockmongo|redis-commander|phpredisadmin|sqlbuddy|webmin|plesk|directadmin|ispconfig)(?:/|$|\\.php)",
+   "keywords": [
+    "phpmyadmin",
+    "pma",
+    "myadmin",
+    "mysqladmin",
+    "dbadmin",
+    "sqladmin",
+    "adminer",
+    "pgadmin",
+    "phppgadmin",
+    "mongo-express",
+    "rockmongo",
+    "redis-commander",
+    "phpredisadmin",
+    "sqlbuddy",
+    "webmin",
+    "plesk",
+    "directadmin",
+    "ispconfig"
+   ],
+   "tier": "high",
+   "message": "We found a link to a database admin tool, which attackers try to break into; open it and check it is not reachable from the internet, or at least has strong login protection.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "phpMyAdmin|Adminer|pgAdmin|Mongo Express|Webmin"
+   }
+  },
+  {
+   "id": "url.ops_tool",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)(?:^|[./])(?:grafana|kibana|prometheus|alertmanager|jaeger|zipkin|consul|nomad|vault|traefik|portainer|rancher|k8s-dashboard|kubernetes-dashboard|argocd|argo-cd|jenkins|gitlab|sonarqube|sonar|nexus|artifactory|harbor|airflow|flower|rabbitmq|kafka-ui|kafdrop|elasticsearch|_plugin/head|sentry|n8n|metabase|superset|redash|netdata|uptime-kuma|zabbix|nagios|cockpit)(?:[./:]|$)",
+   "keywords": [
+    "grafana",
+    "kibana",
+    "prometheus",
+    "alertmanager",
+    "jaeger",
+    "zipkin",
+    "consul",
+    "nomad",
+    "vault",
+    "traefik",
+    "portainer",
+    "rancher",
+    "dashboard",
+    "argo",
+    "jenkins",
+    "gitlab",
+    "sonar",
+    "nexus",
+    "artifactory",
+    "harbor",
+    "airflow",
+    "flower",
+    "rabbitmq",
+    "kafka",
+    "kafdrop",
+    "elasticsearch",
+    "sentry",
+    "n8n",
+    "metabase",
+    "superset",
+    "redash",
+    "netdata",
+    "uptime-kuma",
+    "zabbix",
+    "nagios",
+    "cockpit"
+   ],
+   "tier": "suspicious",
+   "message": "We noticed a link to an internal operations tool; open it while signed out and check that it requires a login.",
+   "match_on": "host_path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "\\\"isSignedIn\\\"\\s*:\\s*false|Dashboard \\[Jenkins\\]|<title>Prometheus|kbn-name"
+   }
+  },
+  {
+   "id": "url.framework_debug",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)(?:^|/)(?:_debugbar|_?_clockwork|_wdt|app_dev\\.php|index_dev\\.php|frontend_dev\\.php|silk|debug/default/view|_ignition|jolokia|jmx-console|web-console|admin-console|manager/html|h2-console|console)(?:/|$|\\?)|/actuator/(?:heapdump|threaddump|mappings|configprops|loggers|env|beans|httptrace|trace)\\b",
+   "keywords": [
+    "debugbar",
+    "clockwork",
+    "_wdt",
+    "_dev.php",
+    "silk",
+    "debug/default",
+    "ignition",
+    "jolokia",
+    "console",
+    "manager/html",
+    "actuator"
+   ],
+   "tier": "high",
+   "message": "We found a link to what looks like a framework debug tool ({path}); these show source, settings or memory to anyone, so open it logged out and make sure it is switched off in production.",
+   "match_on": "path",
+   "confirm": {
+    "bytes": 4096,
+    "signature": "phpdebugbar|sf-toolbar|Ignition|Silk|\\\"_links\\\"|Werkzeug|H2 Console|Clockwork"
+   }
+  },
+  {
+   "id": "comment.commented_out_private_link",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "(?i)<(?:a|form|button|link)\\b[^>]{0,300}?(?:href|action|formaction)\\s*=\\s*[\\\"']?[^\\\"'\\s>]{0,200}?/(?:admin|administrator|internal|debug|staff|backoffice|back-office|manage|ops|superuser)(?=[/\\\"'\\s>?#]|$)",
+   "keywords": [
+    "href",
+    "action"
+   ],
+   "tier": "medium",
+   "message": "A commented-out link to {path} is still in this page's HTML; the route may still work, so check it needs a login."
+  },
+  {
+   "id": "comment.commented_out_form_or_field",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "(?i)<(?:form\\b|input\\b[^>]{0,300}?type\\s*=\\s*[\\\"']?hidden)",
+   "keywords": [
+    "<form",
+    "<input"
+   ],
+   "tier": "suspicious",
+   "message": "This page has a commented-out form or hidden field; it shows a feature or parameter that may still be accepted by the server."
+  },
+  {
+   "id": "comment.credential_pair",
+   "group": "comment",
+   "applies_to": [
+    "comment",
+    "text"
+   ],
+   "regex": "(?i)\\b(?:user(?:name)?|login|e-?mail|acct)\\s*[:=]\\s*[^\\s,;|]{2,64}\\s{0,5}[,;/|]?\\s{0,5}(?:pass(?:word)?|pwd|pw)\\s*[:=]\\s*[^\\s,;|<]{3,64}",
+   "keywords": [
+    "pass",
+    "pwd",
+    "pw"
+   ],
+   "tier": "high",
+   "message": "We found what looks like a login (user name and password) in this page's HTML comments; anyone can read it, so change that password now."
+  },
+  {
+   "id": "comment.test_or_default_account",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "(?i)\\b(?:default|test|demo|temp(?:orary)?|dummy|staging)\\s+(?:password|passwd|pass|login|account|user|credentials?)\\b",
+   "keywords": [
+    "password",
+    "pass",
+    "login",
+    "account",
+    "user",
+    "credential"
+   ],
+   "tier": "medium",
+   "message": "A comment mentions a test or default account; check that account no longer exists on the live site."
+  },
+  {
+   "id": "comment.release_blocker_note",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "(?i)\\b(?:remove (?:this |me )?before (?:release|launch|prod(?:uction)?|go[- ]?live|deploy)|do not (?:ship|deploy|release)|temporary (?:fix|hack|workaround|bypass)|for testing only|debug only|disable(?:d)? (?:auth|login|csrf|captcha))\\b",
+   "keywords": [
+    "before",
+    "do not",
+    "temporary",
+    "testing only",
+    "debug only",
+    "disable"
+   ],
+   "tier": "medium",
+   "message": "A comment in this page says something was meant to be removed before going live; it shipped, so check what it refers to."
+  },
+  {
+   "id": "comment.sql",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "\\b(?:SELECT\\s+[\\w*,\\s.`\\\"]{1,200}?\\s+FROM|INSERT\\s+INTO|UPDATE\\s+[\\w.`\\\"]{1,64}\\s+SET|DELETE\\s+FROM)\\s+[\\w.`\\\"\\[\\]]{1,64}",
+   "keywords": [
+    "select",
+    "insert",
+    "update",
+    "delete"
+   ],
+   "tier": "medium",
+   "message": "This page's HTML comments contain a database query; it tells an attacker your table and column names."
+  },
+  {
+   "id": "comment.stack_trace",
+   "group": "comment",
+   "applies_to": [
+    "comment",
+    "text"
+   ],
+   "regex": "Traceback \\(most recent call last\\)|\\bat [\\w.$<>]{1,200} \\((?:/|[A-Z]:\\\\|file:)[^)\\n]{1,300}:\\d+:\\d+\\)|Exception in thread \\\"|java\\.lang\\.\\w{1,80}Exception|System\\.\\w{1,80}Exception|SQLSTATE\\[|Whoops! There was an error|Stack trace:\\s*#0",
+   "keywords": [
+    "traceback",
+    "at ",
+    "exception",
+    "sqlstate",
+    "whoops",
+    "stack trace"
+   ],
+   "tier": "medium",
+   "message": "This page contains an error trace with file paths and code locations; it maps your server's code for an attacker."
+  },
+  {
+   "id": "comment.server_path",
+   "group": "comment",
+   "applies_to": [
+    "comment",
+    "text"
+   ],
+   "regex": "(?:/(?:var/www|srv/www|usr/share/nginx|home/[a-z_][\\w.-]{0,31}|Users/[\\w.-]{1,64}|opt/[\\w.-]{1,64}|app/(?:src|current|releases))/[\\w./-]{1,200}|\\b[A-Z]:\\\\(?:Users|inetpub|xampp|wamp\\d{0,2}|www)\\\\[\\w\\\\. -]{1,200})",
+   "keywords": [
+    "/var/www",
+    "/srv/",
+    "/home/",
+    "/users/",
+    "/opt/",
+    "/app/",
+    "\\users\\",
+    "inetpub",
+    "xampp",
+    "wamp",
+    "nginx"
+   ],
+   "tier": "suspicious",
+   "message": "This page names a folder on the server ({path}); it tells an attacker how the server is laid out and sometimes a user name."
+  },
+  {
+   "id": "comment.private_ip",
+   "group": "comment",
+   "applies_to": [
+    "comment",
+    "text"
+   ],
+   "regex": "\\b(?:10\\.\\d{1,3}|192\\.168|172\\.(?:1[6-9]|2\\d|3[01]))\\.\\d{1,3}\\.\\d{1,3}\\b",
+   "keywords": [
+    "10.",
+    "192.168",
+    "172."
+   ],
+   "tier": "medium",
+   "message": "This page mentions an internal network address ({ip}); it shows how your private network is numbered."
+  },
+  {
+   "id": "comment.build_info",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "(?i)\\b(?:commit|revision|git[ _-]?sha|build(?:[ _-]?(?:id|number|no))?)\\s*[:=#]?\\s*(?:[0-9a-f]{7,40}|\\d{2,8})\\b|\\bbuilt\\s+(?:by|on|with)\\s+(?:jenkins|teamcity|bamboo|gitlab|github actions|circleci|travis|azure devops)\\b",
+   "keywords": [
+    "commit",
+    "revision",
+    "sha",
+    "build",
+    "built"
+   ],
+   "tier": "suspicious",
+   "message": "A comment names the exact build or commit that is live; worth removing, since it helps match your site to known bugs."
+  },
+  {
+   "id": "comment.ticket_ref",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "(?i)(?:jira|ticket|issue|bug|story|see|ref)\\W{0,5}#?\\s?[A-Z][A-Z0-9]{1,9}-\\d{1,6}\\b",
+   "keywords": [
+    "jira",
+    "ticket",
+    "issue",
+    "bug",
+    "story",
+    "see",
+    "ref"
+   ],
+   "tier": "suspicious",
+   "message": "A comment points at an internal ticket ({ref}); harmless alone, but it confirms which tracker you use and what was being fixed."
+  },
+  {
+   "id": "comment.internal_tool_host",
+   "group": "comment",
+   "applies_to": [
+    "comment",
+    "text",
+    "url"
+   ],
+   "regex": "(?i)\\b(?:jira|confluence|wiki|gitlab|git|jenkins|ci|bitbucket|grafana|kibana|sentry|vault|argocd|sonar|nexus|artifactory|portainer|n8n|metabase|retool)\\.[a-z0-9-]{1,63}(?:\\.[a-z0-9-]{1,63}){0,3}\\.[a-z]{2,24}\\b",
+   "keywords": [
+    "jira",
+    "confluence",
+    "wiki",
+    "git",
+    "jenkins",
+    "ci.",
+    "bitbucket",
+    "grafana",
+    "kibana",
+    "sentry",
+    "vault",
+    "argo",
+    "sonar",
+    "nexus",
+    "artifactory",
+    "portainer",
+    "n8n",
+    "metabase",
+    "retool"
+   ],
+   "tier": "suspicious",
+   "message": "This page names an internal tool's address ({host}); open it while logged out and check it asks for a login.",
+   "match_on": "host"
+  },
+  {
+   "id": "comment.person_email",
+   "group": "comment",
+   "applies_to": [
+    "comment"
+   ],
+   "regex": "\\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\\.[A-Za-z]{2,24}\\b",
+   "keywords": [
+    "@"
+   ],
+   "tier": "suspicious",
+   "message": "HTML comments on this page name {count} email address(es); staff addresses are what phishing starts from."
+  },
+  {
+   "id": "text.environment_banner",
+   "group": "text",
+   "applies_to": [
+    "text",
+    "comment"
+   ],
+   "regex": "(?i)\\b(?:staging|development|dev|test|testing|qa|uat|sandbox|pre-?prod)\\s+(?:environment|server|site|build|mode|instance)\\b",
+   "keywords": [
+    "environment",
+    "server",
+    "site",
+    "build",
+    "mode",
+    "instance"
+   ],
+   "tier": "suspicious",
+   "message": "This page says it is a {env} build; if it is reachable from the internet it is usually less protected than production."
+  },
+  {
+   "id": "meta.environment",
+   "group": "meta",
+   "applies_to": [
+    "meta"
+   ],
+   "regex": "(?i)<meta\\b[^>]{0,200}?name\\s*=\\s*[\\\"']?(?:environment|env|app[-_]?env|rails[-_]?env|node[-_]?env|debug|app[-_]?debug)[\\\"']?[^>]{0,200}?content\\s*=\\s*[\\\"']?(?:dev|development|staging|stage|test|qa|uat|local|true|1)[\\\"'\\s>]",
+   "keywords": [
+    "<meta"
+   ],
+   "tier": "medium",
+   "message": "A meta tag on this page says it runs in {env} mode; development and debug modes show extra error detail to visitors."
+  },
+  {
+   "id": "meta.build_version",
+   "group": "meta",
+   "applies_to": [
+    "meta"
+   ],
+   "regex": "(?i)<meta\\b[^>]{0,200}?name\\s*=\\s*[\\\"']?(?:build|build[-_]?id|version|app[-_]?version|commit|git[-_]?sha|revision|release)[\\\"']?[^>]{0,200}?content\\s*=\\s*[\\\"']?[\\w.+-]{3,64}",
+   "keywords": [
+    "<meta"
+   ],
+   "tier": "suspicious",
+   "message": "This page publishes its build or version ({value}); worth removing so attackers can't match it to known bugs."
+  },
+  {
+   "id": "meta.author_email",
+   "group": "meta",
+   "applies_to": [
+    "meta"
+   ],
+   "regex": "(?i)<meta\\b[^>]{0,200}?name\\s*=\\s*[\\\"']?(?:author|creator|publisher|reply-to|owner)[\\\"']?[^>]{0,200}?content\\s*=\\s*[\\\"']?[^\\\"'>]{0,100}@[A-Za-z0-9.-]{1,253}\\.[A-Za-z]{2,24}",
+   "keywords": [
+    "<meta",
+    "@"
+   ],
+   "tier": "suspicious",
+   "message": "A meta tag names an email address; if it is a person's address it can be used for phishing."
+  },
+  {
+   "id": "link.points_at_internal_host",
+   "group": "meta",
+   "applies_to": [
+    "meta"
+   ],
+   "regex": "(?i)<(?:base\\b[^>]{0,200}?href|link\\b[^>]{0,200}?rel\\s*=\\s*[\\\"']?(?:canonical|alternate|preconnect|dns-prefetch|preload|prefetch|manifest)[\\\"']?[^>]{0,200}?href|meta\\b[^>]{0,200}?property\\s*=\\s*[\\\"']?og:url[\\\"']?[^>]{0,200}?content)\\s*=\\s*[\\\"']?(?:https?:)?//([A-Za-z0-9.-]{1,253})",
+   "keywords": [
+    "<base",
+    "<link",
+    "og:url"
+   ],
+   "tier": "medium",
+   "message": "This page points search engines or the browser at {host}, which looks like a staging or internal server; it shouldn't be named on the live site."
+  },
+  {
+   "id": "meta.csp_report_host",
+   "group": "meta",
+   "applies_to": [
+    "meta"
+   ],
+   "regex": "(?i)<meta\\b[^>]{0,200}?http-equiv\\s*=\\s*[\\\"']?content-security-policy[\\\"']?[^>]{0,200}?content\\s*=\\s*(?:\\\"[^\\\"]{0,4000}?|'[^']{0,4000}?)report-uri\\s+(?:https?:)?//([A-Za-z0-9.-]{1,253})",
+   "keywords": [
+    "content-security-policy",
+    "report-uri"
+   ],
+   "tier": "suspicious",
+   "message": "The page's security policy reports to {host}, which looks internal; it names a server you probably didn't mean to publish."
+  },
+  {
+   "id": "meta.robots_noindex_live",
+   "group": "meta",
+   "applies_to": [
+    "meta"
+   ],
+   "regex": "(?i)<meta\\b[^>]{0,200}?name\\s*=\\s*[\\\"']?(?:robots|googlebot)[\\\"']?[^>]{0,200}?content\\s*=\\s*[\\\"'][^\\\"']{0,100}noindex",
+   "keywords": [
+    "noindex"
+   ],
+   "tier": "suspicious",
+   "message": "Your start page tells search engines not to list it; that's normal for a staging copy, so check whether this is a staging site that is public by mistake (or a setting left over from one)."
+  },
+  {
+   "id": "url.wordpress_asset_version",
+   "group": "url",
+   "applies_to": [
+    "url"
+   ],
+   "regex": "(?i)/wp-(?:includes|admin)/[\\w./-]{1,200}\\?(?:[^#]{0,200}&)?ver=(\\d{1,2}\\.\\d{1,2}(?:\\.\\d{1,2})?)\\b",
+   "keywords": [
+    "/wp-includes/",
+    "/wp-admin/"
+   ],
+   "tier": "suspicious",
+   "message": "Your WordPress version ({version}) can be read from the page's file links even though the generator tag is hidden; keep it updated, since attackers match versions to known holes.",
+   "match_on": "full"
+  },
+  {
+   "id": "style.css_source_map",
+   "group": "text",
+   "applies_to": [
+    "text"
+   ],
+   "regex": "/\\*#\\s*sourceMappingURL=([^\\s*]{1,500})\\s*\\*/",
+   "keywords": [
+    "sourcemappingurl"
+   ],
+   "tier": "suspicious",
+   "message": "A stylesheet links its source map ({path}); it shows your project's folder layout and file names."
+  }
+ ]
+}

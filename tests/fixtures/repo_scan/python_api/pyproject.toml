@@ -1,0 +1,11 @@
+[project]
+name = "python-api"
+version = "1.0.0"
+dependencies = ["stripe>=10", "psycopg[binary]>=3.2"]
+
+[project.optional-dependencies]
+ai = ["anthropic>=0.30"]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+sendgrid = "^6.0"

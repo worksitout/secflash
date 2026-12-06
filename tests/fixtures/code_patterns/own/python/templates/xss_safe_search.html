@@ -1,0 +1,5 @@
+{# Careful counterpart of xss_vulnerable_search.html: the request's value is escaped. #}
+<div>{{ intro|safe }}</div>
+<p>You searched for {{ query }}</p>
+<p>Again: {{ query|e|safe }}</p>
+<form method="post">{{ csrf_token|safe }}</form>

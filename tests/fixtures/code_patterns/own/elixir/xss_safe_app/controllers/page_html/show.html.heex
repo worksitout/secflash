@@ -1,0 +1,3 @@
+<%!-- Sample for own-ex-xss: must not be caught. The name escaped, the app's own banner raw. --%>
+<p>Hello {@name}</p>
+<div class="banner">{raw(@banner_html)}</div>

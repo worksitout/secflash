@@ -1,0 +1,104 @@
+# SecFlash's own Opengrep rule for Crystal on the web (Kemal, Lucky, Amber):
+# request data followed into HTML that is sent without escaping.
+# SPDX-License-Identifier: MIT. Written from the Kemal and Lucky docs (a Kemal handler's text is
+# the answer, sent as text/html unless the handler says otherwise; Lucky's raw skips escaping) and
+# our own samples; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cr-xss
+    languages: [crystal]
+    severity: ERROR
+    message: Request data is sent as HTML without escaping.
+    mode: taint
+    options:
+      # Followed into other files too where Opengrep can (with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Kemal: what the request carries, read through the handler's context (env.params.query...).
+      - pattern: $ENV.params.query
+      - pattern: $ENV.params.body
+      - pattern: $ENV.params.json
+      - pattern: $ENV.params.url
+      - pattern: $ENV.request.headers
+      - pattern: $ENV.request.cookies
+      - pattern: $ENV.request.body
+      - pattern: $ENV.request.query
+      - pattern: $ENV.request.query_params
+      - pattern: $ENV.request.form_params
+      # Lucky and Amber actions: the params object and the request's own parts.
+      - pattern: params.get(...)
+      - pattern: params.get?(...)
+      - pattern: params.nested(...)
+      - pattern: params.nested?(...)
+      - pattern: params.from_json
+      - pattern: params[...]
+      - pattern: request.headers
+      - pattern: request.body
+      - pattern: request.query_params
+    pattern-sanitizers:
+      - pattern: HTML.escape(...)
+      - pattern: $X.to_i
+      - pattern: $X.to_i32
+      - pattern: $X.to_i64
+      - pattern: $X.to_f
+      - pattern: $X.to_json
+      - pattern: URI.encode_path(...)
+      - pattern: URI.encode_path_segment(...)
+      - pattern: URI.encode_www_form(...)
+    pattern-sinks:
+      # Text with HTML tags that holds a value (#{...}), in quotes or a heredoc: a Kemal handler
+      # answers with its text, as text/html. Left out where the handler says it sends JSON or
+      # plain text.
+      - patterns:
+          - pattern: $HTML
+          - metavariable-regex:
+              metavariable: $HTML
+              regex: (?s)^(?:"|<<[-~]?)(?:.*<[a-zA-Z!/].*#\{|.*#\{.*<[a-zA-Z!/])
+          - pattern-not-inside: |
+              $ENV.response.content_type = "application/json"
+              ...
+          - pattern-not-inside: |
+              $ENV.response.content_type = "text/plain"
+              ...
+      # The last value of a route's block ("/path" do |env| ... end) is the answer Kemal sends,
+      # as text/html: a value read from the request there, as it is or through a helper. Not an
+      # assignment, a redirect, env.json or another rule's call (a file, a command, a query, a
+      # request out).
+      # Opengrep's "..." also lets an earlier statement stand here: refine_crystal.py keeps only a
+      # statement the block ends with.
+      - patterns:
+          - pattern: |
+              $VERB $PATH do |$ENV|
+                ...
+                $LAST
+              end
+          - metavariable-regex:
+              metavariable: $PATH
+              regex: ^"/
+          - metavariable-regex:
+              metavariable: $LAST
+              regex: ^(?!(\w+\s*[-+|&]?=[^=]|(\w+\.)?(redirect|response|json|send_file|halt|render|raise|return)\b|(File|Dir|FileUtils|Process|HTTP|Crest|Halite|system)\b|\w+\.(query\w*|exec|scalar)\b))(?=[\s\S]*\b(env|params|request)\b)
+          - pattern-not: |
+              $VERB $PATH do |$ENV|
+                ...
+                $ENV.response.content_type = "application/json"
+                ...
+              end
+          - pattern-not: |
+              $VERB $PATH do |$ENV|
+                ...
+                $ENV.response.content_type = "text/plain"
+                ...
+              end
+          - focus-metavariable: $LAST
+      # Written straight into Kemal's answer.
+      - patterns:
+          - pattern-either:
+              - pattern: $ENV.response.print($X)
+              - pattern: $ENV.response.puts($X)
+              - pattern: $ENV.response << $X
+          - focus-metavariable: $X
+      # Lucky's raw: text put into the page as it is.
+      - patterns:
+          - pattern: raw($X)
+          - focus-metavariable: $X

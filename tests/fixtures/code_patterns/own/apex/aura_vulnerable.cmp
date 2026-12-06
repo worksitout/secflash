@@ -1,0 +1,7 @@
+<aura:component controller="NoteController">
+    <!-- Sample for own-apex-vf-xss-value: must be caught on the marked line. A note's body printed
+         as HTML. -->
+    <aura:attribute name="body" type="String"/>
+    <aura:unescapedHtml value="{!v.body}"/> <!-- expect: own-apex-vf-xss-value -->
+    <p>{!v.body}</p>
+</aura:component>

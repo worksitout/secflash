@@ -1,0 +1,146 @@
+# SecFlash's own Opengrep rule for Scala servers (Play, Akka HTTP and Pekko HTTP, Scalatra,
+# http4s, servlets): request data followed to an unsafe loader.
+# SPDX-License-Identifier: MIT. Written from the frameworks' and libraries' own docs and our own
+# samples in tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-scala-deserialize
+    languages: [scala]
+    severity: ERROR
+    message: Request data reaches a loader that can build any class.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Play, Scalatra, http4s and the servlet API: what is read off the request by its usual
+      # names (the query, the body, headers, cookies, the path).
+      - patterns:
+          - pattern-either:
+              - pattern: $R.getQueryString(...)
+              - pattern: $R.queryString
+              - pattern: $R.rawQueryString
+              - pattern: $R.body
+              - pattern: $R.headers
+              - pattern: $R.cookies
+              - pattern: $R.path
+              - pattern: $R.uri
+              - pattern: $R.params
+              - pattern: $R.multiParams
+              - pattern: $R.getParameter(...)
+              - pattern: $R.getParameterValues(...)
+              - pattern: $R.getHeader(...)
+              - pattern: $R.getCookies(...)
+              - pattern: $R.getInputStream(...)
+              - pattern: $R.getReader(...)
+              - pattern: $R.getRequestURI(...)
+              # Play's flash scope: a cookie the visitor sends back (unsigned before Play 2.6),
+              # and text another request put there.
+              - pattern: $R.flash
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(?:request|req|implicitRequest|rq|httpRequest)$
+      # A Play form filled from the request.
+      - pattern: $FORM.bindFromRequest(...)
+      - pattern: $FORM.bindFromRequest
+      # ... and what its fold hands to the success branch (the bound case class).
+      - patterns:
+          - pattern-either:
+              - pattern-inside: $FORM.bindFromRequest(...).fold($BAD, $P => $BODY)
+              - pattern-inside: $FORM.bindFromRequest.fold($BAD, $P => $BODY)
+              - patterns:
+                  - pattern-inside: |
+                      val $B = $FORM.bindFromRequest(...)
+                      ...
+                  - pattern-inside: $B.fold($BAD, $P => $BODY)
+              - patterns:
+                  - pattern-inside: |
+                      val $B = $FORM.bindFromRequest
+                      ...
+                  - pattern-inside: $B.fold($BAD, $P => $BODY)
+          - pattern: $P
+      # Scalatra: params("x"), multiParams("x").
+      - pattern: params(...)
+      - pattern: params.get(...)
+      - pattern: params.getOrElse(...)
+      - pattern: multiParams(...)
+      # Play: the text parameters an action takes from conf/routes.
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  def $F(..., $P: String, ...) = $ACT { ... }
+              - pattern-inside: |
+                  def $F(..., $P: Option[String], ...) = $ACT { ... }
+              - pattern-inside: |
+                  def $F(..., $P: String, ...): $RT = $ACT { ... }
+              - pattern-inside: |
+                  def $F(..., $P: Option[String], ...): $RT = $ACT { ... }
+          - metavariable-regex:
+              metavariable: $ACT
+              regex: ^[\w.]*(?:Action|action)\b
+          - pattern: $P
+      # Akka HTTP and Pekko HTTP: what a directive hands to its block, also when it hands over
+      # several values ({ (a, b) => }), when directives are joined (get & parameter("a"), a | b)
+      # and when a part of the path is matched (path("x" / Segment)).
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $DIR(...) { $P => ... }
+              - pattern-inside: |
+                  $DIR { $P => ... }
+              - pattern-inside: |
+                  $DIR(...) { ($P, $B) => ... }
+              - pattern-inside: |
+                  $DIR(...) { ($A, $P) => ... }
+              - pattern-inside: |
+                  $DIR(...) { ($A, $B, $P) => ... }
+              - pattern-inside: |
+                  ($X & $DIR(...)) { $P => ... }
+              - pattern-inside: |
+                  ($X & $DIR(...)) { ($A, $P) => ... }
+              - pattern-inside: |
+                  ($X & $DIR(...)) { ($A, $B, $P) => ... }
+              - pattern-inside: |
+                  ($DIR(...) | $Y) { $P => ... }
+              - pattern-inside: |
+                  ($X | $DIR(...)) { $P => ... }
+          - metavariable-regex:
+              metavariable: $DIR
+              regex: ^(?:parameter|parameters|parameterMap|parameterMultiMap|parameterSeq|formField|formFields|formFieldMap|formFieldMultiMap|formFieldSeq|headerValueByName|optionalHeaderValueByName|headerValue|optionalHeaderValue|cookie|optionalCookie|entity|extractUri|extractRequest|extractRequestEntity|extractUnmatchedPath)$
+          - pattern: $P
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  $PD(<... $SEG ...>) { $P => ... }
+              - pattern-inside: |
+                  $PD(<... $SEG ...>) { ($P, $B) => ... }
+              - pattern-inside: |
+                  $PD(<... $SEG ...>) { ($A, $P) => ... }
+          - metavariable-regex:
+              metavariable: $PD
+              regex: ^(?:path|pathPrefix|pathSuffix|rawPathPrefix|pathPrefixTest)$
+          - metavariable-regex:
+              metavariable: $SEG
+              regex: ^(?:Segment|Segments|Remaining|RemainingPath)$
+          - pattern: $P
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - pattern: $X.toInt
+      - pattern: $X.toLong
+      - pattern: $X.toDouble
+      - pattern: $X.toBoolean
+      - pattern: $X.toIntOption
+      - pattern: $X.toLongOption
+      - pattern: Integer.parseInt(...)
+      - pattern: java.lang.Long.parseLong(...)
+      - pattern: UUID.fromString(...)
+    pattern-sinks:
+      # Java serialization, XStream, Kryo and commons-lang's helper rebuild whatever class the
+      # data names.
+      - patterns:
+          - pattern-either:
+              - pattern: new ObjectInputStream($S)
+              - pattern: $X.fromXML($S, ...)
+              - pattern: $K.readClassAndObject($S)
+              - pattern: SerializationUtils.deserialize($S)
+          - focus-metavariable: $S

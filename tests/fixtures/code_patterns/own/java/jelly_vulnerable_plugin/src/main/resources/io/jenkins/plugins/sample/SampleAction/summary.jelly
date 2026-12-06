@@ -1,0 +1,7 @@
+<?jelly escape-by-default='true'?>
+<!-- The summary page escapes by default, but writes the description out raw on purpose. -->
+<j:jelly xmlns:j="jelly:core">
+  <div class="description">
+    <j:out value="${it.description}"/> <!-- expect: own-java-jelly-xss-value -->
+  </div>
+</j:jelly>

@@ -1,0 +1,17 @@
+{
+  "name": "shop",
+  "main": "expo-router/entry",
+  "dependencies": {
+    "expo": "~52.0.0",
+    "react-native": "0.76.5",
+    "expo-router": "~4.0.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "@react-native-async-storage/async-storage": "1.23.1",
+    "expo-camera": "~16.0.0",
+    "expo-location": "~18.0.0",
+    "expo-updates": "~0.26.0",
+    "@react-native-google-signin/google-signin": "^13.0.0",
+    "react-native-webview": "13.12.0",
+    "react-native-google-mobile-ads": "^14.0.0"
+  }
+}

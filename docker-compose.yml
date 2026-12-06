@@ -1,0 +1,280 @@
+# Production stack for SecFlash on one server: Postgres, api, worker (Chromium + Nuclei),
+# Gatus (uptime) and Caddy serving the dashboard over HTTPS. Images are pinned by digest (the tag
+# stays in front of it for people; `docker buildx imagetools inspect <image>:<tag>` to bump).
+# Uses: .env (written by install.sh), infra/docker/*.Dockerfile. Used by: install.sh, update.sh.
+# Dev uses docker-compose.dev.yml. SECFLASH_PRODUCTION=1 makes every process refuse to
+# start if SECFLASH_DEV_ALLOW_LOCAL is set.
+# Optional protections are compose profiles, off unless you turn them on (COMPOSE_PROFILES in
+# .env, see the Server page's "How to turn on"): crowdsec (bans IPs that hammer SSH) and diun
+# (image-update alerts). SecFlash never starts them for you.
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg://secflash:${POSTGRES_PASSWORD:?run install.sh first}@postgres:5432/secflash
+  SECFLASH_SECRET_KEY: ${SECFLASH_SECRET_KEY:?run install.sh first}
+  SECFLASH_BASE_URL: ${SECFLASH_BASE_URL:?run install.sh first}
+  GATUS_WEBHOOK_TOKEN: ${GATUS_WEBHOOK_TOKEN:?run install.sh first}
+  HEARTBEAT_URL: ${HEARTBEAT_URL:-}
+  COOKIE_SECURE: "true"
+  SECFLASH_PRODUCTION: "1"
+  SECFLASH_DEV_ALLOW_LOCAL: ${SECFLASH_DEV_ALLOW_LOCAL:-0}
+  # The hosted version's one switch (core/cloud_mode.py). Off on a self-hosted install.
+  SECFLASH_CLOUD: ${SECFLASH_CLOUD:-0}
+  # Public ranges no scan may reach (the hosted version's own boxes). Empty when self-hosting.
+  BLOCKED_NETWORKS: ${BLOCKED_NETWORKS:-}
+  # Download address of the list of malware addresses for the site content watch. Empty: no list.
+  SITE_LIST_URL: ${SITE_LIST_URL:-}
+  # Which program reads code for leaked keys: empty is Betterleaks; "gitleaks" runs the old one
+  # (both are in the worker image), to compare the two on the same repo.
+  SECFLASH_SECRET_SCANNER: ${SECFLASH_SECRET_SCANNER:-}
+  ZAP_CONTROL_URL: http://zap-control:8000
+  ZAP_CONTROL_TOKEN: ${ZAP_CONTROL_TOKEN:-}
+  ZAP_WORK_DIR: /zap-work
+  HOST_AUDIT_URL: http://host-audit:8000
+  HOST_AUDIT_TOKEN: ${HOST_AUDIT_TOKEN:-}
+  LOOKALIKE_NAMESERVERS: ${LOOKALIKE_NAMESERVERS:-1.1.1.1,9.9.9.9}
+  # The largest file one upload may be (a repo zip, a mobile build file), in MB.
+  UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-200}
+  WORKER_HOSTNAME: worker
+  # Where the worker's Chromium loads the dashboard to make a report PDF: this stack's web
+  # service, over plain http inside the compose network (see infra/caddy/Caddyfile).
+  WEB_INTERNAL_URL: http://web
+
+services:
+  postgres:
+    image: postgres:16.15-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    environment:
+      POSTGRES_USER: secflash
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run install.sh first}
+      POSTGRES_DB: secflash
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U secflash"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+    mem_limit: 512m
+
+  api:
+    build: { context: ., dockerfile: infra/docker/api.Dockerfile }
+    image: secflash-api:local
+    environment:
+      <<: *app-env
+      # The hosted version's management API token (docs/hosted-box.md). Only the api gets it:
+      # the workers run scan tools and never need it.
+      SECFLASH_MANAGE_TOKEN: ${SECFLASH_MANAGE_TOKEN:-}
+      # Diun (the optional diun profile) posts newer-image notices to the api with this. Empty:
+      # every such call is refused.
+      DIUN_WEBHOOK_TOKEN: ${DIUN_WEBHOOK_TOKEN:-}
+    # A sign-in provider on this machine (Authentik, Keycloak) is reachable as
+    # host.docker.internal. Scans can't: the scan guard blocks *.internal names and private
+    # addresses.
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    # Uploaded files to scan (a repo zip, a mobile build file) wait here for the worker, which
+    # deletes each one when its scan ends. Nothing serves this folder.
+    # The list of images Diun watches, read-only, so the Server page can name the tag in use.
+    # Backup files the workers make (Settings, Backups) are listed, served and deleted from here.
+    volumes:
+      - uploads:/var/lib/secflash-uploads
+      - backups:/var/lib/secflash-backups
+      - ./infra/diun/images.yml:/etc/secflash/diun-images.yml:ro
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: unless-stopped
+    mem_limit: 512m
+    # Healthy only once uvicorn answers, which is after the migrations have run.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # A new named volume can start out owned by root (which container Docker creates first
+  # decides it). The worker runs as pwuser and writes Gatus's config here, so set the owner
+  # once before it starts. Reuses the worker image; nothing new to pull.
+  work-init:
+    image: secflash-worker:local
+    pull_policy: never
+    user: root
+    # The api (one user) writes uploaded files and the worker (another) reads and deletes them;
+    # backup files go the other way round.
+    entrypoint: ["sh", "-c", "chown pwuser:pwuser /gatus-config && chmod 0777 /zap-work /uploads /backups"]
+    volumes: [gatus-config:/gatus-config, zap-work:/zap-work, uploads:/uploads, backups:/backups]
+    restart: "no"
+
+  worker:
+    build: { context: ., dockerfile: infra/docker/worker.Dockerfile }
+    image: secflash-worker:local
+    environment:
+      <<: *app-env
+      LIGHT_WORKER_RUNS: "1"  # worker-light below queues the hosting and health checks
+    volumes:
+      - gatus-config:/gatus-config
+      - worker-data:/var/lib/secflash
+      - nuclei-templates:/opt/nuclei-templates
+      - zap-work:/zap-work
+      - uploads:/var/lib/secflash-uploads
+      - backups:/var/lib/secflash-backups  # takes a backup job when it is free
+    depends_on:
+      api: { condition: service_healthy }  # tables exist before the worker queries them
+      work-init: { condition: service_completed_successfully }
+    restart: unless-stopped
+    # Chromium runs here during a scan, one heavy job at a time.
+    mem_limit: 1536m
+    shm_size: 256m
+    init: true
+
+  # Short jobs only (alerts, machine health, hosting checks, hourly checks, backup files), so a
+  # long scan in the main worker can't hold them up. No Chromium or ZAP ever runs here (worker/light.py).
+  worker-light:
+    image: secflash-worker:local
+    command: ["python", "-m", "worker.light"]
+    environment: *app-env
+    volumes:
+      - worker-data:/var/lib/secflash
+      - backups:/var/lib/secflash-backups  # backup files (worker/jobs/backup.py)
+    depends_on:
+      worker: { condition: service_started }
+    restart: unless-stopped
+    mem_limit: 384m
+    init: true
+
+  gatus:
+    image: twinproduction/gatus:v5.37.0@sha256:094eb186e55235db367e90e9d56140e5897b7044c41de23cde4cc18e6da1242e
+    environment:
+      GATUS_CONFIG_PATH: /config/config.yaml
+    volumes: ["gatus-config:/config:ro", "gatus-data:/data"]
+    # The worker mounts gatus-config first so the volume is writable by the worker's user.
+    depends_on: [worker]
+    restart: unless-stopped  # waits for the worker to write the first config
+    mem_limit: 128m
+
+  web:
+    build: { context: ., dockerfile: infra/docker/web.Dockerfile }
+    image: secflash-web:local
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?run install.sh first}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/32}
+      TLS_MODE: ${TLS_MODE:-default}
+      MANAGE_ADDRESS: ${MANAGE_ADDRESS:-http://localhost:8444}
+    ports:
+      - "${HTTP_BIND:-80}:80"
+      - "${HTTPS_BIND:-443}:443"
+    volumes: ["caddy-data:/data", "caddy-config:/config"]
+    depends_on: [api]
+    restart: unless-stopped
+    mem_limit: 128m
+
+  # Holds the Docker socket and runs the ZAP container for one scan, then removes it, so the
+  # worker never touches the socket. It can only run the fixed ZAP image as "secflash-zap".
+  zap-control:
+    build: { context: ., dockerfile: infra/docker/zap-control.Dockerfile }
+    image: secflash-zap-control:local
+    environment:
+      ZAP_CONTROL_TOKEN: ${ZAP_CONTROL_TOKEN:-}
+      # Keep in step with install.sh (pre-pull) and the default in infra/zap-control/control.py.
+      ZAP_IMAGE: zaproxy/zap-stable:2.16.1@sha256:7840969c7c9fead565bf9734b12f49f6886db90b1d35b1f74d79710bbd081dab
+      ZAP_NETWORK: secflash-net
+      ZAP_WORK_VOLUME: secflash-zap-work
+      # Java heap 1 GB; the container gets the heap plus 1 GB for the JVM's
+      # non-heap memory unless ZAP_MEM_LIMIT says otherwise.
+      ZAP_XMX: ${ZAP_XMX:-1g}
+      ZAP_MEM_LIMIT: ${ZAP_MEM_LIMIT:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    mem_limit: 128m
+
+  host-audit:
+    # Inside checks of this server (Lynis hardening score, AIDE changed files, machine health,
+    # containers, packages, accounts). Sees the host's files read-only and its processes; no Docker
+    # socket and nothing it can write on the host.
+    # Remove this service (or leave HOST_AUDIT_TOKEN empty) to switch the inside checks off.
+    build: { context: ., dockerfile: infra/docker/host-audit.Dockerfile }
+    image: secflash-host-audit:local
+    environment:
+      HOST_AUDIT_TOKEN: ${HOST_AUDIT_TOKEN:-}
+    pid: host
+    volumes:
+      - /:/host:ro  # recursively read-only on Docker 25+ with a 5.12+ kernel (CI checks it)
+      - aide-db:/var/lib/aide
+    tmpfs:
+      - /host/tmp:size=64m
+      # Read-only doesn't stop connecting to a Unix socket, and the host's /run holds the Docker,
+      # containerd and systemd sockets. Hiding it keeps host-audit from controlling anything.
+      - /host/run:size=1m
+    cap_drop: [ALL]
+    cap_add: [DAC_OVERRIDE, FOWNER, SYS_CHROOT, SETUID, SETGID]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    mem_limit: 256m
+
+  # --- Optional protections (compose profiles; off unless named in COMPOSE_PROFILES) --------
+
+  crowdsec:
+    # CrowdSec (MIT): reads the host's SSH log and decides which IPs are attacking. It only
+    # decides; the blocking is done by its firewall bouncer, a host package you install yourself
+    # (Server page → Protections → CrowdSec). Its local API listens on 127.0.0.1:8180 for that
+    # bouncer only. Debian 12 has no /var/log/auth.log until rsyslog is installed.
+    # crowdsecurity/crowdsec:v1.8.2
+    image: crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
+    profiles: [crowdsec]
+    environment:
+      COLLECTIONS: crowdsecurity/linux crowdsecurity/sshd
+    volumes:
+      - /var/log:/var/log/host:ro
+      - ./infra/crowdsec/acquis.yaml:/etc/crowdsec/acquis.yaml:ro
+      - crowdsec-data:/var/lib/crowdsec/data
+      - crowdsec-config:/etc/crowdsec
+    ports: ["127.0.0.1:8180:8080"]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    mem_limit: 256m
+
+  diun:
+    # Diun (MIT): once a day asks the registries whether the images SecFlash runs (listed in
+    # infra/diun/images.yml) have a newer release, and posts each one to the api inside this
+    # network (POST /internal/hooks/diun, never reachable through Caddy), which lists it on the
+    # Server page and sends it to your alert channels. A notifier of Diun's own in
+    # infra/diun/diun.env (ntfy, email...) is optional. No Docker socket: the list is a file.
+    # crazymax/diun:4.33.1
+    image: crazymax/diun:4.33.1@sha256:8cc638b4c54e8a0c47898a51b20dae73037ad43310168b5da543a311dc668f77
+    profiles: [diun]
+    environment:
+      TZ: ${TZ:-UTC}
+      DIUN_WATCH_SCHEDULE: "0 6 * * *"
+      DIUN_WATCH_FIRSTCHECKNOTIF: "false"
+      DIUN_PROVIDERS_FILE_FILENAME: /etc/diun/images.yml
+      DIUN_NOTIF_WEBHOOK_ENDPOINT: http://api:8000/internal/hooks/diun
+      DIUN_NOTIF_WEBHOOK_METHOD: POST
+      DIUN_NOTIF_WEBHOOK_HEADERS_AUTHORIZATION: Bearer ${DIUN_WEBHOOK_TOKEN:-}
+      DIUN_NOTIF_WEBHOOK_TIMEOUT: 10s
+    env_file:
+      - path: infra/diun/diun.env
+        required: false
+    volumes:
+      - ./infra/diun/images.yml:/etc/diun/images.yml:ro
+      - diun-data:/data
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    mem_limit: 64m
+
+volumes:
+  pgdata:
+  gatus-config:
+  gatus-data:
+  worker-data:
+  uploads:
+  backups:
+  nuclei-templates:
+  caddy-data:
+  caddy-config:
+  aide-db:
+  crowdsec-data:
+  crowdsec-config:
+  diun-data:
+  zap-work:
+    name: secflash-zap-work  # fixed name so zap-control can mount it into the ZAP container
+
+networks:
+  default:
+    name: secflash-net  # fixed name so zap-control can put the ZAP container on it

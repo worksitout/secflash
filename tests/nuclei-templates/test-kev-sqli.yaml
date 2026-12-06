@@ -1,0 +1,17 @@
+# Test-only Nuclei template: kev without the cve tag, plus a tag the exposed run excludes. Used by
+# tests/test_kev_check.py: it must stay out of the exposed run all the same.
+id: secflash-test-kev-sqli
+info:
+  name: Test known-exploited hole, no cve tag
+  author: secflash
+  severity: high
+  description: Fake test site exposes /.env.
+  tags: kev,sqli
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers:
+      - type: word
+        words:
+          - "DB_PASSWORD="

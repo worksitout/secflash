@@ -1,0 +1,11 @@
+@* Sample for own-scala-twirl-xss: must be caught on the marked lines. Request data printed with
+   Html(...), which skips Twirl's escaping. *@
+@()(implicit request: RequestHeader, flash: Flash)
+
+@main("Search") {
+  <p>You searched for @Html(request.getQueryString("q").getOrElse(""))</p> @* expect: own-scala-twirl-xss *@
+
+  @defining(flash.get("notice")) { notice =>
+    <div class="notice">@Html(notice.getOrElse(""))</div> @* expect: own-scala-twirl-xss *@
+  }
+}

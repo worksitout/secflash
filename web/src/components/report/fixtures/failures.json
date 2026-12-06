@@ -1,0 +1,1145 @@
+{
+  "scan": {
+    "id": 1,
+    "app_id": 1,
+    "app_name": "Example Shop",
+    "kind": "custom",
+    "trigger": "manual",
+    "started_by": null,
+    "status": "done",
+    "progress": "",
+    "error": "",
+    "summary": {
+      "host_blocked": {
+        "vendor": "Vercel",
+        "kind": "challenge",
+        "evidence": "x-vercel-mitigated: challenge",
+        "check": "load_test",
+        "at": "2026-10-30T23:31:19.176118+00:00"
+      },
+      "failed_checks": [
+        "zap_full",
+        "api_test",
+        "code_scan",
+        "attack_surface"
+      ],
+      "report_scores": {
+        "groups": {
+          "security": 84,
+          "speed": null,
+          "email": null
+        },
+        "overall": 84
+      },
+      "open_counts": {
+        "critical": 0,
+        "medium": 2,
+        "info": 0
+      }
+    },
+    "created_at": "2026-10-30T23:17:42.176118Z",
+    "started_at": "2026-10-30T23:17:42.176118Z",
+    "finished_at": "2026-10-30T23:31:19.365557Z",
+    "queue_position": null,
+    "eta_seconds": null
+  },
+  "app": {
+    "id": 1,
+    "name": "Example Shop",
+    "project_id": 1,
+    "url": "https://example.com",
+    "host": "example.com",
+    "status": "active",
+    "added_via": "dashboard",
+    "parent_id": null,
+    "expires_at": null,
+    "created_by": null,
+    "preview_patterns": [],
+    "preview_days": 7,
+    "allowed_ports": [],
+    "dkim_selectors": [],
+    "schedule_hours": 168,
+    "repo": null,
+    "repo_branch": null,
+    "openapi_path": null,
+    "graphql_url": null,
+    "test_login_url": null,
+    "test_login_user": null,
+    "test_login_type": "form",
+    "test_login_set": false,
+    "custom_header_name": null,
+    "custom_header_set": false,
+    "load_max_users": 100,
+    "load_seconds": 60,
+    "scope_include": "",
+    "scope_exclude": "",
+    "repo_include": "",
+    "repo_exclude": "node_modules\nvendor\ndist\nbuild\ntest\ntests\n__tests__\nfixtures\ntestdata",
+    "github_issues": false,
+    "github_issues_min_severity": "critical",
+    "github_issues_paused": "",
+    "github_issues_last": null,
+    "alerts_muted": false,
+    "alerts_muted_until": null,
+    "alerts_mute_down": false,
+    "alerts_mute_active": false,
+    "created_at": "2026-10-30T23:31:19.167698Z",
+    "last_scan_at": "2026-10-30T23:31:19.277998Z",
+    "pages": [
+      {
+        "id": 1,
+        "url": "https://example.com/",
+        "label": "Home"
+      }
+    ],
+    "open_issues": {
+      "critical": 0,
+      "medium": 2,
+      "info": 0
+    }
+  },
+  "scores": {
+    "speed": null,
+    "security": 84,
+    "email": null,
+    "uptime": null,
+    "re_exposure": null,
+    "overall": 84
+  },
+  "checks": {},
+  "fix_first": [
+    {
+      "id": 2,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 1,
+      "source": "lookalike",
+      "check_id": "lookalike.registered",
+      "category": "security",
+      "severity": "medium",
+      "title": "2 look-alike domains are registered",
+      "location": "https://example.com/",
+      "summary": "2 look-alike domains are registered.",
+      "evidence": {
+        "count": 2
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:19.212729+00:00",
+      "last_seen": "2026-10-30T23:31:19.212729Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "weak",
+      "confidence_reason": "The domains are only registered. A similar name is not proof of bad intent.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EML-202",
+      "owasp": [],
+      "cwe": [],
+      "key": "SF-EML-202",
+      "code_name": "Look-alike domains registered",
+      "group": "email",
+      "subgroup": 200,
+      "where": "https://example.com/",
+      "locations": [
+        "https://example.com/"
+      ],
+      "count": 1,
+      "finding_ids": [
+        2
+      ],
+      "source_label": "Look-alike domains",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": true,
+      "found": "2 look-alike domains are registered.",
+      "evidence_text": "count: 2",
+      "text": "preset",
+      "preset": {
+        "why": "Domains that look like yours can be used for phishing mail and fake login pages your visitors trust.",
+        "steps": [
+          "Look at the registered names in the evidence: some may be yours or harmless.",
+          "For the ones with a mail server or a copy of your site, report them to the registrar's abuse contact.",
+          "Consider registering the closest look-alikes yourself."
+        ],
+        "snippet": null,
+        "examples": [],
+        "false_alarm": "",
+        "refs": []
+      },
+      "devices": [],
+      "points": 8,
+      "recheckable": true
+    },
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "",
+      "scan_id": 1,
+      "source": "headers",
+      "check_id": "headers.csp_unsafe_inline",
+      "category": "security",
+      "severity": "medium",
+      "title": "Content security policy allows scripts from any source",
+      "location": "https://example.com/",
+      "summary": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+      "evidence": {
+        "header": "default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:19.180131+00:00",
+      "last_seen": "2026-10-30T23:31:19.180131Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the site's own answer.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-104",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        693
+      ],
+      "key": "SF-SEC-104",
+      "code_name": "Content security policy lets untrusted scripts run",
+      "group": "security",
+      "subgroup": 100,
+      "where": "https://example.com/",
+      "locations": [
+        "https://example.com/"
+      ],
+      "count": 1,
+      "finding_ids": [
+        1
+      ],
+      "source_label": "Headers check",
+      "zap_confidence": null,
+      "possible": false,
+      "also_found_by": [],
+      "is_new": true,
+      "found": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+      "evidence_text": "header: default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:",
+      "text": "preset",
+      "preset": {
+        "why": "A CSP exists to stop injected scripts. With 'unsafe-inline' or a wildcard in script-src, an attacker who gets one line of HTML onto a page can run their own script, and the browser will allow it.",
+        "steps": [
+          "List the script hosts you really use (analytics, payments and so on).",
+          "Replace * and 'unsafe-inline' in script-src with exactly those hosts; give inline scripts a nonce or a hash instead.",
+          "Deploy, then re-check this issue. The browser console shows anything the new policy blocks."
+        ],
+        "snippet": {
+          "lang": "HTTP header",
+          "code": "Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-{random per response}' https://your-analytics.example"
+        },
+        "examples": [],
+        "false_alarm": "Browsers ignore 'unsafe-inline' when script-src also has a nonce or a hash, so a policy with both is safer than it looks.",
+        "refs": [
+          {
+            "label": "MDN: Content-Security-Policy",
+            "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy"
+          },
+          {
+            "label": "OWASP: Content Security Policy cheat sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html"
+          }
+        ]
+      },
+      "devices": [],
+      "points": 8,
+      "recheckable": true
+    }
+  ],
+  "open": [
+    {
+      "id": 2,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "lookalike",
+      "check_id": "lookalike.registered",
+      "category": "security",
+      "severity": "medium",
+      "title": "2 look-alike domains are registered",
+      "location": "https://example.com/",
+      "summary": "2 look-alike domains are registered.",
+      "evidence": {
+        "count": 2
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:19.212729Z",
+      "last_seen": "2026-10-30T23:31:19.212729Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "weak",
+      "confidence_reason": "The domains are only registered. A similar name is not proof of bad intent.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-EML-202",
+      "owasp": [],
+      "cwe": []
+    },
+    {
+      "id": 1,
+      "app_id": 1,
+      "app_name": "Example Shop",
+      "scan_id": 1,
+      "source": "headers",
+      "check_id": "headers.csp_unsafe_inline",
+      "category": "security",
+      "severity": "medium",
+      "title": "Content security policy allows scripts from any source",
+      "location": "https://example.com/",
+      "summary": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+      "evidence": {
+        "header": "default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:"
+      },
+      "fix": "",
+      "status": "open",
+      "ignored_reason": "",
+      "first_seen": "2026-10-30T23:31:19.180131Z",
+      "last_seen": "2026-10-30T23:31:19.180131Z",
+      "fixed_at": null,
+      "manual_fixed": false,
+      "confidence": "proven",
+      "confidence_reason": "Read from the site's own answer.",
+      "confidence_hint": "",
+      "github_issue": null,
+      "code": "SF-SEC-104",
+      "owasp": [
+        "A02"
+      ],
+      "cwe": [
+        693
+      ]
+    }
+  ],
+  "fixed_in_scan": [],
+  "owasp": {
+    "title": "OWASP Top 10:2025",
+    "categories": [
+      {
+        "id": "A02",
+        "name": "Security Misconfiguration",
+        "url": "https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/",
+        "count": 1
+      }
+    ]
+  },
+  "is_latest": true,
+  "report": {
+    "id": "SF-R-0001",
+    "title": "Report",
+    "mode": "full",
+    "kind_label": "Custom report",
+    "started_at": "2026-10-30T23:17:42.176118+00:00",
+    "finished_at": "2026-10-30T23:31:19.365557+00:00",
+    "duration_s": 817,
+    "checks_count": 8,
+    "started_by": "You",
+    "attack": true,
+    "generated_at": "2026-10-30T23:31:19.447358+00:00",
+    "version": "0.9"
+  },
+  "previous": null,
+  "overall": {
+    "score": 84,
+    "delta": null,
+    "groups_counted": 1,
+    "groups_total": 4
+  },
+  "severity": {
+    "critical": 0,
+    "medium": 2,
+    "info": 0
+  },
+  "severity_confidence": {
+    "critical": {},
+    "medium": {
+      "proven": 1,
+      "weak": 1
+    },
+    "info": {}
+  },
+  "host_block": {
+    "vendor": "Vercel",
+    "kind": "challenge",
+    "evidence": "x-vercel-mitigated: challenge",
+    "check": "load_test",
+    "at": "2026-10-30T23:31:19.176118+00:00",
+    "check_label": "Load test (Locust)",
+    "docs": "/docs/host-firewall-blocks"
+  },
+  "groups": [
+    {
+      "key": "security",
+      "code": "SEC",
+      "name": "Security",
+      "blurb": "Headers, encryption, the firewall in front of the site, third-party scripts, privacy, and ZAP's attack tests.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [
+        {
+          "name": "Third-party scripts",
+          "reason": "not picked in this report"
+        },
+        {
+          "name": "Privacy and cookies",
+          "reason": "not picked in this report"
+        }
+      ],
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers",
+          "range": "SF-SEC-100–199",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [
+            {
+              "id": 1,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 1,
+              "source": "headers",
+              "check_id": "headers.csp_unsafe_inline",
+              "category": "security",
+              "severity": "medium",
+              "title": "Content security policy allows scripts from any source",
+              "location": "https://example.com/",
+              "summary": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+              "evidence": {
+                "header": "default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:"
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:19.180131+00:00",
+              "last_seen": "2026-10-30T23:31:19.180131Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "proven",
+              "confidence_reason": "Read from the site's own answer.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-SEC-104",
+              "owasp": [
+                "A02"
+              ],
+              "cwe": [
+                693
+              ],
+              "key": "SF-SEC-104",
+              "code_name": "Content security policy lets untrusted scripts run",
+              "group": "security",
+              "subgroup": 100,
+              "where": "https://example.com/",
+              "locations": [
+                "https://example.com/"
+              ],
+              "count": 1,
+              "finding_ids": [
+                1
+              ],
+              "source_label": "Headers check",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "Your CSP has a wildcard (*) in script-src, so a script from any website is allowed to run on your pages.",
+              "evidence_text": "header: default-src 'self'; script-src 'self' 'unsafe-inline' *; img-src * data:",
+              "text": "preset",
+              "preset": {
+                "why": "A CSP exists to stop injected scripts. With 'unsafe-inline' or a wildcard in script-src, an attacker who gets one line of HTML onto a page can run their own script, and the browser will allow it.",
+                "steps": [
+                  "List the script hosts you really use (analytics, payments and so on).",
+                  "Replace * and 'unsafe-inline' in script-src with exactly those hosts; give inline scripts a nonce or a hash instead.",
+                  "Deploy, then re-check this issue. The browser console shows anything the new policy blocks."
+                ],
+                "snippet": {
+                  "lang": "HTTP header",
+                  "code": "Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-{random per response}' https://your-analytics.example"
+                },
+                "examples": [],
+                "false_alarm": "Browsers ignore 'unsafe-inline' when script-src also has a nonce or a hash, so a policy with both is safer than it looks.",
+                "refs": [
+                  {
+                    "label": "MDN: Content-Security-Policy",
+                    "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy"
+                  },
+                  {
+                    "label": "OWASP: Content Security Policy cheat sheet",
+                    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html"
+                  }
+                ]
+              },
+              "devices": [],
+              "points": 8,
+              "recheckable": true
+            }
+          ],
+          "passed": [
+            "Strict-Transport-Security set",
+            "HSTS lasts long enough",
+            "Content security policy set",
+            "Clickjacking protection (frame-ancestors)",
+            "X-Content-Type-Options: nosniff",
+            "Referrer-Policy",
+            "No server versions in headers",
+            "Permissions-Policy"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)",
+          "range": "SF-SEC-200–299",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": null,
+          "rows": [],
+          "passed": [
+            "Pages served over HTTPS",
+            "HTTP redirects to HTTPS"
+          ],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting",
+          "range": "SF-SEC-300–399",
+          "lighthouse": null,
+          "note": null,
+          "ran": false,
+          "outcome": {
+            "kind": "not_applicable",
+            "label": "Not applicable",
+            "note": "The address points at a private network, which SecFlash never scans.",
+            "action": null,
+            "progress": ""
+          },
+          "rows": [],
+          "passed": [],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)",
+          "range": "SF-SEC-600–699",
+          "lighthouse": null,
+          "note": null,
+          "ran": false,
+          "outcome": {
+            "kind": "crashed",
+            "label": "Ran out of memory",
+            "note": "The check used more memory than the server had free and was stopped.",
+            "action": {
+              "label": "Run again",
+              "rerun": "zap_full"
+            },
+            "progress": ""
+          },
+          "rows": [],
+          "passed": [],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        },
+        {
+          "number": 700,
+          "name": "Code",
+          "range": "SF-SEC-700–799",
+          "lighthouse": null,
+          "note": null,
+          "ran": false,
+          "outcome": {
+            "kind": "setup",
+            "label": "Needs setup",
+            "note": "No GitHub repo connected (App settings)",
+            "action": {
+              "label": "Connect a GitHub repo",
+              "to": "/apps/1/settings"
+            },
+            "progress": ""
+          },
+          "rows": [],
+          "passed": [],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": 84,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 0
+      },
+      "passed_count": 10,
+      "clean": false,
+      "outcome": {
+        "kind": "crashed",
+        "label": "Ran out of memory",
+        "note": "The check used more memory than the server had free and was stopped.",
+        "action": {
+          "label": "Run again",
+          "rerun": "zap_full"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "key": "speed",
+      "code": "SPD",
+      "name": "Speed",
+      "blurb": "PageSpeed Insights (Lighthouse) per device, real-visitor numbers from Chrome, and how much traffic the site takes. The score is mobile performance, which Google ranks on.",
+      "how": "Google PageSpeed Insights' own performance score for mobile. Accessibility and best practices show their own Lighthouse scores per section; SEO is not part of SecFlash.",
+      "not_checked": [
+        {
+          "name": "Accessibility",
+          "reason": "not picked for this report's speed test"
+        },
+        {
+          "name": "Best practices",
+          "reason": "not picked for this report's speed test"
+        }
+      ],
+      "devices": [
+        {
+          "key": "mobile",
+          "label": "Mobile",
+          "score": null,
+          "subgroups": [
+            {
+              "number": 100,
+              "name": "Performance",
+              "range": "SF-SPD-100–199",
+              "lighthouse": null,
+              "note": null,
+              "ran": false,
+              "outcome": {
+                "kind": "setup",
+                "label": "Needs setup",
+                "note": "Add your Google API key in Integrations.",
+                "action": {
+                  "label": "Add your Google API key",
+                  "to": "?integrations=google"
+                },
+                "progress": ""
+              },
+              "rows": [],
+              "passed": [],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            },
+            {
+              "number": 400,
+              "name": "Real visitors (Chrome)",
+              "range": "SF-SPD-400–499",
+              "lighthouse": null,
+              "note": null,
+              "ran": false,
+              "outcome": {
+                "kind": "setup",
+                "label": "Needs setup",
+                "note": "Add your Google API key in Integrations.",
+                "action": {
+                  "label": "Add your Google API key",
+                  "to": "?integrations=google"
+                },
+                "progress": ""
+              },
+              "rows": [],
+              "passed": [],
+              "facts": [],
+              "sbom": null,
+              "empty": null
+            }
+          ]
+        }
+      ],
+      "shared": [
+        {
+          "number": 500,
+          "name": "Capacity (load test)",
+          "range": "SF-SPD-500–599",
+          "lighthouse": null,
+          "note": "Same for both devices",
+          "ran": true,
+          "outcome": {
+            "kind": "blocked",
+            "label": "Stopped",
+            "note": "Blocked by Vercel's firewall after 38 requests. Capacity wasn't measured.",
+            "action": {
+              "label": "How to let SecFlash through",
+              "to": "/docs/host-firewall-blocks"
+            },
+            "progress": ""
+          },
+          "rows": [],
+          "passed": [],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "pages": [],
+      "score": null,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 0,
+        "info": 0
+      },
+      "passed_count": 0,
+      "clean": false,
+      "outcome": {
+        "kind": "setup",
+        "label": "Needs setup",
+        "note": "Add your Google API key in Integrations.",
+        "action": {
+          "label": "Add your Google API key",
+          "to": "?integrations=google"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "key": "email",
+      "code": "EML",
+      "name": "Email and domain",
+      "blurb": "Whether mail can be sent as your domain, and look-alike domains that could be used for phishing.",
+      "how": "100 minus points per open issue: fix now −25, fix soon −8, good to know −1.",
+      "not_checked": [
+        {
+          "name": "Spoofing protection",
+          "reason": "not picked in this report"
+        }
+      ],
+      "subgroups": [
+        {
+          "number": 200,
+          "name": "Domain",
+          "range": "SF-EML-200–299",
+          "lighthouse": null,
+          "note": null,
+          "ran": true,
+          "outcome": {
+            "kind": "partial",
+            "label": "Partial",
+            "note": "Ran out of time; what it found so far is kept.",
+            "action": {
+              "label": "Run again",
+              "rerun": "lookalike"
+            },
+            "progress": "378 of 379 names checked"
+          },
+          "rows": [
+            {
+              "id": 2,
+              "app_id": 1,
+              "app_name": "",
+              "scan_id": 1,
+              "source": "lookalike",
+              "check_id": "lookalike.registered",
+              "category": "security",
+              "severity": "medium",
+              "title": "2 look-alike domains are registered",
+              "location": "https://example.com/",
+              "summary": "2 look-alike domains are registered.",
+              "evidence": {
+                "count": 2
+              },
+              "fix": "",
+              "status": "open",
+              "ignored_reason": "",
+              "first_seen": "2026-10-30T23:31:19.212729+00:00",
+              "last_seen": "2026-10-30T23:31:19.212729Z",
+              "fixed_at": null,
+              "manual_fixed": false,
+              "confidence": "weak",
+              "confidence_reason": "The domains are only registered. A similar name is not proof of bad intent.",
+              "confidence_hint": "",
+              "github_issue": null,
+              "code": "SF-EML-202",
+              "owasp": [],
+              "cwe": [],
+              "key": "SF-EML-202",
+              "code_name": "Look-alike domains registered",
+              "group": "email",
+              "subgroup": 200,
+              "where": "https://example.com/",
+              "locations": [
+                "https://example.com/"
+              ],
+              "count": 1,
+              "finding_ids": [
+                2
+              ],
+              "source_label": "Look-alike domains",
+              "zap_confidence": null,
+              "possible": false,
+              "also_found_by": [],
+              "is_new": true,
+              "found": "2 look-alike domains are registered.",
+              "evidence_text": "count: 2",
+              "text": "preset",
+              "preset": {
+                "why": "Domains that look like yours can be used for phishing mail and fake login pages your visitors trust.",
+                "steps": [
+                  "Look at the registered names in the evidence: some may be yours or harmless.",
+                  "For the ones with a mail server or a copy of your site, report them to the registrar's abuse contact.",
+                  "Consider registering the closest look-alikes yourself."
+                ],
+                "snippet": null,
+                "examples": [],
+                "false_alarm": "",
+                "refs": []
+              },
+              "devices": [],
+              "points": 8,
+              "recheckable": true
+            }
+          ],
+          "passed": [],
+          "facts": [],
+          "sbom": null,
+          "empty": null
+        }
+      ],
+      "score": null,
+      "delta": null,
+      "counts": {
+        "critical": 0,
+        "medium": 1,
+        "info": 0
+      },
+      "passed_count": 0,
+      "clean": false,
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Ran out of time; what it found so far is kept.",
+        "action": {
+          "label": "Run again",
+          "rerun": "lookalike"
+        },
+        "progress": "378 of 379 names checked"
+      }
+    }
+  ],
+  "not_checked": [
+    {
+      "key": "exposure",
+      "name": "Exposure",
+      "kinds": [
+        "exposed",
+        "re_probe",
+        "page_visit"
+      ]
+    }
+  ],
+  "compact_rows": [],
+  "changes": null,
+  "parent_compare": null,
+  "ran": [
+    {
+      "kind": "headers",
+      "label": "Security headers",
+      "attack": false,
+      "duration_s": 6,
+      "note": "",
+      "outcome": {
+        "kind": "done",
+        "label": "Done",
+        "note": "",
+        "action": null,
+        "progress": ""
+      }
+    },
+    {
+      "kind": "lookalike",
+      "label": "Lookalike domains",
+      "attack": false,
+      "duration_s": 150,
+      "note": "378 of 379 names checked",
+      "outcome": {
+        "kind": "partial",
+        "label": "Partial",
+        "note": "Ran out of time; what it found so far is kept.",
+        "action": {
+          "label": "Run again",
+          "rerun": "lookalike"
+        },
+        "progress": "378 of 379 names checked"
+      }
+    },
+    {
+      "kind": "speed",
+      "label": "Speed (PageSpeed Insights and CrUX)",
+      "attack": false,
+      "duration_s": 52,
+      "note": "Add your Google API key in Integrations.",
+      "outcome": {
+        "kind": "setup",
+        "label": "Needs setup",
+        "note": "Add your Google API key in Integrations.",
+        "action": {
+          "label": "Add your Google API key",
+          "to": "?integrations=google"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "kind": "load_test",
+      "label": "Load test (Locust)",
+      "attack": true,
+      "duration_s": 40,
+      "note": "Blocked by Vercel's firewall after 38 requests. Capacity wasn't measured.",
+      "outcome": {
+        "kind": "blocked",
+        "label": "Stopped",
+        "note": "Blocked by Vercel's firewall after 38 requests. Capacity wasn't measured.",
+        "action": {
+          "label": "How to let SecFlash through",
+          "to": "/docs/host-firewall-blocks"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "kind": "zap_full",
+      "label": "Deep scan (ZAP full, attack mode)",
+      "attack": true,
+      "duration_s": 540,
+      "note": "The check used more memory than the server had free and was stopped.",
+      "outcome": {
+        "kind": "crashed",
+        "label": "Ran out of memory",
+        "note": "The check used more memory than the server had free and was stopped.",
+        "action": {
+          "label": "Run again",
+          "rerun": "zap_full"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "kind": "api_test",
+      "label": "API testing (Schemathesis)",
+      "attack": true,
+      "duration_s": 12,
+      "note": "Schemathesis produced no report (exit 2)",
+      "outcome": {
+        "kind": "crashed",
+        "label": "Crashed",
+        "note": "Schemathesis produced no report (exit 2)",
+        "action": {
+          "label": "Run again",
+          "rerun": "api_test"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "kind": "code_scan",
+      "label": "Code (GitHub repo)",
+      "attack": false,
+      "duration_s": 3,
+      "note": "No GitHub repo connected (App settings)",
+      "outcome": {
+        "kind": "setup",
+        "label": "Needs setup",
+        "note": "No GitHub repo connected (App settings)",
+        "action": {
+          "label": "Connect a GitHub repo",
+          "to": "/apps/1/settings"
+        },
+        "progress": ""
+      }
+    },
+    {
+      "kind": "attack_surface",
+      "label": "Attack surface (subdomains, ports)",
+      "attack": false,
+      "duration_s": 14,
+      "note": "The address points at a private network, which SecFlash never scans.",
+      "outcome": {
+        "kind": "not_applicable",
+        "label": "Not applicable",
+        "note": "The address points at a private network, which SecFlash never scans.",
+        "action": null,
+        "progress": ""
+      }
+    }
+  ],
+  "codes_help": [
+    {
+      "name": "Security",
+      "code": "SEC",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Security headers"
+        },
+        {
+          "number": 200,
+          "name": "Encryption (TLS)"
+        },
+        {
+          "number": 300,
+          "name": "Firewall and hosting"
+        },
+        {
+          "number": 400,
+          "name": "Third-party scripts"
+        },
+        {
+          "number": 500,
+          "name": "Privacy and cookies"
+        },
+        {
+          "number": 600,
+          "name": "Attack tests (ZAP)"
+        },
+        {
+          "number": 700,
+          "name": "Code"
+        }
+      ]
+    },
+    {
+      "name": "Exposure",
+      "code": "EXP",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Source and bundles"
+        },
+        {
+          "number": 200,
+          "name": "Routes and endpoints"
+        },
+        {
+          "number": 300,
+          "name": "Keys and tokens"
+        },
+        {
+          "number": 400,
+          "name": "Leftovers in pages"
+        }
+      ]
+    },
+    {
+      "name": "Speed",
+      "code": "SPD",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Performance"
+        },
+        {
+          "number": 200,
+          "name": "Accessibility"
+        },
+        {
+          "number": 300,
+          "name": "Best practices"
+        },
+        {
+          "number": 400,
+          "name": "Real visitors (Chrome)"
+        },
+        {
+          "number": 500,
+          "name": "Capacity (load test)"
+        }
+      ]
+    },
+    {
+      "name": "Email and domain",
+      "code": "EML",
+      "subgroups": [
+        {
+          "number": 100,
+          "name": "Spoofing protection"
+        },
+        {
+          "number": 200,
+          "name": "Domain"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "summary": "Security scored 84 out of 100. Nothing needs fixing now; 2 issues need fixing soon (Security 1, Email and domain 1). Start with Content security policy allows scripts from any source (SF-SEC-104).",
+    "points": [
+      {
+        "label": "Scores",
+        "text": "Security 84"
+      },
+      {
+        "label": "To fix",
+        "text": "Nothing needs fixing now · 2 issues need fixing soon (Security 1, Email and domain 1)"
+      },
+      {
+        "label": "Start with",
+        "text": "Content security policy allows scripts from any source (SF-SEC-104)"
+      }
+    ],
+    "next_steps": [
+      {
+        "key": "SF-SEC-104",
+        "code": "SF-SEC-104",
+        "title": "Content security policy allows scripts from any source",
+        "severity": "medium",
+        "group": "security",
+        "group_name": "Security",
+        "finding_id": 1,
+        "finding_ids": [
+          1
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      },
+      {
+        "key": "SF-EML-202",
+        "code": "SF-EML-202",
+        "title": "2 look-alike domains are registered",
+        "severity": "medium",
+        "group": "email",
+        "group_name": "Email and domain",
+        "finding_id": 2,
+        "finding_ids": [
+          2
+        ],
+        "kev": false,
+        "epss": null,
+        "came_back": false,
+        "is_new": true
+      }
+    ],
+    "not_checked": "Not checked in this report: Exposure. Deep scan (ZAP full, attack mode) ran out of memory, API testing (Schemathesis) crashed, Speed (PageSpeed Insights and CrUX) needs setup, Code (GitHub repo) needs setup, Load test (Locust) was stopped, and Lookalike domains was cut short. Deep scan (ZAP full, attack mode): The check used more memory than the server had free and was stopped.",
+    "source": "built-in"
+  }
+}

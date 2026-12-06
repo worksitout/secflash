@@ -1,0 +1,11 @@
+# What the manual known-exploited check still refuses (worker/jobs/security/kev_check.py). It is
+# excluded-tags.txt without cve, rce, sqli, xss, lfi, ssrf and injection: nearly every kev template
+# carries cve, and Nuclei refuses a template when any one of its tags is excluded. See README.md.
+intrusive
+dos
+fuzz
+fuzzing
+default-login
+brute-force
+bruteforce
+oast

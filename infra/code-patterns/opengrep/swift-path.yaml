@@ -1,0 +1,107 @@
+# SecFlash's own Opengrep rule for server-side Swift (Vapor, Hummingbird): request data
+# followed to a file path. SPDX-License-Identifier: MIT.
+# Written from the Vapor, Hummingbird and Foundation docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-swift-path
+    languages: [swift]
+    severity: ERROR
+    message: Request data reaches a file path.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Vapor: the query, the decoded body, route parameters, headers, cookies, the raw body and
+      # the address, read off the request by its usual names. Hummingbird: the same through
+      # request.uri, request.decode and the context's route parameters.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.query
+              - pattern: $R.content
+              - pattern: $R.parameters
+              - pattern: $R.headers
+              - pattern: $R.cookies
+              - pattern: $R.body.string
+              - pattern: $R.body.data
+              - pattern: $R.url.query
+              - pattern: $R.url.path
+              - pattern: $R.url.string
+              - pattern: $R.uri.queryParameters
+              - pattern: $R.uri.query
+              - pattern: $R.uri.path
+              - pattern: $R.decode(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(?:req|request|_req|httpRequest|context|ctx)$
+    pattern-sanitizers:
+      # A number, a yes/no or an id read out of the text.
+      - pattern: Int(...)
+      - pattern: Int64(...)
+      - pattern: Double(...)
+      - pattern: Bool(...)
+      - pattern: |
+          UUID(uuidString: $X)
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $R.parameters.get($K, as: $T.self)
+              - pattern: |
+                  $R.query[$T.self, at: $K]
+              - pattern: |
+                  $R.query.get($T.self, at: $K)
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?:Int|Int64|Int32|UInt|Double|Float|Bool|UUID)$
+      # Only the last part of the name kept: no folders.
+      - pattern: $X.lastPathComponent
+    pattern-sinks:
+      # Foundation's FileManager, file reads and writes, and Vapor's req.fileio.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $FM.contents(atPath: $X)
+              - pattern: |
+                  $FM.createFile(atPath: $X, ...)
+              - pattern: |
+                  $FM.removeItem(atPath: $X)
+              - pattern: |
+                  $FM.removeItem(at: $X)
+              - pattern: |
+                  $FM.copyItem(atPath: $X, ...)
+              - pattern: |
+                  $FM.copyItem(atPath: $S, toPath: $X)
+              - pattern: |
+                  $FM.moveItem(atPath: $X, ...)
+              - pattern: |
+                  $FM.moveItem(atPath: $S, toPath: $X)
+              - pattern: |
+                  $FM.contentsOfDirectory(atPath: $X)
+              - pattern: |
+                  String(contentsOfFile: $X, ...)
+              - pattern: |
+                  Data(contentsOf: URL(fileURLWithPath: $X), ...)
+              - pattern: |
+                  FileHandle(forReadingAtPath: $X)
+              - pattern: |
+                  FileHandle(forWritingAtPath: $X)
+              - pattern: |
+                  FileHandle(forUpdatingAtPath: $X)
+              - pattern: |
+                  $D.write(toFile: $X, ...)
+              - pattern: |
+                  $R.fileio.streamFile(at: $X, ...)
+              - pattern: |
+                  $R.fileio.collectFile(at: $X, ...)
+              - pattern: |
+                  $R.fileio.readFile(at: $X, ...)
+              - pattern: |
+                  $R.fileio.writeFile($B, at: $X, ...)
+          # A name from the app's own list.
+          - pattern-not-inside: |
+              guard $LIST.contains($V) else { ... }
+              ...
+          - pattern-not-inside: |
+              if $LIST.contains($V) { ... }
+          - focus-metavariable: $X

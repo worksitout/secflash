@@ -1,0 +1,46 @@
+# SecFlash's own Opengrep rule for Ruby (Rails, Sinatra):
+# request data followed to a loader that can build any object.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-rb-deserialize
+    languages: [ruby]
+    severity: ERROR
+    message: Request data goes into a loader that can run code.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Rails and Sinatra: what the request carries, by its usual names.
+      - pattern: params
+      - pattern: cookies[...]
+      - patterns:
+          - pattern: request.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_parameters|request_parameters|headers|body|raw_post|query_string|GET|POST|cookies)$'
+    pattern-sanitizers:
+      # What's in a file on the server isn't request data, even if the request named the file:
+      # the name is the path rule's business.
+      - pattern: File.read(...)
+      - pattern: File.open(...)
+      # A record looked up in the database: what it holds is stored data, not this request.
+      - pattern: $M.find(...)
+      - pattern: $M.find_by(...)
+      - pattern: $M.find_by!(...)
+      - pattern: $M.find_or_create_by(...)
+      - pattern: $M.find_or_initialize_by(...)
+      - pattern: $M.where(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: Marshal.load($D, ...)
+              - pattern: Marshal.restore($D, ...)
+              - pattern: YAML.load($D, ...)
+              - pattern: YAML.unsafe_load($D, ...)
+              - pattern: Psych.load($D, ...)
+              - pattern: Psych.unsafe_load($D, ...)
+              - pattern: Oj.object_load($D, ...)
+          - focus-metavariable: $D

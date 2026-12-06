@@ -1,0 +1,6 @@
+<%# Sample for own-ex-xss and own-ex-xss-value (EEx): must be caught on the marked lines. The
+    request printed raw, and a stored field printed raw. %>
+<h1>Search</h1>
+<p>You searched for <%= raw @conn.params["q"] %></p> <%# expect: own-ex-xss %>
+<div class="post"><%= raw(@post.body) %></div> <%# expect: own-ex-xss-value %>
+<div class="note"><%= {:safe, @note.text} %></div> <%# expect: own-ex-xss-value %>

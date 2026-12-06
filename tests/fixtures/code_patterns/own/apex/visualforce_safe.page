@@ -1,0 +1,17 @@
+<apex:page controller="SearchController">
+    <!-- Careful sample for own-apex-vf-xss and own-apex-vf-xss-value: values escaped by the page, encoded
+         for JavaScript, labels and resources, record ids, a remote result put in as text. -->
+    <apex:includeScript value="{!$Resource.jquery}"/>
+    <apex:outputText value="Results for {!$CurrentPage.parameters.q}"/>
+    <apex:outputText escape="false" value="{!$Label.Search_Help}"/>
+    <script>
+        var term = '{!JSENCODE($CurrentPage.parameters.q)}';
+        var recordId = '{!Account.Id}';
+        Visualforce.remoting.Manager.invokeAction('{!$RemoteAction.SearchController.find}', term,
+            function(result, event) {
+                document.getElementById('out').textContent = result.Description;
+            });
+    </script>
+    <button onclick="pick('{!JSINHTMLENCODE($CurrentPage.parameters.tab)}')">Open</button>
+    <div id="out">{!$CurrentPage.parameters.q}</div>
+</apex:page>

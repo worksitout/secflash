@@ -1,0 +1,247 @@
+# SecFlash's own Opengrep rule for C# (ASP.NET Core, classic ASP.NET):
+# request data followed to the text of a SQL query.
+# SPDX-License-Identifier: MIT. Written from Microsoft Learn and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-cs-sql
+    languages: [csharp]
+    severity: ERROR
+    message: Request data reaches SQL text.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # The request object of ASP.NET Core and of classic ASP.NET, by its usual names.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.$PROP
+              - pattern: $CTX.$R.$PROP
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(Request|request|req|httpRequest)$
+          - metavariable-regex:
+              metavariable: $PROP
+              regex: ^(Query|Form|Headers|Cookies|Body|BodyReader|RouteValues|QueryString|Params|InputStream|RawUrl|Url|UrlReferrer|UserAgent|Files|ServerVariables|Unvalidated|PathInfo)$
+      - patterns:
+          - pattern-either:
+              - pattern: $R.ReadFormAsync(...)
+              - pattern: $R.ReadFromJsonAsync(...)
+              - pattern: $R.ReadFromJsonAsync<$J>(...)
+              - pattern: $R.BinaryRead(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: ^(Request|request|req|httpRequest)$
+      # Classic ASP.NET: Request["name"] looks in the query, the form, the cookies and the
+      # server variables.
+      - pattern: Request[$KEY]
+      - pattern: $CTX.Request[$KEY]
+      - pattern: RouteData.Values
+      # MVC and Web API: what a public action of a controller class is handed. Numbers, ids,
+      # dates and the app's own services are left out.
+      - patterns:
+          - pattern-inside: |
+              class $C { ... }
+          - metavariable-regex:
+              metavariable: $C
+              regex: ^\w*Controller(Base)?$
+          - pattern: |
+              public $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - focus-metavariable: $P
+      # A parameter that says where in the request it comes from, in any class.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  $RET $M(..., [$FROM] $T $P, ...) { ... }
+              - pattern: |
+                  $RET $M(..., [$FROM(...)] $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $FROM
+              regex: ^(FromQuery|FromBody|FromRoute|FromForm|FromHeader)$
+          - focus-metavariable: $P
+      # Razor Pages: what a handler is handed, and the properties bound from the request.
+      - patterns:
+          - pattern: |
+              public $RET $M(..., $T $P, ...) { ... }
+          - metavariable-regex:
+              metavariable: $M
+              regex: ^(OnGet|OnPost|OnPut|OnDelete|OnPatch)\w*$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - focus-metavariable: $P
+      - patterns:
+          - pattern-either:
+              - pattern-inside: |
+                  class $C {
+                    ...
+                    [BindProperty]
+                    public $T $BOUND { get; set; }
+                    ...
+                  }
+              - pattern-inside: |
+                  class $C {
+                    ...
+                    [BindProperty(...)]
+                    public $T $BOUND { get; set; }
+                    ...
+                  }
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - pattern: $BOUND
+      # Minimal APIs: what a route's handler is handed.
+      - patterns:
+          - pattern-either:
+              - pattern: $APP.$MAP($ROUTE, (..., $T $P, ...) => $BODY)
+              - pattern: $APP.$MAP($ROUTE, (..., $T $P, ...) => { ... })
+              - pattern: $APP.$MAP($ROUTE, async (..., $T $P, ...) => $BODY)
+              - pattern: $APP.$MAP($ROUTE, async (..., $T $P, ...) => { ... })
+          - metavariable-regex:
+              metavariable: $MAP
+              regex: ^(MapGet|MapPost|MapPut|MapDelete|MapPatch)$
+          - metavariable-regex:
+              metavariable: $T
+              regex: ^(?!(int|long|short|byte|sbyte|uint|ulong|ushort|bool|decimal|double|float|char|object|Int16|Int32|Int64|Boolean|Decimal|Double|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|CancellationToken|HttpContext|HttpRequest|HttpResponse|ClaimsPrincipal|EventArgs)\b)(?!I(?!Form)[A-Z])(?!\w*(Service|Repository|Context|Connection|Db|Logger|Manager|Factory|Mediator|Mapper|HttpClient|Environment|Configuration)\b)
+          - focus-metavariable: $P
+    pattern-propagators:
+      # A StringBuilder holds what was appended to it.
+      - pattern: $SB.Append($X)
+        from: $X
+        to: $SB
+      - pattern: $SB.AppendLine($X)
+        from: $X
+        to: $SB
+      - pattern: $SB.AppendFormat($FMT, ..., $X, ...)
+        from: $X
+        to: $SB
+      - pattern: $SB.Insert($AT, $X)
+        from: $X
+        to: $SB
+    pattern-sanitizers:
+      # A number, an id or a date read out of the text.
+      - pattern: int.Parse(...)
+      - pattern: long.Parse(...)
+      - pattern: decimal.Parse(...)
+      - pattern: double.Parse(...)
+      - pattern: bool.Parse(...)
+      - patterns:
+          - pattern: $NUM.Parse(...)
+          - metavariable-regex:
+              metavariable: $NUM
+              regex: ^(Int16|Int32|Int64|UInt32|UInt64|Decimal|Double|Boolean|Guid|DateTime|DateTimeOffset|DateOnly|TimeOnly|TimeSpan|IPAddress)$
+      - patterns:
+          - pattern: Convert.$TO(...)
+          - metavariable-regex:
+              metavariable: $TO
+              regex: ^To(Int16|Int32|Int64|UInt16|UInt32|UInt64|Byte|Decimal|Double|Single|Boolean|DateTime)$
+      # A check that the text is a number or an id: after it the value is known.
+      - patterns:
+          - pattern-either:
+              - pattern: int.TryParse($X, ...)
+              - pattern: long.TryParse($X, ...)
+              - pattern: decimal.TryParse($X, ...)
+              - pattern: Guid.TryParse($X, ...)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # An allow-list check on a variable: after it the value is known.
+      - patterns:
+          - pattern-either:
+              - pattern: $LIST.Contains($X)
+              - pattern: $LIST.ContainsKey($X)
+              - pattern: $LIST.TryGetValue($X, ...)
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A record looked up in the database: what it holds is stored data, not this request.
+      # (Request.Query["id"].FirstOrDefault(), with nothing in the brackets, is the request.)
+      - patterns:
+          - pattern: $Q.$LINQ($BY, ...)
+          - metavariable-regex:
+              metavariable: $LINQ
+              regex: ^(Find|FindAsync|First|FirstAsync|FirstOrDefault|FirstOrDefaultAsync|Single|SingleAsync|SingleOrDefault|SingleOrDefaultAsync|Where|Any|AnyAsync|Count|CountAsync)$
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              # ADO.NET: the text a command or a data adapter is made with.
+              - pattern: new SqlCommand($SQL, ...)
+              - pattern: new NpgsqlCommand($SQL, ...)
+              - pattern: new MySqlCommand($SQL, ...)
+              - pattern: new SqliteCommand($SQL, ...)
+              - pattern: new SQLiteCommand($SQL, ...)
+              - pattern: new OracleCommand($SQL, ...)
+              - pattern: new OleDbCommand($SQL, ...)
+              - pattern: new OdbcCommand($SQL, ...)
+              - pattern: new SqlDataAdapter($SQL, ...)
+              - pattern: new NpgsqlDataAdapter($SQL, ...)
+              - pattern: new MySqlDataAdapter($SQL, ...)
+              - pattern: new SQLiteDataAdapter($SQL, ...)
+              - pattern: new OleDbDataAdapter($SQL, ...)
+              - pattern: new OdbcDataAdapter($SQL, ...)
+              - pattern: $CMD.CommandText = $SQL
+              - pattern: CommandText = $SQL
+              # EF Core's raw calls: the text is sent as it is.
+              - pattern: $Q.FromSqlRaw($SQL, ...)
+              - pattern: $Q.SqlQueryRaw<$E>($SQL, ...)
+              - pattern: $Q.ExecuteSqlRaw($SQL, ...)
+              - pattern: $Q.ExecuteSqlRawAsync($SQL, ...)
+              # Entity Framework 6's ObjectContext.
+              - pattern: $Q.ExecuteStoreCommand($SQL, ...)
+              - pattern: $Q.ExecuteStoreCommandAsync($SQL, ...)
+              - pattern: $Q.ExecuteStoreQuery<$E>($SQL, ...)
+              - pattern: $Q.CreateQuery<$E>($SQL, ...)
+              - pattern: new ObjectQuery<$E>($SQL, ...)
+          - focus-metavariable: $SQL
+      # Names shared by a raw call (Entity Framework 6, EF Core 2) and EF Core's safe one, which
+      # takes a $"..." written into the call: only text built somewhere else is reported.
+      - patterns:
+          - pattern-either:
+              - pattern: $Q.FromSql($SQL, ...)
+              - pattern: $Q.SqlQuery($SQL, ...)
+              - pattern: $Q.SqlQuery<$E>($SQL, ...)
+              - pattern: $Q.ExecuteSqlCommand($SQL, ...)
+              - pattern: $Q.ExecuteSqlCommandAsync($SQL, ...)
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: ^(?!\$@?"|@\$")
+          - focus-metavariable: $SQL
+      # Dapper, on a connection: the text is the first thing handed over.
+      - patterns:
+          - pattern-either:
+              - pattern: $C.Query($SQL, ...)
+              - pattern: $C.QueryAsync($SQL, ...)
+              - pattern: $C.QueryFirst($SQL, ...)
+              - pattern: $C.QueryFirstAsync($SQL, ...)
+              - pattern: $C.QueryFirstOrDefault($SQL, ...)
+              - pattern: $C.QueryFirstOrDefaultAsync($SQL, ...)
+              - pattern: $C.QuerySingle($SQL, ...)
+              - pattern: $C.QuerySingleAsync($SQL, ...)
+              - pattern: $C.QuerySingleOrDefault($SQL, ...)
+              - pattern: $C.QuerySingleOrDefaultAsync($SQL, ...)
+              - pattern: $C.QueryMultiple($SQL, ...)
+              - pattern: $C.QueryMultipleAsync($SQL, ...)
+              - pattern: $C.Execute($SQL, ...)
+              - pattern: $C.ExecuteAsync($SQL, ...)
+              - pattern: $C.ExecuteScalar($SQL, ...)
+              - pattern: $C.ExecuteScalarAsync($SQL, ...)
+              - pattern: $C.ExecuteReader($SQL, ...)
+              - pattern: $C.ExecuteReaderAsync($SQL, ...)
+              - pattern: $C.Query<$E>($SQL, ...)
+              - pattern: $C.QueryAsync<$E>($SQL, ...)
+              - pattern: $C.QueryFirst<$E>($SQL, ...)
+              - pattern: $C.QueryFirstAsync<$E>($SQL, ...)
+              - pattern: $C.QueryFirstOrDefault<$E>($SQL, ...)
+              - pattern: $C.QueryFirstOrDefaultAsync<$E>($SQL, ...)
+              - pattern: $C.QuerySingle<$E>($SQL, ...)
+              - pattern: $C.QuerySingleAsync<$E>($SQL, ...)
+              - pattern: $C.QuerySingleOrDefault<$E>($SQL, ...)
+              - pattern: $C.QuerySingleOrDefaultAsync<$E>($SQL, ...)
+              - pattern: $C.ExecuteScalar<$E>($SQL, ...)
+              - pattern: $C.ExecuteScalarAsync<$E>($SQL, ...)
+          - metavariable-regex:
+              metavariable: $C
+              regex: (?i).*(connection|conn|db|database)$
+          - focus-metavariable: $SQL

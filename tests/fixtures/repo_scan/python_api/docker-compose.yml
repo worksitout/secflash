@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: not-a-real-secret-value
+  cache:
+    image: docker.io/library/redis:7
+  backup:
+    image: prodrigestivill/postgres-backup-local:16
+  uptime:
+    image: ghcr.io/twin/gatus:v5

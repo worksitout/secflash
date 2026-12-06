@@ -1,0 +1,109 @@
+# SecFlash's own Opengrep rule for Ruby (Rails, Sinatra):
+# request data followed to the address of an outgoing request.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-rb-ssrf
+    languages: [ruby]
+    severity: ERROR
+    message: Request data picks the address of an outgoing request.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Rails and Sinatra: what the request carries, by its usual names.
+      - pattern: params
+      - pattern: cookies[...]
+      - patterns:
+          - pattern: request.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_parameters|request_parameters|headers|body|raw_post|query_string|GET|POST|cookies)$'
+    pattern-sanitizers:
+      - pattern: $X.to_i
+      - pattern: $X.to_f
+      - pattern: Integer(...)
+      - pattern: Float(...)
+      # A fixed host in front: the visitor picks a path at most.
+      - patterns:
+          - pattern: $T
+          - metavariable-regex:
+              metavariable: $T
+              regex: '^"https?://[^/#]+/'
+      - patterns:
+          - pattern: '"$S" + $X'
+          - metavariable-regex:
+              metavariable: $S
+              regex: '^https?://[^/]+/'
+      # An allow-list check on a variable: after it the value is known.
+      - patterns:
+          - pattern: $LIST.include?($X)
+          - focus-metavariable: $X
+        by-side-effect: true
+      - patterns:
+          - pattern: $CHECK($X, ...)
+          - metavariable-regex:
+              metavariable: $CHECK
+              regex: (?i)^_?(is_?|check_?|assert_?|validate_?|ensure_?|verify_?|require_?)?(in_?)?(safe|allowed|allow_?list(ed)?|white_?list(ed)?|trusted|valid|public|authori[sz]ed|permitted|approved).*(url|uri|host|domain|address|origin|server|endpoint|ssrf)|^_?(check|assert|guard|prevent|block|validate|ensure)_?(no_?|against_?|for_?)?ssrf
+          - focus-metavariable: $X
+        by-side-effect: true
+      # A record looked up in the database: what it holds is stored data, not this request.
+      - pattern: $M.find(...)
+      - pattern: $M.find_by(...)
+      - pattern: $M.find_by!(...)
+      - pattern: $M.find_or_create_by(...)
+      - pattern: $M.find_or_initialize_by(...)
+      - pattern: $M.where(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: Net::HTTP.get($URL, ...)
+              - pattern: Net::HTTP.get_response($URL, ...)
+              - pattern: Net::HTTP.post($URL, ...)
+              - pattern: Net::HTTP.post_form($URL, ...)
+              - pattern: Net::HTTP.start($URL, ...)
+              - pattern: Net::HTTP.new($URL, ...)
+              - pattern: URI.open($URL, ...)
+              - pattern: open($URL, ...)
+              - pattern: Faraday.get($URL, ...)
+              - pattern: Faraday.post($URL, ...)
+              - pattern: Faraday.put($URL, ...)
+              - pattern: Faraday.patch($URL, ...)
+              - pattern: Faraday.delete($URL, ...)
+              - pattern: Faraday.head($URL, ...)
+              - pattern: Faraday.new($URL, ...)
+              - pattern: 'Faraday.new(url: $URL, ...)'
+              - pattern: HTTParty.get($URL, ...)
+              - pattern: HTTParty.post($URL, ...)
+              - pattern: HTTParty.put($URL, ...)
+              - pattern: HTTParty.patch($URL, ...)
+              - pattern: HTTParty.delete($URL, ...)
+              - pattern: HTTParty.head($URL, ...)
+              - pattern: RestClient.get($URL, ...)
+              - pattern: RestClient.post($URL, ...)
+              - pattern: RestClient.put($URL, ...)
+              - pattern: RestClient.patch($URL, ...)
+              - pattern: RestClient.delete($URL, ...)
+              - pattern: RestClient.head($URL, ...)
+              - pattern: 'RestClient::Request.execute(..., url: $URL, ...)'
+              - pattern: HTTP.get($URL, ...)
+              - pattern: HTTP.post($URL, ...)
+              - pattern: HTTP.put($URL, ...)
+              - pattern: HTTP.patch($URL, ...)
+              - pattern: HTTP.delete($URL, ...)
+              - pattern: HTTP.head($URL, ...)
+              - pattern: Typhoeus.get($URL, ...)
+              - pattern: Typhoeus.post($URL, ...)
+              - pattern: Typhoeus.put($URL, ...)
+              - pattern: Typhoeus.patch($URL, ...)
+              - pattern: Typhoeus.delete($URL, ...)
+              - pattern: Typhoeus.head($URL, ...)
+              - pattern: Excon.get($URL, ...)
+              - pattern: Excon.post($URL, ...)
+              - pattern: Excon.put($URL, ...)
+              - pattern: Excon.patch($URL, ...)
+              - pattern: Excon.delete($URL, ...)
+              - pattern: Excon.head($URL, ...)
+          - focus-metavariable: $URL

@@ -1,0 +1,10 @@
+<%# Sample for own-js-xss-dom in a view's inline script: a part of the address bar is written
+    into the page. %>
+<h1><%= t("login.title") %></h1>
+<script>
+  var hashParam = location.hash.split("#")[1];
+  if (hashParam) {
+    var shown = decodeURIComponent(hashParam.split("=")[1]);
+    document.write("<div class='note'>" + shown + "</div>"); // expect: own-js-xss-dom
+  }
+</script>

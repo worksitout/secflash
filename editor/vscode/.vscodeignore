@@ -1,0 +1,15 @@
+# What vsce leaves out of the .vsix, so only out/ (without the tests), the README, the licence, the
+# icon and package.json ship. (vsce lets a "!" line win over any other, so this lists what to drop.)
+# Uses: nothing. Used by: vsce package (npm run package).
+src/**
+scripts/**
+node_modules/**
+out/test/**
+.vscode-test/**
+.vscode/**
+**/*.map
+*.vsix
+tsconfig.json
+package-lock.json
+.gitignore
+.vscodeignore

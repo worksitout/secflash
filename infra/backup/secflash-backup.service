@@ -1,0 +1,11 @@
+# systemd unit that runs one SecFlash backup. Uses: infra/backup/backup.sh.
+# Used by: secflash-backup.timer. Edit WorkingDirectory if the repo isn't in /opt/secflash.
+[Unit]
+Description=SecFlash nightly encrypted backup
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/secflash
+ExecStart=/opt/secflash/infra/backup/backup.sh

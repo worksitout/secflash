@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!DOCTYPE feedback [ <!ENTITY secret SYSTEM "file:///etc/passwd"> ]>
+<feedback>
+  <report_metadata><org_name>&secret;</org_name><report_id>1</report_id>
+    <date_range><begin>1795132800</begin><end>1795219199</end></date_range></report_metadata>
+  <policy_published><domain>harborgoods.example</domain><p>none</p></policy_published>
+</feedback>

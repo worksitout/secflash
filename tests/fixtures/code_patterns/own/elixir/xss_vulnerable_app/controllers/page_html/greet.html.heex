@@ -1,0 +1,2 @@
+<%!-- Sample for own-ex-xss (HEEx): an assign the controller set from params, printed raw. --%>
+<div class="greeting"><%= Phoenix.HTML.raw(@greeting) %></div> <%!-- expect: own-ex-xss --%>

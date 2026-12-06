@@ -1,0 +1,17 @@
+# Test-only Nuclei template: tagged like a real known-exploited template (cve and kev). Used by
+# tests/test_kev_check.py: only the manual check may run it.
+id: secflash-test-kev
+info:
+  name: Test known-exploited hole
+  author: secflash
+  severity: high
+  description: Fake test site exposes /.env.
+  tags: cve,cve2099,kev
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+    matchers:
+      - type: word
+        words:
+          - "DB_PASSWORD="

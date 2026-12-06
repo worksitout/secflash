@@ -1,0 +1,162 @@
+{
+  "name": "secflash",
+  "displayName": "SecFlash",
+  "description": "Checks each source file you save with your own SecFlash server and underlines what it finds.",
+  "version": "0.1.0",
+  "publisher": "secflash",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/worksitout/secflash.git",
+    "directory": "editor/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "keywords": [
+    "security",
+    "secflash",
+    "mcp"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In a workspace you have not trusted, files are still checked, but Fix with my agent never runs a command."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "secflash.signIn",
+        "title": "Sign in",
+        "category": "SecFlash"
+      },
+      {
+        "command": "secflash.setToken",
+        "title": "Set token",
+        "category": "SecFlash"
+      },
+      {
+        "command": "secflash.removeToken",
+        "title": "Remove token",
+        "category": "SecFlash"
+      },
+      {
+        "command": "secflash.checkFile",
+        "title": "Check this file",
+        "category": "SecFlash"
+      },
+      {
+        "command": "secflash.fixAll",
+        "title": "Fix all in this file",
+        "category": "SecFlash"
+      },
+      {
+        "command": "secflash.fixOne",
+        "title": "Fix with my agent",
+        "category": "SecFlash"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "secflash.fixOne",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SecFlash",
+      "properties": {
+        "secflash.serverUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Your SecFlash address, such as `https://secflash.example.com`. It must start with https://, or http:// for this computer only (localhost). Set in your user settings only, so a project's settings can't send your token elsewhere."
+        },
+        "secflash.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "Check files when they are saved. Turn it off in a project's workspace settings to leave that project unchecked."
+        },
+        "secflash.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/.git/**",
+            "**/vendor/**",
+            "**/*.min.js",
+            "**/*-min.js"
+          ],
+          "scope": "resource",
+          "description": "Files matching these patterns (relative to the workspace folder) are never sent."
+        },
+        "secflash.appId": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null,
+          "scope": "resource",
+          "markdownDescription": "Optional: the SecFlash app this project belongs to. Files outside that app's code scope then come back unchecked, as in its code scan."
+        },
+        "secflash.agent": {
+          "type": "string",
+          "enum": [
+            "copy",
+            "vscode-chat",
+            "terminal"
+          ],
+          "enumDescriptions": [
+            "Copy the request so you can paste it into any agent.",
+            "Put the request into VS Code's chat box, ready to send.",
+            "Run the command in SecFlash: Agent Command with the request."
+          ],
+          "default": "copy",
+          "scope": "machine",
+          "description": "Where Fix with my agent sends its request."
+        },
+        "secflash.agentCommand": {
+          "type": "string",
+          "default": "claude {prompt}",
+          "scope": "machine",
+          "markdownDescription": "The command Fix with my agent runs when the agent is `terminal`. `{prompt}` is replaced by the request, as one argument. No shell is used, so pipes and `&&` don't work. Examples: `claude {prompt}`, `codex {prompt}`."
+        }
+      }
+    },
+    "taskDefinitions": [
+      {
+        "type": "secflash"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test \"out/test/unit/*.test.js\"",
+    "test:integration": "npm run compile && node ./out/test/integration/runTest.js",
+    "icon": "node scripts/make-icon.mjs",
+    "package": "npm run compile && vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "1.90.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,13 @@
+<%# Sample for own-rb-xss in a view: request data printed past ERB's escaping, and stored
+    values printed the same way (a note: where their text came from is not in the view). %>
+<h1><%= raw params[:title] %></h1> <%# expect: own-rb-xss %>
+<p class="query"><%= params[:q].html_safe %></p> <%# expect: own-rb-xss %>
+<style>
+  body { font-size: <%= raw cookies[:size] %>; } <%# expect: own-rb-xss %>
+</style>
+<%== params[:banner] %> <%# expect: own-rb-xss %>
+<% note = params[:note] %>
+<aside><%= raw note %></aside> <%# expect: own-rb-xss %>
+<span class="who"><%= current_member.nickname.html_safe %></span> <%# expect: own-rb-xss-value %>
+<article><%= raw @page.body %></article> <%# expect: own-rb-xss-value %>
+<%== @notice %> <%# expect: own-rb-xss-value %>

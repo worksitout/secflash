@@ -1,0 +1,92 @@
+# SecFlash's own Opengrep rule for Elixir (Phoenix, Ecto, Plug):
+# request data followed to binary_to_term without the :safe option.
+# SPDX-License-Identifier: MIT. Written from the frameworks' docs and our own samples in
+# tests/fixtures/code_patterns/opengrep; nothing here comes from any other rule set.
+# Uses: nothing. Used by: worker/jobs/code_patterns/tools.py, tests/test_opengrep_rules.py.
+rules:
+  - id: sf-ex-deserialize
+    languages: [elixir]
+    severity: ERROR
+    message: Request data goes into a loader that can build any term.
+    mode: taint
+    options:
+      # Followed into other files too (Opengrep 2, with --enable-interfile).
+      taint_interfile: true
+    pattern-sources:
+      # Phoenix: the params a controller action is handed. A plug's call(conn, opts) is not one.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def $F(conn, $P) do
+                    ...
+                  end
+              - pattern: |
+                  def $F(conn, $P) when $G do
+                    ...
+                  end
+          - metavariable-regex:
+              metavariable: $F
+              regex: '^(?!call$|init$)'
+          - metavariable-regex:
+              metavariable: $P
+              regex: '^(?!_?opts$|_?options$|_$)'
+          - focus-metavariable: $P
+      # LiveView and channels: what the browser sends.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  def handle_event($E, $P, $S) do
+                    ...
+                  end
+              - pattern: |
+                  def handle_in($E, $P, $S) do
+                    ...
+                  end
+              - pattern: |
+                  def handle_params($P, $U, $S) do
+                    ...
+                  end
+          - focus-metavariable: $P
+      - patterns:
+          - pattern: conn.$ATTR
+          - metavariable-regex:
+              metavariable: $ATTR
+              regex: '^(params|query_params|body_params|path_params|req_headers|req_cookies|cookies|query_string)$'
+      - pattern-either:
+          - pattern: get_req_header(...)
+          - pattern: Plug.Conn.get_req_header(...)
+          - pattern: read_body(...)
+          - pattern: Plug.Conn.read_body(...)
+    pattern-sanitizers:
+      # What's in a file on the server isn't request data, even if the request named the file:
+      # the name is the path rule's business.
+      - pattern: File.read!(...)
+      - pattern: File.read(...)
+      # A record looked up in the database: what it holds is stored data, not this request.
+      - patterns:
+          - pattern-either:
+              - pattern: $R.get(...)
+              - pattern: $R.get!(...)
+              - pattern: $R.get_by(...)
+              - pattern: $R.get_by!(...)
+              - pattern: $R.one(...)
+              - pattern: $R.one!(...)
+              - pattern: $R.all(...)
+          - metavariable-regex:
+              metavariable: $R
+              regex: '.*Repo$'
+      # The same through a context module: Accounts.get_user!(id).
+      - patterns:
+          - pattern: $MOD.$FN(...)
+          - metavariable-regex:
+              metavariable: $FN
+              regex: '^(get|fetch|find|list|load)_(?!req_|resp_)\w+!?$'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: ':erlang.binary_to_term($B)'
+              - pattern: ':erlang.binary_to_term($B, $OPTS)'
+          - pattern-not: ':erlang.binary_to_term($B, [:safe])'
+          - pattern-not: ':erlang.binary_to_term($B, [:safe, ...])'
+          - pattern-not: ':erlang.binary_to_term($B, [..., :safe])'
+          - focus-metavariable: $B
