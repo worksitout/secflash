@@ -4,7 +4,7 @@ about: Something in SecFlash doesn't work as it should
 labels: bug
 ---
 
-<!-- A security hole? Please don't post it here: use private reporting (see SECURITY.md). -->
+<!-- A security hole? Please report it privately instead (see SECURITY.md). -->
 
 **What happened**
 

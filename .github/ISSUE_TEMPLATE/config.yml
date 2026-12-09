@@ -4,4 +4,4 @@ blank_issues_enabled: false
 contact_links:
   - name: Report a security hole
     url: https://github.com/worksitout/secflash/security/advisories/new
-    about: Please report vulnerabilities privately, never in a public issue. See SECURITY.md.
+    about: Report it privately so it can be fixed before it is public. See SECURITY.md.

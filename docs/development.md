@@ -1,6 +1,6 @@
 # Developing SecFlash
 
-How to run SecFlash locally, the checks every change has to pass, and where the code lives. How
+How to run SecFlash locally, the checks to run before a pull request, and where the code lives. How
 to send a change: [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ## Local development
@@ -33,7 +33,7 @@ cd web && pnpm install && pnpm dev                       # dashboard on :5173
 The `SECFLASH_SECRET_KEY` in `.env.dev.example` and `tests/conftest.py` is a fixed development
 key. Never use it for a real install; `install.sh` writes a random one.
 
-## Checks before every push
+## Checks
 
 ```sh
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest
@@ -51,7 +51,7 @@ node scripts/docs_shots.mjs --only add-app     # one shot (add --skip-build to r
 
 Needs Node 22, the web dependencies installed and Chrome or Chromium (set `CHROME_PATH` if it isn't
 in the usual place). The shot list is `web/src/pages/docs/shots.json`; the files land in
-`web/public/docs/shots/`. Look at every image before you commit it.
+`web/public/docs/shots/`.
 
 ## Layout
 
